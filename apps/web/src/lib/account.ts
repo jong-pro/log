@@ -5,7 +5,7 @@ export interface Account {
   userId: string;
   email: string | null;
   profile: { log_visibility: "public" | "private"; onboarded_at: string | null } | null;
-  tenhou: { name: string; status: string } | null;
+  tenhou: { name: string; status: string; playerId: number } | null;
 }
 
 /** The signed-in user with profile and Tenhou claim, or null. Reads cookies: call inside <Suspense>. */
@@ -16,14 +16,14 @@ export async function getAccount(): Promise<Account | null> {
   if (!user) return null;
   const [{ data: profile }, { data: claims }] = await Promise.all([
     sb.from("profiles").select("log_visibility,onboarded_at").eq("user_id", user.id).maybeSingle(),
-    sb.from("player_claims").select("status,players(display_name)").eq("platform", "tenhou").limit(1),
+    sb.from("player_claims").select("status,player_id,players(display_name)").eq("platform", "tenhou").limit(1),
   ]);
-  const claim = (claims?.[0] ?? null) as { status: string; players: { display_name: string } | null } | null;
+  const claim = (claims?.[0] ?? null) as { status: string; player_id: number; players: { display_name: string } | null } | null;
   return {
     userId: user.id,
     email: user.email ?? null,
     profile: (profile as Account["profile"]) ?? null,
-    tenhou: claim?.players ? { name: claim.players.display_name, status: claim.status } : null,
+    tenhou: claim?.players ? { name: claim.players.display_name, status: claim.status, playerId: claim.player_id } : null,
   };
 }
 

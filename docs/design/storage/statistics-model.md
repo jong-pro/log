@@ -1,6 +1,6 @@
 # Statistics model
 
-Status: **Accepted** for §1–2 (D-016, D-045–D-047; implemented in `packages/shared/src/rules.ts` + `worker/internal/rules`, data in `packages/shared/rules/*.json`) · rest **Proposed** · Related: [game record model](game-record-model.md)
+Status: **Accepted** for §1–2 (D-016, D-045–D-047; implemented in `packages/shared/src/rules.ts` + `worker/internal/rules`, data in `packages/shared/rules/*.json`) · §3–4 **implemented** for Tenhou (#20: `public.tenhou_player_stats`, migration `20261201000000_player_stats.sql`; percentiles and cache still Proposed) · Related: [game record model](game-record-model.md)
 
 ## 1. Normalized result (±pt, D-016)
 For every participant: `result_pt = (final_score − return_points) / 1000 + uma[placement] (+ oka to 1st)`,
@@ -29,6 +29,12 @@ games, 1st/2nd/3rd/4th %, avg placement, top-2 %, bust % (Majsoul score < 0; Ten
 ## 4. Per-hand stats (full-log tier)
 Defined as ratios over `hand_player_stats`. Initial set (AK parity): win rate, deal-in rate, tsumo rate, dama rate, call rate, riichi rate, draw rate, tenpai-at-draw rate, avg win turn, avg win value, avg deal-in value, riichi win/deal-in (A & B), first/chasing/chased riichi, avg riichi turn, ippatsu, uradora, furiten riichi, multi-sided wait, win/deal-in distribution by state, luck (yakuman, double riichi, haipai shanten), win efficiency, deal-in loss, net efficiency, G/L per round.
 Each stat records the **coverage** (how many of the player's games have full logs) — shown in UI.
+
+**Implemented (Tenhou, #20):** rates are returned as `[numerator, denominator]` so the UI shows sample sizes.
+Turns count the player's own draws (parser: T/U/V/W tags). Riichi order: *first* = no opponent in riichi at
+declaration, *chasing* = an opponent already in riichi, *chased* = an opponent declared after. Ippatsu / uradora
+/ double riichi from yaku ids 2 / 53 / 21; yakuman = han ≥ 13 (includes counted yakuman); mangan+ = han ≥ 5,
+4 han 40+ fu or 3 han 70+ fu. Not yet: multi-sided wait, haipai shanten, win/deal-in by state, percentiles (#52).
 
 ## 5. Aggregation strategy
 - Source of truth: row-level tables. Aggregation by SQL with filters (platform, ruleset attributes, date range, last-N).

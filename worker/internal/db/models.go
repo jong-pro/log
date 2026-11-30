@@ -80,22 +80,26 @@ type PrivateHand struct {
 }
 
 type PrivateHandPlayerStat struct {
-	GameID       int64       `json:"game_id"`
-	HandIndex    int16       `json:"hand_index"`
-	Seat         int16       `json:"seat"`
-	PlayerID     pgtype.Int8 `json:"player_id"`
-	Won          bool        `json:"won"`
-	WonBy        *string     `json:"won_by"`
-	DealtIn      bool        `json:"dealt_in"`
-	Riichi       bool        `json:"riichi"`
-	Called       bool        `json:"called"`
-	TenpaiAtDraw pgtype.Bool `json:"tenpai_at_draw"`
-	Han          pgtype.Int2 `json:"han"`
-	Fu           pgtype.Int2 `json:"fu"`
-	WinValue     pgtype.Int4 `json:"win_value"`
-	DealInValue  pgtype.Int4 `json:"deal_in_value"`
-	Yaku         []int16     `json:"yaku"`
-	ScoreDelta   int32       `json:"score_delta"`
+	GameID        int64       `json:"game_id"`
+	HandIndex     int16       `json:"hand_index"`
+	Seat          int16       `json:"seat"`
+	PlayerID      pgtype.Int8 `json:"player_id"`
+	Won           bool        `json:"won"`
+	WonBy         *string     `json:"won_by"`
+	DealtIn       bool        `json:"dealt_in"`
+	Riichi        bool        `json:"riichi"`
+	Called        bool        `json:"called"`
+	TenpaiAtDraw  pgtype.Bool `json:"tenpai_at_draw"`
+	Han           pgtype.Int2 `json:"han"`
+	Fu            pgtype.Int2 `json:"fu"`
+	WinValue      pgtype.Int4 `json:"win_value"`
+	DealInValue   pgtype.Int4 `json:"deal_in_value"`
+	Yaku          []int16     `json:"yaku"`
+	ScoreDelta    int32       `json:"score_delta"`
+	RiichiTurn    pgtype.Int2 `json:"riichi_turn"`
+	WinTurn       pgtype.Int2 `json:"win_turn"`
+	RiichiChasing pgtype.Bool `json:"riichi_chasing"`
+	RiichiChased  pgtype.Bool `json:"riichi_chased"`
 }
 
 type PrivateRankReplayQueue struct {

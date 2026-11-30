@@ -20,9 +20,10 @@ function preview(text: string): SubmitResult["rows"] {
 const ok = new Set(["ready", "queued", "duplicate"]);
 
 /** Paste box with live detection (shared detector) and per-line status after submitting. */
-export function FirstLog({ t, onDone, submitLabel, source }: {
+export function FirstLog({ t, onDone, onSubmitted, submitLabel, source }: {
   t: T;
   onDone?: () => void;
+  onSubmitted?: () => void;
   submitLabel: string;
   source: "paste" | "onboarding";
 }) {
@@ -70,7 +71,7 @@ export function FirstLog({ t, onDone, submitLabel, source }: {
         <button type="button" className={primaryButton} onClick={onDone}>{t.goToPage}</button>
       ) : (
         <button type="button" className={primaryButton} disabled={pending || ready === 0}
-          onClick={() => start(async () => setResult(await submitLogs(text, source)))}>
+          onClick={() => start(async () => { setResult(await submitLogs(text, source)); onSubmitted?.(); })}>
           {submitLabel}
         </button>
       )}

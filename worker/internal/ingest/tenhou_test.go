@@ -182,8 +182,31 @@ func TestFetchLogStoresFullLogAndMergesWithSummary(t *testing.T) {
 	var hands, stats, riichi int
 	_ = ing.pool.QueryRow(ctx, "select count(*) from private.hands").Scan(&hands)
 	_ = ing.pool.QueryRow(ctx, "select count(*), count(*) filter (where riichi) from private.hand_player_stats where player_id is not null").Scan(&stats, &riichi)
-	if hands != 3 || stats != 12 || riichi != 1 {
+	if hands != 3 || stats != 12 || riichi != 2 {
 		t.Errorf("hands=%d stats=%d riichi=%d", hands, stats, riichi)
+	}
+	// Player stats (#20): Alice won hand 0 by riichi on her first turn, chased by ボブ.
+	var ps []struct {
+		Players    int            `json:"players"`
+		Games      int            `json:"games"`
+		FullGames  int            `json:"full_games"`
+		Hands      int            `json:"hands"`
+		Placements []int          `json:"placements"`
+		Hand       map[string]any `json:"hand"`
+	}
+	var js []byte
+	if err := ing.pool.QueryRow(ctx, "select public.tenhou_player_stats(id) from players where display_name = 'Alice'").Scan(&js); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(js, &ps); err != nil || len(ps) != 1 {
+		t.Fatalf("stats %s: %v", js, err)
+	}
+	st := ps[0]
+	pair := func(k string) string { b, _ := json.Marshal(st.Hand[k]); return string(b) }
+	if st.Players != 4 || st.Games != 2 || st.FullGames != 1 || st.Hands != 3 || st.Placements[0] != 1 ||
+		pair("win") != "[1,3]" || pair("riichi_win") != "[1,1]" || pair("chased") != "[1,1]" ||
+		pair("first_riichi") != "[1,1]" || pair("avg_win_turn") != "1" || pair("draw") != "[1,3]" {
+		t.Errorf("stats: %s", js)
 	}
 	var status string
 	var raw []byte

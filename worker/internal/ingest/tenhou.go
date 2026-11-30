@@ -359,16 +359,31 @@ func (t *Tenhou) storeLog(ctx context.Context, logID string, l *tenhou.Log, raw 
 	if err := qtx.DeleteHands(ctx, gameID); err != nil {
 		return 0, err
 	}
+	// Two batched round trips (hands, then per-player rows that reference them) instead of one per row.
+	var hands []db.InsertHandParams
+	var players []db.InsertHandPlayerStatsParams
 	for hi, h := range l.Hands {
-		if err := qtx.InsertHand(ctx, db.InsertHandParams{GameID: gameID, HandIndex: int16(hi), Round: int16(h.Round),
-			Honba: int16(h.Honba), RiichiSticks: int16(h.RiichiSticks), DealerSeat: int16(h.Dealer), Outcome: h.Outcome}); err != nil {
-			return 0, fmt.Errorf("hand %d: %w", hi, err)
-		}
+		hands = append(hands, db.InsertHandParams{GameID: gameID, HandIndex: int16(hi), Round: int16(h.Round),
+			Honba: int16(h.Honba), RiichiSticks: int16(h.RiichiSticks), DealerSeat: int16(h.Dealer), Outcome: h.Outcome})
 		for s, hp := range h.Players {
-			if err := qtx.InsertHandPlayerStats(ctx, handPlayerParams(gameID, hi, s, hp)); err != nil {
-				return 0, fmt.Errorf("hand %d seat %d: %w", hi, s, err)
+			players = append(players, handPlayerParams(gameID, hi, s, hp))
+		}
+	}
+	var batchErr error
+	collect := func(what string) func(int, error) {
+		return func(i int, err error) {
+			if err != nil && batchErr == nil {
+				batchErr = fmt.Errorf("%s %d: %w", what, i, err)
 			}
 		}
+	}
+	qtx.InsertHand(ctx, hands).Exec(collect("hand"))
+	if batchErr != nil {
+		return 0, batchErr
+	}
+	qtx.InsertHandPlayerStats(ctx, players).Exec(collect("hand player row"))
+	if batchErr != nil {
+		return 0, batchErr
 	}
 	if err := qtx.MarkTenhouLog(ctx, db.MarkTenhouLogParams{LogID: logID, Status: "stored", RawGz: gz.Bytes(),
 		GameID: pgtype.Int8{Int64: gameID, Valid: true}}); err != nil {
@@ -398,6 +413,14 @@ func handPlayerParams(gameID int64, hand, seat int, hp tenhou.HandPlayer) db.Ins
 			p.Yaku = append(p.Yaku, int16(y))
 		}
 	}
+	if hp.Riichi {
+		p.RiichiTurn = pgtype.Int2{Int16: int16(hp.RiichiTurn), Valid: true}
+		p.RiichiChasing = pgtype.Bool{Bool: hp.RiichiChasing, Valid: true}
+		p.RiichiChased = pgtype.Bool{Bool: hp.RiichiChased, Valid: true}
+	}
+	if hp.Won {
+		p.WinTurn = pgtype.Int2{Int16: int16(hp.WinTurn), Valid: true}
+	}
 	if hp.DealtIn {
 		p.DealInValue = pgtype.Int4{Int32: int32(hp.DealInValue), Valid: true}
 	}
@@ -417,28 +440,35 @@ func (t *Tenhou) fail(ctx context.Context, logID, reason string, err error) erro
 }
 
 // Reparse re-derives games and per-hand rows from stored raw logs (no network), e.g. after a
-// parser change. Returns the number of logs reparsed.
-func (t *Tenhou) Reparse(ctx context.Context) (int, error) {
-	logs, err := t.q.ListStoredTenhouLogs(ctx)
-	if err != nil {
-		return 0, err
+// parser change, in log id order starting after `after` ("" = all). Returns the number reparsed.
+func (t *Tenhou) Reparse(ctx context.Context, after string) (int, error) {
+	n := 0
+	for {
+		logs, err := t.q.ListStoredTenhouLogs(ctx, after)
+		if err != nil {
+			return n, err
+		}
+		if len(logs) == 0 {
+			return n, nil
+		}
+		for _, l := range logs {
+			zr, err := gzip.NewReader(bytes.NewReader(l.RawGz))
+			if err != nil {
+				return n, fmt.Errorf("%s: %w", l.LogID, err)
+			}
+			raw, err := io.ReadAll(zr)
+			if err != nil {
+				return n, fmt.Errorf("%s: %w", l.LogID, err)
+			}
+			parsed, err := tenhou.ParseMjlogBytes(raw)
+			if err != nil {
+				return n, fmt.Errorf("%s: %w", l.LogID, err)
+			}
+			if _, err := t.storeLog(ctx, l.LogID, parsed, raw); err != nil {
+				return n, fmt.Errorf("%s (resume with: worker reparse %s): %w", l.LogID, after, err)
+			}
+			after = l.LogID
+			n++
+		}
 	}
-	for _, l := range logs {
-		zr, err := gzip.NewReader(bytes.NewReader(l.RawGz))
-		if err != nil {
-			return 0, fmt.Errorf("%s: %w", l.LogID, err)
-		}
-		raw, err := io.ReadAll(zr)
-		if err != nil {
-			return 0, fmt.Errorf("%s: %w", l.LogID, err)
-		}
-		parsed, err := tenhou.ParseMjlogBytes(raw)
-		if err != nil {
-			return 0, fmt.Errorf("%s: %w", l.LogID, err)
-		}
-		if _, err := t.storeLog(ctx, l.LogID, parsed, raw); err != nil {
-			return 0, fmt.Errorf("%s: %w", l.LogID, err)
-		}
-	}
-	return len(logs), nil
 }

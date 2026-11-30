@@ -125,7 +125,7 @@ func main() {
 // runCommand handles one-off CLI commands:
 //
 //	worker enqueue <tenhou log id or URL>…   queue full-log fetches (as a submission)
-//	worker reparse                           re-derive rows from stored raw logs (no network)
+//	worker reparse [after-log-id]            re-derive rows from stored raw logs (no network), resumable
 //	worker replay                            re-run the dan/pt replay for every player
 //	worker check-tenhou-id                   log in once with $TENHOU_TEST_ID and print the account name
 func runCommand(cfg config.Config, args []string) int {
@@ -143,9 +143,9 @@ func runCommand(cfg config.Config, args []string) int {
 		fmt.Println("account name:", name)
 		return 0
 	}
-	oneArg := len(args) == 1 && (args[0] == "reparse" || args[0] == "replay")
+	oneArg := (len(args) == 1 && args[0] == "replay") || (args[0] == "reparse" && len(args) <= 2)
 	if !(args[0] == "enqueue" && len(args) >= 2) && !oneArg {
-		fmt.Fprintln(os.Stderr, "usage: worker enqueue <tenhou log id or URL>... | worker reparse | worker replay")
+		fmt.Fprintln(os.Stderr, "usage: worker enqueue <tenhou log id or URL>... | worker reparse [after-log-id] | worker replay")
 		return 2
 	}
 	ctx := context.Background()
@@ -157,7 +157,11 @@ func runCommand(cfg config.Config, args []string) int {
 	defer pool.Close()
 	th := ingest.NewTenhou(pool, tenhou.NewClient(cfg.UserAgent), slog.Default(), ingest.TenhouConfig{})
 	if args[0] == "reparse" {
-		n, err := th.Reparse(ctx)
+		after := ""
+		if len(args) == 2 {
+			after = args[1]
+		}
+		n, err := th.Reparse(ctx, after)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "reparse:", err)
 			return 1

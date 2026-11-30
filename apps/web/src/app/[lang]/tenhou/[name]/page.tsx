@@ -3,6 +3,7 @@ import { tenhouRankName } from "@anyriichi/shared";
 import { getDictionary, type Dictionary } from "../../dictionaries";
 import { getTenhouPlayer, type GameRow } from "@/lib/tenhou-data";
 import { PlacementBar } from "@/components/placement-bar";
+import { PlayerStats } from "@/components/player-stats";
 
 const placeTint = ["text-place-1", "text-place-2", "text-muted", "text-place-4"];
 
@@ -73,6 +74,11 @@ async function Player({ params, dict }: { params: PageProps<"/[lang]/tenhou/[nam
           );
         })}
       </div>
+
+      {data.stats.length > 0 && (
+        <PlayerStats stats={data.stats} t={dict.stats} lang={lang} submitHref={`/${lang}/submit`}
+          modeLabel={{ 3: dict.player.threeP, 4: dict.player.fourP }} />
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-xl font-semibold">{dict.player.recent}</h2>

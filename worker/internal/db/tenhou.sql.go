@@ -84,86 +84,10 @@ func (q *Queries) GetWorkerState(ctx context.Context, key string) ([]byte, error
 	return value, err
 }
 
-const insertHand = `-- name: InsertHand :exec
-INSERT INTO private.hands (game_id, hand_index, round, honba, riichi_sticks, dealer_seat, outcome)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
-`
-
-type InsertHandParams struct {
-	GameID       int64  `json:"game_id"`
-	HandIndex    int16  `json:"hand_index"`
-	Round        int16  `json:"round"`
-	Honba        int16  `json:"honba"`
-	RiichiSticks int16  `json:"riichi_sticks"`
-	DealerSeat   int16  `json:"dealer_seat"`
-	Outcome      string `json:"outcome"`
-}
-
-func (q *Queries) InsertHand(ctx context.Context, arg InsertHandParams) error {
-	_, err := q.db.Exec(ctx, insertHand,
-		arg.GameID,
-		arg.HandIndex,
-		arg.Round,
-		arg.Honba,
-		arg.RiichiSticks,
-		arg.DealerSeat,
-		arg.Outcome,
-	)
-	return err
-}
-
-const insertHandPlayerStats = `-- name: InsertHandPlayerStats :exec
-INSERT INTO private.hand_player_stats (
-  game_id, hand_index, seat, player_id, won, won_by, dealt_in, riichi, called, tenpai_at_draw,
-  han, fu, win_value, deal_in_value, yaku, score_delta)
-VALUES (
-  $1, $2, $3,
-  (SELECT gp.player_id FROM public.game_participants gp WHERE gp.game_id = $1 AND gp.seat = $3),
-  $4, $5, $6, $7, $8, $9,
-  $10, $11, $12, $13, $14, $15)
-`
-
-type InsertHandPlayerStatsParams struct {
-	GameID       int64       `json:"game_id"`
-	HandIndex    int16       `json:"hand_index"`
-	Seat         int16       `json:"seat"`
-	Won          bool        `json:"won"`
-	WonBy        *string     `json:"won_by"`
-	DealtIn      bool        `json:"dealt_in"`
-	Riichi       bool        `json:"riichi"`
-	Called       bool        `json:"called"`
-	TenpaiAtDraw pgtype.Bool `json:"tenpai_at_draw"`
-	Han          pgtype.Int2 `json:"han"`
-	Fu           pgtype.Int2 `json:"fu"`
-	WinValue     pgtype.Int4 `json:"win_value"`
-	DealInValue  pgtype.Int4 `json:"deal_in_value"`
-	Yaku         []int16     `json:"yaku"`
-	ScoreDelta   int32       `json:"score_delta"`
-}
-
-func (q *Queries) InsertHandPlayerStats(ctx context.Context, arg InsertHandPlayerStatsParams) error {
-	_, err := q.db.Exec(ctx, insertHandPlayerStats,
-		arg.GameID,
-		arg.HandIndex,
-		arg.Seat,
-		arg.Won,
-		arg.WonBy,
-		arg.DealtIn,
-		arg.Riichi,
-		arg.Called,
-		arg.TenpaiAtDraw,
-		arg.Han,
-		arg.Fu,
-		arg.WinValue,
-		arg.DealInValue,
-		arg.Yaku,
-		arg.ScoreDelta,
-	)
-	return err
-}
-
 const listStoredTenhouLogs = `-- name: ListStoredTenhouLogs :many
-SELECT log_id, raw_gz FROM private.tenhou_logs WHERE status = 'stored' AND raw_gz IS NOT NULL ORDER BY log_id
+SELECT log_id, raw_gz FROM private.tenhou_logs
+WHERE status = 'stored' AND raw_gz IS NOT NULL AND log_id > $1::text
+ORDER BY log_id LIMIT 100
 `
 
 type ListStoredTenhouLogsRow struct {
@@ -171,8 +95,8 @@ type ListStoredTenhouLogsRow struct {
 	RawGz []byte `json:"raw_gz"`
 }
 
-func (q *Queries) ListStoredTenhouLogs(ctx context.Context) ([]ListStoredTenhouLogsRow, error) {
-	rows, err := q.db.Query(ctx, listStoredTenhouLogs)
+func (q *Queries) ListStoredTenhouLogs(ctx context.Context, after string) ([]ListStoredTenhouLogsRow, error) {
+	rows, err := q.db.Query(ctx, listStoredTenhouLogs, after)
 	if err != nil {
 		return nil, err
 	}

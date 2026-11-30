@@ -34,10 +34,29 @@ export interface ModeStats {
   totalPt: number;
 }
 
+/** A rate as [numerator, denominator]; averages are plain numbers (null when no sample). */
+export type Ratio = [number, number];
+
+/** One mode (3p/4p) from public.tenhou_player_stats (#20). `hand` is null without full logs. */
+export interface DetailedStats {
+  players: 3 | 4;
+  games: number;
+  placements: number[];
+  avg_placement: number;
+  top2: number;
+  avg_pt: number;
+  total_pt: number;
+  full_games: number;
+  bust: number;
+  hands: number;
+  hand: Record<string, Ratio | number | null> | null;
+}
+
 export interface TenhouPlayer {
   player: PlayerSummary;
   recent: GameRow[];
   modes: ModeStats[];
+  stats: DetailedStats[];
   sampled: number; // games used for stats (capped)
 }
 
@@ -69,6 +88,7 @@ export async function getTenhouPlayer(name: string): Promise<TenhouPlayer | null
       `&select=placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,rulesets!inner(players,length,lobby,speed))` +
       `&order=games(started_at).desc&limit=${STATS_LIMIT}`,
   );
+  const { data: stats } = await rest<DetailedStats[]>(`rpc/tenhou_player_stats?p_player=${player.id}`);
   const modes = new Map<number, ModeStats>();
   for (const r of rows) {
     const p = r.games.rulesets.players;
@@ -82,6 +102,7 @@ export async function getTenhouPlayer(name: string): Promise<TenhouPlayer | null
     player,
     recent: rows.slice(0, 50),
     modes: [...modes.values()].sort((a, b) => b.games - a.games),
+    stats,
     sampled: rows.length,
   };
 }

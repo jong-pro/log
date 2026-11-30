@@ -16,7 +16,7 @@ a{color:#0F6E66}a:hover{color:#0A4F49}
 button{font:inherit;cursor:pointer}
 </style>
 </helmet>
-<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1640px">
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1760px">
 
 <header style="background: #FFFFFF; border-bottom: 1px solid #E3E3DE">
 <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px">
@@ -174,28 +174,40 @@ button{font:inherit;cursor:pointer}
 </section>
 
 <section style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; justify-content: space-between; align-items: baseline">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center">
 <h2 style="margin: 0; font-family: 'Space Grotesk'; font-size: 18px">Recent games</h2>
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" onClick="{{ toggleEvents }}" aria-pressed="{{ eventsOnly }}" style="{{ eventsChip }}">Rank changes only</button>
 <a href="#" style="font-size: 13px">View all 312 →</a>
 </div>
-<p style="margin: 0; font-size: 12px; color: #5B616E">Results are normalized to Tenhou-style ±pt (score − return + uma/oka of that room) so platforms compare. Tenhou log links are shown only to people the log's submitter allows.</p>
+</div>
+<p style="margin: 0; font-size: 12px; color: #5B616E">Times are in your time zone (hover for Japan time). Players are listed in finishing order with their result after uma; raw scores appear underneath when we have the full log. Promotions and demotions are never cut off: “Rank changes only” lists every one.</p>
 <div style="overflow-x: auto">
-<table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 900px">
+<table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 980px">
 <thead>
 <tr style="text-align: left; color: #5B616E; font-size: 12px">
-<th style="padding: 8px; font-weight: 600">Date</th><th style="padding: 8px; font-weight: 600">Platform · Lobby</th><th style="padding: 8px; font-weight: 600">Place</th><th style="padding: 8px; font-weight: 600">Result (±pt)</th><th style="padding: 8px; font-weight: 600">Rank pt</th><th style="padding: 8px; font-weight: 600">Table</th><th style="padding: 8px; font-weight: 600; text-align: right">Log</th>
+<th style="padding: 8px; font-weight: 600">Date</th><th style="padding: 8px; font-weight: 600">Platform · Lobby</th><th style="padding: 8px; font-weight: 600">Place</th><th style="padding: 8px; font-weight: 600">Players (final order)</th><th style="padding: 8px; font-weight: 600">Rank after</th><th style="padding: 8px; font-weight: 600; text-align: right">Log</th>
 </tr>
 </thead>
 <tbody>
 <sc-for list="{{ games }}" as="g" hint-placeholder-count="6">
 <tr style="{{ g.rowStyle }}">
-<td style="padding: 10px 8px; white-space: nowrap; color: #5B616E">{{ g.date }}</td>
-<td style="padding: 10px 8px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 6px"><img src="{{ g.logo }}" alt="{{ g.platform }}" style="width: 18px; height: 18px; border-radius: 50%">{{ g.lobby }}</span></td>
-<td style="padding: 10px 8px"><span style="{{ g.badge }}">{{ g.place }}</span></td>
-<td style="padding: 10px 8px; white-space: nowrap"><b style="font-family: 'Space Grotesk'; font-size: 14px">{{ g.result }}</b> <span style="color: #5B616E; font-size: 12px">{{ g.raw }}</span></td>
-<td style="padding: 10px 8px; white-space: nowrap"><span style="font-family: 'Space Grotesk'; font-weight: 600">{{ g.delta }}</span> <sc-if value="{{ g.hasEvent }}" hint-placeholder-val="{{ false }}"><span style="{{ g.eventStyle }}">{{ g.event }}</span></sc-if></td>
-<td style="padding: 10px 8px; color: #5B616E">{{ g.table }}</td>
-<td style="padding: 10px 8px; text-align: right; white-space: nowrap">
+<td style="padding: 10px 8px; white-space: nowrap; color: #5B616E; vertical-align: top" title="{{ g.jst }}">{{ g.date }}</td>
+<td style="padding: 10px 8px; white-space: nowrap; vertical-align: top"><span style="display: inline-flex; align-items: center; gap: 6px"><img src="{{ g.logo }}" alt="{{ g.platform }}" style="width: 18px; height: 18px; border-radius: 50%">{{ g.lobby }}</span></td>
+<td style="padding: 10px 8px; vertical-align: top"><span style="{{ g.badge }}">{{ g.place }}</span></td>
+<td style="padding: 10px 8px; vertical-align: top">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 14px">
+<sc-for list="{{ g.players }}" as="p" hint-placeholder-count="4">
+<span style="white-space: nowrap"><a href="#" style="{{ p.nameStyle }}">{{ p.name }}</a> <span style="{{ p.ptStyle }}">{{ p.pt }}</span></span>
+</sc-for>
+</div>
+<div style="margin-top: 3px; font-size: 12px; color: #5B616E; font-variant-numeric: tabular-nums">{{ g.raw }}</div>
+</td>
+<td style="padding: 10px 8px; white-space: nowrap; vertical-align: top">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font-family: 'Space Grotesk'">{{ g.rank }}</b> <span style="color: #5B616E">{{ g.delta }}</span></div>
+<sc-if value="{{ g.hasEvent }}" hint-placeholder-val="{{ false }}"><span style="{{ g.eventStyle }}">{{ g.event }}</span></sc-if>
+</td>
+<td style="padding: 10px 8px; text-align: right; white-space: nowrap; vertical-align: top">
 <sc-if value="{{ g.canView }}" hint-placeholder-val="{{ true }}"><a href="#">Replay</a> · <a href="#">AI review ▾</a></sc-if>
 <sc-if value="{{ g.noLog }}" hint-placeholder-val="{{ false }}"><a href="Upload.dc.html">Submit log</a></sc-if>
 <sc-if value="{{ g.hidden }}" hint-placeholder-val="{{ false }}"><span style="color: #5B616E">Private</span></sc-if>
@@ -210,7 +222,7 @@ button{font:inherit;cursor:pointer}
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1760}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { platform: 'All', tab: 'Overview' }; }
   renderVals() {
@@ -259,24 +271,37 @@ class Component extends DCLogic {
       return `display: inline-flex; width: 28px; height: 28px; border-radius: 6px; align-items: center; justify-content: center; font-weight: 700; background: ${m[0]}; color: ${m[1]}`;
     };
     const MS = '/_blob/9b1188e6dd8efb5c77be8b86131b3356', TH = '/_blob/457615ed98121fa99d4278456336ae89';
-    const ev = (kind) => kind === 'up'
-      ? 'font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #1E3A8A; color: #FFFFFF'
-      : 'font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #E8590C; color: #15171C';
-    const g = (date, logo, platform, lobby, place, result, raw, delta, event, kind, log, table) => ({
-      date, logo, platform, lobby, place, result, raw, delta, table, badge: badge(place),
+    const ev = (kind) => (kind === 'up'
+      ? 'display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #1E3A8A; color: #FFFFFF'
+      : 'display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #E8590C; color: #15171C');
+    const ME = 'SamplePlayer';
+    // table: [name, ±pt] in finishing order; raw: raw scores in the same order (null = no full log)
+    const g = (date, jst, logo, platform, lobby, place, table, raw, rank, delta, event, kind, log) => ({
+      date, jst: 'Japan time: ' + jst, logo, platform, lobby, place, rank, delta, badge: badge(place),
+      players: table.map(([name, pt]) => ({ name, pt,
+        nameStyle: name === ME ? 'color: #15171C; font-weight: 700; text-decoration: none' : 'color: #15171C; text-decoration: none',
+        ptStyle: `font-family: 'Space Grotesk'; font-weight: ${name === ME ? 700 : 500}; color: ${pt.startsWith('+') ? '#0A4F49' : '#9A3412'}` })),
+      raw: raw ? raw.join(' · ') : 'Raw scores need the full log',
       hasEvent: !!event, event, eventStyle: ev(kind),
       canView: log === 'view', noLog: log === 'none', hidden: log === 'private',
       rowStyle: event ? `border-top: 1px solid #F0F0EC; background: ${kind === 'up' ? '#F2F5FD' : '#FFF6F0'}` : 'border-top: 1px solid #F0F0EC'
     });
-    const games = [
-      g('Nov 25 21:14', MS, 'Mahjong Soul', 'Jade South 4P', 1, '+63.3', '48,300', '+123', 'Promoted → Master 2', 'up', 'view', 'PlayerB +11.2 · PlayerC −20.1 · PlayerD −54.4'),
-      g('Nov 25 20:31', TH, 'Tenhou', '特上南 4P', 3, '−12.0', '28,000', '±0', '', '', 'none', 'PlayerE +49.0 · PlayerF +6.0 · PlayerG −43.0'),
-      g('Nov 25 19:50', MS, 'Mahjong Soul', 'Throne East 4P', 2, '+9.8', '29,800', '+29', '', '', 'view', 'PlayerH +41.0 · PlayerI −16.3 · PlayerJ −34.5'),
-      g('Nov 24 23:02', TH, 'Tenhou', '特上南 4P', 4, '−46.0', '−6,000', '−105', 'Demoted → 七段', 'down', 'view', 'PlayerK +52.0 · PlayerL +11.0 · PlayerM −17.0'),
-      g('Nov 24 22:19', TH, 'Tenhou', '特上南 4P', 1, '+52.1', '42,100', '+75', '', '', 'private', 'PlayerN +7.4 · PlayerO −19.0 · PlayerP −40.5'),
-      g('Nov 24 21:40', MS, 'Mahjong Soul', 'Jade South 4P', 2, '+13.6', '33,600', '+40', '', '', 'view', 'PlayerQ +43.9 · PlayerR −15.7 · PlayerS −41.8')
+    const all = [
+      g('Nov 25, 7:14 AM', 'Nov 25 21:14', MS, 'Mahjong Soul', 'Jade South 4P', 1, [[ME, '+63.3'], ['PlayerB', '+11.2'], ['PlayerC', '−20.1'], ['PlayerD', '−54.4']], ['48,300', '31,200', '19,900', '600'], 'Master 2 · 1,400', '+123', 'Promoted → Master 2', 'up', 'view'),
+      g('Nov 25, 6:31 AM', 'Nov 25 20:31', TH, 'Tenhou', '特上南 4P', 3, [['PlayerE', '+49.0'], ['PlayerF', '+6.0'], [ME, '−12.0'], ['PlayerG', '−43.0']], null, '七段 · 1,240', '±0', '', '', 'none'),
+      g('Nov 25, 5:50 AM', 'Nov 25 19:50', MS, 'Mahjong Soul', 'Throne East 4P', 2, [['PlayerH', '+41.0'], [ME, '+9.8'], ['PlayerI', '−16.3'], ['PlayerJ', '−34.5']], ['41,000', '29,800', '18,700', '10,500'], 'Master 1 · 2,571', '+29', '', '', 'view'),
+      g('Nov 24, 9:02 AM', 'Nov 24 23:02', TH, 'Tenhou', '特上南 4P', 4, [['PlayerK', '+52.0'], ['PlayerL', '+11.0'], ['PlayerM', '−17.0'], [ME, '−46.0']], ['52,000', '31,000', '13,000', '−6,000'], '七段 · 1,240', '−105', 'Demoted → 七段', 'down', 'view'),
+      g('Nov 24, 8:19 AM', 'Nov 24 22:19', TH, 'Tenhou', '特上南 4P', 1, [[ME, '+52.1'], ['PlayerN', '+7.4'], ['PlayerO', '−19.0'], ['PlayerP', '−40.5']], ['42,100', '27,400', '21,000', '9,500'], '八段 · 105', '+75', '', '', 'private'),
+      g('Nov 24, 7:40 AM', 'Nov 24 21:40', MS, 'Mahjong Soul', 'Jade South 4P', 2, [['PlayerQ', '+43.9'], [ME, '+13.6'], ['PlayerR', '−15.7'], ['PlayerS', '−41.8']], ['48,900', '33,600', '19,300', '−1,800'], 'Master 1 · 2,542', '+40', '', '', 'view'),
+      g('Sep 3, 10:12 AM', 'Sep 4 00:12', TH, 'Tenhou', '特上南 4P', 1, [[ME, '+58.4'], ['PlayerT', '+3.1'], ['PlayerU', '−17.5'], ['PlayerV', '−44.0']], ['48,400', '23,100', '22,500', '6,000'], '八段 · 1,600', '+75', 'Promoted → 八段', 'up', 'view')
     ];
-    return { platforms, lobbies, kpis, placements, tabs, stats, games };
+    const eventsOnly = !!this.state.eventsOnly;
+    const games = eventsOnly ? all.filter((x) => x.hasEvent) : all.slice(0, 6);
+    const toggleEvents = () => this.setState({ eventsOnly: !eventsOnly });
+    const eventsChip = eventsOnly
+      ? 'height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #0F6E66; background: #E3F2EF; color: #0A4F49; font-size: 13px; font-weight: 600'
+      : 'height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #D5D5CF; background: #FFFFFF; font-size: 13px';
+    return { platforms, lobbies, kpis, placements, tabs, stats, games, eventsOnly, toggleEvents, eventsChip };
   }
 }
 </script>

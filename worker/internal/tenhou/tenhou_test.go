@@ -117,6 +117,10 @@ func TestParseMjlog(t *testing.T) {
 	if len(h0.Players[0].Yaku) != 3 { // riichi, tanyao, dora (aka with 0 han dropped)
 		t.Errorf("yaku: %v", h0.Players[0].Yaku)
 	}
+	if p0, p1 := h0.Players[0], h0.Players[1]; p0.RiichiTurn != 1 || p0.WinTurn != 1 || !p0.RiichiChased || p0.RiichiChasing ||
+		p1.RiichiTurn != 1 || !p1.RiichiChasing || p1.RiichiChased {
+		t.Errorf("turns/riichi order: %+v / %+v", p0, p1)
+	}
 	h1 := l.Hands[1]
 	if h1.Outcome != "draw" || h1.Players[2].Called || *h1.Players[0].TenpaiAtDraw != true || *h1.Players[2].TenpaiAtDraw != false {
 		t.Errorf("hand 1: %+v", h1) // 2048 = closed kan → not a call

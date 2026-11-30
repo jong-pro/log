@@ -84,11 +84,13 @@ button{font:inherit}
 <div style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
 <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600"><img src="{{ g.logo }}" alt="" style="width: 16px; height: 16px; border-radius: 50%">{{ g.lobby }}</span>
 <span style="font-size: 12px; color: #5B616E">{{ g.date }}</span>
+<span style="font-size: 12px; color: #15171C; line-height: 1.45">{{ g.table }}</span>
 <sc-if value="{{ g.hasEvent }}" hint-placeholder-val="{{ false }}"><span style="{{ g.eventStyle }}">{{ g.event }}</span></sc-if>
 </div>
 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
 <b style="font-family: 'Space Grotesk'; font-size: 16px">{{ g.result }}</b>
-<span style="font-size: 12px; color: #5B616E">{{ g.delta }} rank pt</span>
+<span style="font-size: 12px; color: #5B616E; white-space: nowrap">{{ g.rank }}</span>
+<span style="font-size: 12px; color: #5B616E">{{ g.delta }}</span>
 </div>
 </a>
 </sc-for>
@@ -103,16 +105,16 @@ class Component extends DCLogic {
       return `flex: none; display: inline-flex; width: 36px; height: 36px; border-radius: 8px; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; background: ${m[0]}; color: ${m[1]}`;
     };
     const MS = '/_blob/9b1188e6dd8efb5c77be8b86131b3356', TH = '/_blob/457615ed98121fa99d4278456336ae89';
-    const g = (place, logo, lobby, date, result, delta, event, kind) => ({ place, logo, lobby, date, result, delta, badge: badge(place),
+    const g = (place, logo, lobby, date, result, delta, event, kind, table, rank) => ({ place, logo, lobby, date, result, delta, table, rank, badge: badge(place),
       hasEvent: !!event, event,
       eventStyle: `align-self: flex-start; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: ${kind === 'up' ? '#1E3A8A' : '#E8590C'}; color: ${kind === 'up' ? '#FFFFFF' : '#15171C'}`,
-      cardStyle: `display: flex; align-items: center; gap: 12px; background: ${event ? (kind === 'up' ? '#F2F5FD' : '#FFF6F0') : '#FFFFFF'}; border: 1px solid #E3E3DE; border-radius: 12px; padding: 12px; text-decoration: none; color: #15171C` });
+      cardStyle: `display: flex; align-items: flex-start; gap: 12px; background: ${event ? (kind === 'up' ? '#F2F5FD' : '#FFF6F0') : '#FFFFFF'}; border: 1px solid #E3E3DE; border-radius: 12px; padding: 12px; text-decoration: none; color: #15171C` });
     return { games: [
-      g(1, MS, 'Jade South', 'Today 21:14', '+63.3', '+123', 'Promoted → Master 2', 'up'),
-      g(3, TH, '特上南', 'Today 20:31', '−12.0', '±0', '', ''),
-      g(2, MS, 'Throne East', 'Today 19:50', '+9.8', '+29', '', ''),
-      g(4, TH, '特上南', 'Yesterday 23:02', '−46.0', '−105', 'Demoted → 七段', 'down'),
-      g(1, TH, '特上南', 'Yesterday 22:19', '+52.1', '+75', '', '')
+      g(1, MS, 'Jade South', 'Today 7:14 AM', '+63.3', '+123', 'Promoted → Master 2', 'up', 'B +11.2 · C −20.1 · D −54.4', 'Master 2 · 1,400'),
+      g(3, TH, '特上南', 'Today 6:31 AM', '−12.0', '±0', '', '', 'E +49.0 · F +6.0 · G −43.0', '七段 · 1,240'),
+      g(2, MS, 'Throne East', 'Today 5:50 AM', '+9.8', '+29', '', '', 'H +41.0 · I −16.3 · J −34.5', 'Master 1 · 2,571'),
+      g(4, TH, '特上南', 'Yesterday 9:02 AM', '−46.0', '−105', 'Demoted → 七段', 'down', 'K +52.0 · L +11.0 · M −17.0', '七段 · 1,240'),
+      g(1, TH, '特上南', 'Yesterday 8:19 AM', '+52.1', '+75', '', '', 'N +7.4 · O −19.0 · P −40.5', '八段 · 105')
     ] };
   }
 }

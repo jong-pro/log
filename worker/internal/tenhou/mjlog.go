@@ -52,6 +52,13 @@ type HandPlayer struct {
 	DealInValue  int
 	Yaku         []int
 	ScoreDelta   int // net points this hand, including riichi deposits
+
+	// Turn counts are the player's own draws so far in the hand (first draw = turn 1).
+	Draws         int
+	RiichiTurn    int  // turn of the riichi declaration (0 = no riichi)
+	WinTurn       int  // turn of the win (0 = no win)
+	RiichiChasing bool // declared after another player's riichi this hand
+	RiichiChased  bool // another player declared riichi after this player
 }
 
 // abortive draw types (RYUUKYOKU type attribute); exhaustive draws have no type or nm (nagashi mangan).
@@ -79,6 +86,12 @@ func ParseMjlog(r io.Reader) (*Log, error) {
 		}
 		se, ok := tok.(xml.StartElement)
 		if !ok {
+			continue
+		}
+		if w, ok := drawSeat(se.Name.Local); ok { // T/U/V/W + tile: a draw by seat w
+			if cur != nil && w < l.Players {
+				cur.Players[w].Draws++
+			}
 			continue
 		}
 		a := attrs(se)
@@ -139,7 +152,14 @@ func ParseMjlog(r io.Reader) (*Log, error) {
 			if w, ok := seat(a["who"], l.Players); ok {
 				switch a["step"] {
 				case "1": // declared
+					for i := range cur.Players {
+						if i != w && cur.Players[i].Riichi {
+							cur.Players[w].RiichiChasing = true
+							cur.Players[i].RiichiChased = true
+						}
+					}
 					cur.Players[w].Riichi = true
+					cur.Players[w].RiichiTurn = cur.Players[w].Draws
 				case "2": // accepted: the 1000-point deposit leaves the player (sc excludes it)
 					cur.Players[w].ScoreDelta -= 1000
 				}
@@ -163,6 +183,7 @@ func ParseMjlog(r io.Reader) (*Log, error) {
 			ten := ints(a["ten"])
 			p := &cur.Players[who]
 			p.Won = true
+			p.WinTurn = p.Draws
 			if who == from {
 				p.WonBy, cur.Outcome = "tsumo", "tsumo"
 			} else {
@@ -283,6 +304,19 @@ func openCall(m int) bool {
 	default: // kan: from-who bits 0 = closed
 		return m&0x03 != 0
 	}
+}
+
+// drawSeat recognises draw tags: T/U/V/W followed by the tile number (seat 0–3).
+func drawSeat(tag string) (int, bool) {
+	if len(tag) < 2 || tag[0] < 'T' || tag[0] > 'W' {
+		return 0, false
+	}
+	for _, c := range tag[1:] {
+		if c < '0' || c > '9' {
+			return 0, false
+		}
+	}
+	return int(tag[0] - 'T'), true
 }
 
 func seat(s string, players int) (int, bool) {

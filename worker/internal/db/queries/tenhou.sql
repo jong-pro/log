@@ -57,19 +57,22 @@ SELECT private.upsert_tenhou_full_log(
 -- name: DeleteHands :exec
 DELETE FROM private.hands WHERE game_id = $1;
 
--- name: InsertHand :exec
+-- name: InsertHand :batchexec
 INSERT INTO private.hands (game_id, hand_index, round, honba, riichi_sticks, dealer_seat, outcome)
 VALUES ($1, $2, $3, $4, $5, $6, $7);
 
--- name: InsertHandPlayerStats :exec
+-- name: InsertHandPlayerStats :batchexec
 INSERT INTO private.hand_player_stats (
   game_id, hand_index, seat, player_id, won, won_by, dealt_in, riichi, called, tenpai_at_draw,
-  han, fu, win_value, deal_in_value, yaku, score_delta)
+  han, fu, win_value, deal_in_value, yaku, score_delta, riichi_turn, win_turn, riichi_chasing, riichi_chased)
 VALUES (
   sqlc.arg(game_id), sqlc.arg(hand_index), sqlc.arg(seat),
   (SELECT gp.player_id FROM public.game_participants gp WHERE gp.game_id = sqlc.arg(game_id) AND gp.seat = sqlc.arg(seat)),
   sqlc.arg(won), sqlc.narg(won_by), sqlc.arg(dealt_in), sqlc.arg(riichi), sqlc.arg(called), sqlc.narg(tenpai_at_draw),
-  sqlc.narg(han), sqlc.narg(fu), sqlc.narg(win_value), sqlc.narg(deal_in_value), sqlc.arg(yaku), sqlc.arg(score_delta));
+  sqlc.narg(han), sqlc.narg(fu), sqlc.narg(win_value), sqlc.narg(deal_in_value), sqlc.arg(yaku), sqlc.arg(score_delta),
+  sqlc.narg(riichi_turn), sqlc.narg(win_turn), sqlc.narg(riichi_chasing), sqlc.narg(riichi_chased));
 
 -- name: ListStoredTenhouLogs :many
-SELECT log_id, raw_gz FROM private.tenhou_logs WHERE status = 'stored' AND raw_gz IS NOT NULL ORDER BY log_id;
+SELECT log_id, raw_gz FROM private.tenhou_logs
+WHERE status = 'stored' AND raw_gz IS NOT NULL AND log_id > sqlc.arg(after)::text
+ORDER BY log_id LIMIT 100;

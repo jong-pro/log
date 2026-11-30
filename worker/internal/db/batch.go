@@ -11,11 +11,163 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 var (
 	ErrBatchAlreadyClosed = errors.New("batch already closed")
 )
+
+const insertHand = `-- name: InsertHand :batchexec
+INSERT INTO private.hands (game_id, hand_index, round, honba, riichi_sticks, dealer_seat, outcome)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+`
+
+type InsertHandBatchResults struct {
+	br     pgx.BatchResults
+	tot    int
+	closed bool
+}
+
+type InsertHandParams struct {
+	GameID       int64  `json:"game_id"`
+	HandIndex    int16  `json:"hand_index"`
+	Round        int16  `json:"round"`
+	Honba        int16  `json:"honba"`
+	RiichiSticks int16  `json:"riichi_sticks"`
+	DealerSeat   int16  `json:"dealer_seat"`
+	Outcome      string `json:"outcome"`
+}
+
+func (q *Queries) InsertHand(ctx context.Context, arg []InsertHandParams) *InsertHandBatchResults {
+	batch := &pgx.Batch{}
+	for _, a := range arg {
+		vals := []interface{}{
+			a.GameID,
+			a.HandIndex,
+			a.Round,
+			a.Honba,
+			a.RiichiSticks,
+			a.DealerSeat,
+			a.Outcome,
+		}
+		batch.Queue(insertHand, vals...)
+	}
+	br := q.db.SendBatch(ctx, batch)
+	return &InsertHandBatchResults{br, len(arg), false}
+}
+
+func (b *InsertHandBatchResults) Exec(f func(int, error)) {
+	defer b.br.Close()
+	for t := 0; t < b.tot; t++ {
+		if b.closed {
+			if f != nil {
+				f(t, ErrBatchAlreadyClosed)
+			}
+			continue
+		}
+		_, err := b.br.Exec()
+		if f != nil {
+			f(t, err)
+		}
+	}
+}
+
+func (b *InsertHandBatchResults) Close() error {
+	b.closed = true
+	return b.br.Close()
+}
+
+const insertHandPlayerStats = `-- name: InsertHandPlayerStats :batchexec
+INSERT INTO private.hand_player_stats (
+  game_id, hand_index, seat, player_id, won, won_by, dealt_in, riichi, called, tenpai_at_draw,
+  han, fu, win_value, deal_in_value, yaku, score_delta, riichi_turn, win_turn, riichi_chasing, riichi_chased)
+VALUES (
+  $1, $2, $3,
+  (SELECT gp.player_id FROM public.game_participants gp WHERE gp.game_id = $1 AND gp.seat = $3),
+  $4, $5, $6, $7, $8, $9,
+  $10, $11, $12, $13, $14, $15,
+  $16, $17, $18, $19)
+`
+
+type InsertHandPlayerStatsBatchResults struct {
+	br     pgx.BatchResults
+	tot    int
+	closed bool
+}
+
+type InsertHandPlayerStatsParams struct {
+	GameID        int64       `json:"game_id"`
+	HandIndex     int16       `json:"hand_index"`
+	Seat          int16       `json:"seat"`
+	Won           bool        `json:"won"`
+	WonBy         *string     `json:"won_by"`
+	DealtIn       bool        `json:"dealt_in"`
+	Riichi        bool        `json:"riichi"`
+	Called        bool        `json:"called"`
+	TenpaiAtDraw  pgtype.Bool `json:"tenpai_at_draw"`
+	Han           pgtype.Int2 `json:"han"`
+	Fu            pgtype.Int2 `json:"fu"`
+	WinValue      pgtype.Int4 `json:"win_value"`
+	DealInValue   pgtype.Int4 `json:"deal_in_value"`
+	Yaku          []int16     `json:"yaku"`
+	ScoreDelta    int32       `json:"score_delta"`
+	RiichiTurn    pgtype.Int2 `json:"riichi_turn"`
+	WinTurn       pgtype.Int2 `json:"win_turn"`
+	RiichiChasing pgtype.Bool `json:"riichi_chasing"`
+	RiichiChased  pgtype.Bool `json:"riichi_chased"`
+}
+
+func (q *Queries) InsertHandPlayerStats(ctx context.Context, arg []InsertHandPlayerStatsParams) *InsertHandPlayerStatsBatchResults {
+	batch := &pgx.Batch{}
+	for _, a := range arg {
+		vals := []interface{}{
+			a.GameID,
+			a.HandIndex,
+			a.Seat,
+			a.Won,
+			a.WonBy,
+			a.DealtIn,
+			a.Riichi,
+			a.Called,
+			a.TenpaiAtDraw,
+			a.Han,
+			a.Fu,
+			a.WinValue,
+			a.DealInValue,
+			a.Yaku,
+			a.ScoreDelta,
+			a.RiichiTurn,
+			a.WinTurn,
+			a.RiichiChasing,
+			a.RiichiChased,
+		}
+		batch.Queue(insertHandPlayerStats, vals...)
+	}
+	br := q.db.SendBatch(ctx, batch)
+	return &InsertHandPlayerStatsBatchResults{br, len(arg), false}
+}
+
+func (b *InsertHandPlayerStatsBatchResults) Exec(f func(int, error)) {
+	defer b.br.Close()
+	for t := 0; t < b.tot; t++ {
+		if b.closed {
+			if f != nil {
+				f(t, ErrBatchAlreadyClosed)
+			}
+			continue
+		}
+		_, err := b.br.Exec()
+		if f != nil {
+			f(t, err)
+		}
+	}
+}
+
+func (b *InsertHandPlayerStatsBatchResults) Close() error {
+	b.closed = true
+	return b.br.Close()
+}
 
 const upsertTenhouSummary = `-- name: UpsertTenhouSummary :batchone
 SELECT private.upsert_tenhou_summary(

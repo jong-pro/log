@@ -27,3 +27,9 @@ home search (`/[lang]` → `/[lang]/search?q=`, Tenhou name prefix) and a Tenhou
 the 50 most recent games with score, ±pt and rank pt). Data is read server-side from public tables
 via PostgREST with the anon key, cached for minutes (`use cache`). The full player page from the
 mockups replaces these once its design is implemented.
+
+Added 2026-11-30: a **Detailed stats** panel on the Tenhou player page (mode toggle 3P/4P, tabs Overview / Riichi /
+Calls & defense / Hand value / Luck, each stat with sample size and formula tooltip, coverage line; percentiles
+later), and the standalone **Submit logs** page `/[lang]/submit` (#29: paste box with live detection, the
+user's submissions with fetch status that refreshes while pending, Tenhou detailed-stats coverage, extension
+teaser). Missing-log list (#30) and premium import (#49) are not built yet.

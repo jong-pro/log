@@ -20,7 +20,7 @@ export async function SiteHeader({ lang }: { lang: string }) {
         </Link>
         <nav className="ml-auto flex items-center gap-4 text-sm font-medium">
           <span className="hidden text-muted sm:inline">{dict.nav.leaderboards}</span>
-          <span className="hidden text-muted sm:inline">{dict.nav.submit}</span>
+          <Link href={`/${lang}/submit`} className="hidden text-ink no-underline sm:inline">{dict.nav.submit}</Link>
           <Link
             href={`/${other}`}
             aria-label={dict.nav.language}
