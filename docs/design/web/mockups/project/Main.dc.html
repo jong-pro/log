@@ -181,7 +181,7 @@ button{font:inherit;cursor:pointer}
 <a href="#" style="font-size: 13px">View all 312 →</a>
 </div>
 </div>
-<p style="margin: 0; font-size: 12px; color: #5B616E">Times are in your time zone (hover for Japan time). Players are listed in finishing order with their result after uma; raw scores appear underneath when we have the full log. Promotions and demotions are never cut off: “Rank changes only” lists every one.</p>
+<p style="margin: 0; font-size: 12px; color: #5B616E">Times are in your time zone (hover for Japan time). Players are listed in finishing order with their result after uma; hover a row for raw scores (games with a full log). Promotions and demotions are never cut off: “Rank changes only” lists every one.</p>
 <div style="overflow-x: auto">
 <table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 980px">
 <thead>
@@ -195,13 +195,12 @@ button{font:inherit;cursor:pointer}
 <td style="padding: 10px 8px; white-space: nowrap; color: #5B616E; vertical-align: top" title="{{ g.jst }}">{{ g.date }}</td>
 <td style="padding: 10px 8px; white-space: nowrap; vertical-align: top"><span style="display: inline-flex; align-items: center; gap: 6px"><img src="{{ g.logo }}" alt="{{ g.platform }}" style="width: 18px; height: 18px; border-radius: 50%">{{ g.lobby }}</span></td>
 <td style="padding: 10px 8px; vertical-align: top"><span style="{{ g.badge }}">{{ g.place }}</span></td>
-<td style="padding: 10px 8px; vertical-align: top">
+<td style="padding: 10px 8px; vertical-align: top" title="{{ g.rawTip }}">
 <div style="display: flex; flex-wrap: wrap; gap: 4px 14px">
 <sc-for list="{{ g.players }}" as="p" hint-placeholder-count="4">
 <span style="white-space: nowrap"><a href="#" style="{{ p.nameStyle }}">{{ p.name }}</a> <span style="{{ p.ptStyle }}">{{ p.pt }}</span></span>
 </sc-for>
 </div>
-<div style="margin-top: 3px; font-size: 12px; color: #5B616E; font-variant-numeric: tabular-nums">{{ g.raw }}</div>
 </td>
 <td style="padding: 10px 8px; white-space: nowrap; vertical-align: top">
 <div style="display: flex; align-items: center; gap: 8px"><b style="font-family: 'Space Grotesk'">{{ g.rank }}</b> <span style="color: #5B616E">{{ g.delta }}</span></div>
@@ -281,7 +280,7 @@ class Component extends DCLogic {
       players: table.map(([name, pt]) => ({ name, pt,
         nameStyle: name === ME ? 'color: #15171C; font-weight: 700; text-decoration: none' : 'color: #15171C; text-decoration: none',
         ptStyle: `font-family: 'Space Grotesk'; font-weight: ${name === ME ? 700 : 500}; color: ${pt.startsWith('+') ? '#0A4F49' : '#9A3412'}` })),
-      raw: raw ? raw.join(' · ') : 'Raw scores need the full log',
+      rawTip: raw ? 'Raw scores: ' + table.map(([name], i) => `${name} ${raw[i]}`).join(' · ') : '',
       hasEvent: !!event, event, eventStyle: ev(kind),
       canView: log === 'view', noLog: log === 'none', hidden: log === 'private',
       rowStyle: event ? `border-top: 1px solid #F0F0EC; background: ${kind === 'up' ? '#F2F5FD' : '#FFF6F0'}` : 'border-top: 1px solid #F0F0EC'
