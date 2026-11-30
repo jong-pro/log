@@ -5,6 +5,7 @@ import { getTenhouPlayer, type GameRow } from "@/lib/tenhou-data";
 import { PlacementBar } from "@/components/placement-bar";
 import { PlayerStats } from "@/components/player-stats";
 import { isTenhouGuest } from "@/lib/tenhou-guest";
+import { RoomFilterBar } from "@/components/room-filter";
 import { RecentGames, type GameView } from "@/components/recent-games";
 
 
@@ -17,8 +18,19 @@ function room(r: GameRow["games"]["rulesets"], dict: Dictionary): string {
 
 const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
 
-async function Player({ params, dict }: { params: PageProps<"/[lang]/tenhou/[name]">["params"]; dict: Dictionary }) {
+type Search = PageProps<"/[lang]/tenhou/[name]">["searchParams"];
+const LOBBIES = ["ippan", "joukyuu", "tokujou", "houou"];
+
+async function Player({ params, searchParams, dict }: {
+  params: PageProps<"/[lang]/tenhou/[name]">["params"];
+  searchParams: Search;
+  dict: Dictionary;
+}) {
   const { lang, name } = await params;
+  const sp = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const lobby = LOBBIES.includes(one(sp.room) ?? "") ? one(sp.room) : undefined;
+  const length = one(sp.length) === "east" || one(sp.length) === "south" ? (one(sp.length) as "east" | "south") : undefined;
   const decoded = decodeURIComponent(name);
   if (isTenhouGuest(decoded)) {
     return (
@@ -28,7 +40,7 @@ async function Player({ params, dict }: { params: PageProps<"/[lang]/tenhou/[nam
       </>
     );
   }
-  const data = await getTenhouPlayer(decoded);
+  const data = await getTenhouPlayer(decoded, { lobby, length });
   if (!data) {
     return (
       <>
@@ -39,7 +51,7 @@ async function Player({ params, dict }: { params: PageProps<"/[lang]/tenhou/[nam
   }
   // Tenhou tracks 3p and 4p ranks separately; show the latest replayed rank (and pt range) per mode.
   const latestRank = (players: number) => {
-    const g = data.recent.find((g) => g.games.rulesets.players === players && g.est_rank_after !== null);
+    const g = data.latestRank.find((g) => g.games.rulesets.players === players);
     if (!g || g.est_rank_after === null) return null;
     const pt =
       g.est_pt_min === null || g.est_pt_max === null
@@ -79,6 +91,16 @@ async function Player({ params, dict }: { params: PageProps<"/[lang]/tenhou/[nam
         <h1 className="font-display text-3xl font-bold">{data.player.display_name}</h1>
         <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-strong">Tenhou</span>
       </header>
+
+      <RoomFilterBar
+        base={`/${lang}/tenhou/${encodeURIComponent(decoded)}`}
+        lobby={lobby}
+        length={length}
+        lobbies={data.lobbies}
+        lengths={data.lengths}
+        dict={dict}
+      />
+      {data.modes.length === 0 && <p className="m-0 text-sm text-muted">{dict.filter.noGames}</p>}
 
       <div className="grid gap-4 md:grid-cols-2">
         {data.modes.map((m) => {
@@ -121,12 +143,12 @@ async function Player({ params, dict }: { params: PageProps<"/[lang]/tenhou/[nam
   );
 }
 
-export default async function TenhouPlayerPage({ params }: PageProps<"/[lang]/tenhou/[name]">) {
+export default async function TenhouPlayerPage({ params, searchParams }: PageProps<"/[lang]/tenhou/[name]">) {
   const dict = await getDictionary();
   return (
     <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-10">
       <Suspense fallback={<p className="text-muted">…</p>}>
-        <Player params={params} dict={dict} />
+        <Player params={params} searchParams={searchParams} dict={dict} />
       </Suspense>
     </main>
   );

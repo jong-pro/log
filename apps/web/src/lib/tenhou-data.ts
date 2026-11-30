@@ -60,8 +60,16 @@ export interface DetailedStats {
   hand: Record<string, Ratio | number | null> | null;
 }
 
+export interface RoomFilter {
+  lobby?: string; // ippan | joukyuu | tokujou | houou
+  length?: "east" | "south";
+}
+
 export interface TenhouPlayer {
   player: PlayerSummary;
+  lobbies: string[]; // lobbies the player has games in (unfiltered), lowest first
+  lengths: ("east" | "south")[];
+  latestRank: GameRow[]; // newest game per mode with a replayed rank (unfiltered: rank is per mode, not per room)
   recent: GameRow[];
   events: GameRow[]; // every promotion/demotion among the sampled games, newest first
   modes: ModeStats[];
@@ -84,7 +92,9 @@ export async function searchTenhouPlayers(q: string): Promise<PlayerSummary[]> {
   return data;
 }
 
-export async function getTenhouPlayer(name: string): Promise<TenhouPlayer | null> {
+const LOBBY_ORDER = ["ippan", "joukyuu", "tokujou", "houou"];
+
+export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Promise<TenhouPlayer | null> {
   "use cache";
   cacheLife("minutes");
   const { data: players } = await rest<PlayerSummary[]>(
@@ -92,12 +102,23 @@ export async function getTenhouPlayer(name: string): Promise<TenhouPlayer | null
   );
   const player = players[0];
   if (!player) return null;
-  const { data: rows } = await rest<GameRow[]>(
+  const { data: all } = await rest<GameRow[]>(
     `game_participants?player_id=eq.${player.id}` +
       `&select=placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score))` +
       `&order=games(started_at).desc&limit=${STATS_LIMIT}`,
   );
-  const { data: stats } = await rest<DetailedStats[]>(`rpc/tenhou_player_stats?p_player=${player.id}`);
+  const rows = all.filter(
+    (r) =>
+      (!filter.lobby || r.games.rulesets.lobby === filter.lobby) &&
+      (!filter.length || r.games.rulesets.length === filter.length),
+  );
+  const params = new URLSearchParams({ p_player: String(player.id) });
+  if (filter.lobby) params.set("p_lobby", filter.lobby);
+  if (filter.length) params.set("p_length", filter.length);
+  const { data: stats } = await rest<DetailedStats[]>(`rpc/tenhou_player_stats?${params}`);
+  const latestRank = [4, 3]
+    .map((p) => all.find((r) => r.games.rulesets.players === p && r.est_rank_after !== null))
+    .filter((r): r is GameRow => !!r);
   const modes = new Map<number, ModeStats>();
   for (const r of rows) {
     const p = r.games.rulesets.players;
@@ -107,12 +128,16 @@ export async function getTenhouPlayer(name: string): Promise<TenhouPlayer | null
     m.totalPt += Number(r.result_pt);
     modes.set(p, m);
   }
+  const present = (k: "lobby" | "length") => new Set(all.map((r) => r.games.rulesets[k]));
   return {
     player,
+    lobbies: LOBBY_ORDER.filter((l) => present("lobby").has(l)),
+    lengths: (["east", "south"] as const).filter((l) => present("length").has(l)),
+    latestRank,
     recent: rows.slice(0, 50),
     events: rows.filter((r) => r.rank_event),
     modes: [...modes.values()].sort((a, b) => b.games - a.games),
     stats,
-    sampled: rows.length,
+    sampled: all.length,
   };
 }

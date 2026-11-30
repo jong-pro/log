@@ -208,6 +208,10 @@ func TestFetchLogStoresFullLogAndMergesWithSummary(t *testing.T) {
 		pair("first_riichi") != "[1,1]" || pair("avg_win_turn") != "1" || pair("draw") != "[1,3]" {
 		t.Errorf("stats: %s", js)
 	}
+	var filtered string
+	if err := ing.pool.QueryRow(ctx, "select public.tenhou_player_stats(id, 'ippan', 'east')::text from players where display_name = 'Alice'").Scan(&filtered); err != nil || !strings.Contains(filtered, `"games": 1,`) || !strings.Contains(filtered, `"hand": null`) {
+		t.Errorf("room filter: %q %v", filtered, err)
+	}
 	var status string
 	var raw []byte
 	_ = ing.pool.QueryRow(ctx, "select status, raw_gz from private.tenhou_logs where log_id = $1", logID).Scan(&status, &raw)
