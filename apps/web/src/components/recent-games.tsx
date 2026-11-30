@@ -10,6 +10,7 @@ export interface GameView {
   room: string;
   placement: number;
   players: { name: string; pt: number; score: number | null }[]; // finishing order
+  pending: boolean; // not yet in Tenhou's public results: order (and so rank result) unconfirmed
   rank: string | null; // e.g. "初段 · 200 pt"
   delta: number | null;
   event: "promotion" | "demotion" | null;
@@ -28,6 +29,7 @@ export interface RecentGamesText {
   jst: string;
   noEvents: string;
   guest: string;
+  pending: string;
   placement: Record<"1" | "2" | "3" | "4", string>;
 }
 
@@ -126,7 +128,9 @@ export function RecentGames({ recent, events, me, lang, t }: {
                   </td>
                   <td className="px-4 py-2.5 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      <b className="font-display">{g.rank ?? "—"}</b>
+                      {g.pending
+                        ? <span className="text-muted" title={t.pending}>—</span>
+                        : <b className="font-display">{g.rank ?? "—"}</b>}
                       {g.delta !== null && <span className="text-muted tabular-nums">{g.delta > 0 ? `+${g.delta}` : g.delta === 0 ? "±0" : g.delta}</span>}
                     </div>
                     {g.eventLabel && (

@@ -23,6 +23,7 @@ export interface GameRow {
     started_at: string;
     duration_min: number | null;
     has_full_log: boolean;
+    sources: string[]; // scb | scc (Tenhou public results: exact start minute) | log
     rulesets: { players: 3 | 4; length: "east" | "south"; lobby: string; speed: string };
     game_participants: TablePlayer[];
   };
@@ -59,6 +60,12 @@ export interface DetailedStats {
   hands: number;
   hand: Record<string, Ratio | number | null> | null;
 }
+
+/**
+ * A game is confirmed once Tenhou's public results list it: only then is its exact start minute (and so
+ * its order among same-hour games) known. Rank / rank-pt results are shown for confirmed games only.
+ */
+export const isConfirmed = (r: GameRow) => r.games.sources.some((s) => s === "scb" || s === "scc");
 
 export interface RoomFilter {
   lobby?: string; // ippan | joukyuu | tokujou | houou
@@ -104,7 +111,7 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   if (!player) return null;
   const { data: all } = await rest<GameRow[]>(
     `game_participants?player_id=eq.${player.id}` +
-      `&select=placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score))` +
+      `&select=placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score))` +
       `&order=games(started_at).desc,game_id.desc&limit=${STATS_LIMIT}`,
   );
   const rows = all.filter(
@@ -117,7 +124,7 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   if (filter.length) params.set("p_length", filter.length);
   const { data: stats } = await rest<DetailedStats[]>(`rpc/tenhou_player_stats?${params}`);
   const latestRank = [4, 3]
-    .map((p) => all.find((r) => r.games.rulesets.players === p && r.est_rank_after !== null))
+    .map((p) => all.find((r) => r.games.rulesets.players === p && r.est_rank_after !== null && isConfirmed(r)))
     .filter((r): r is GameRow => !!r);
   const modes = new Map<number, ModeStats>();
   for (const r of rows) {
@@ -135,7 +142,7 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
     lengths: (["east", "south"] as const).filter((l) => present("length").has(l)),
     latestRank,
     recent: rows.slice(0, 50),
-    events: rows.filter((r) => r.rank_event),
+    events: rows.filter((r) => r.rank_event && isConfirmed(r)),
     modes: [...modes.values()].sort((a, b) => b.games - a.games),
     stats,
     sampled: all.length,

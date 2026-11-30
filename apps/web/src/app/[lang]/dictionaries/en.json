@@ -279,7 +279,8 @@
     "noEvents": "No promotions or demotions in the games we have.",
     "promotedTo": "Promoted → {rank}",
     "demotedTo": "Demoted → {rank}",
-    "guest": "Guest login (shared by many players)"
+    "guest": "Guest login (shared by many players)",
+    "pending": "Waiting for Tenhou's public results to confirm when this game was played; its rank result appears once they arrive."
   },
   "filter": {
     "room": "Room",

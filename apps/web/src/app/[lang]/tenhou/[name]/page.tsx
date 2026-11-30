@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { tenhouRankName } from "@anyriichi/shared";
 import { getDictionary, type Dictionary } from "../../dictionaries";
-import { getTenhouPlayer, type GameRow } from "@/lib/tenhou-data";
+import { getTenhouPlayer, isConfirmed, type GameRow } from "@/lib/tenhou-data";
 import { PlacementBar } from "@/components/placement-bar";
 import { PlayerStats } from "@/components/player-stats";
 import { isTenhouGuest } from "@/lib/tenhou-guest";
@@ -76,10 +76,11 @@ async function Player({ params, searchParams, dict }: {
     players: [...g.games.game_participants]
       .sort((a, b) => a.placement - b.placement)
       .map((p) => ({ name: p.name, pt: Number(p.result_pt), score: p.final_score })),
-    rank: g.est_rank_after === null ? null : [rankName(g.est_rank_after), ptText(g)].filter(Boolean).join(" · "),
-    delta: g.rank_pt_delta,
-    event: g.rank_event,
-    eventLabel: g.rank_event && g.est_rank_after !== null
+    pending: !isConfirmed(g),
+    rank: !isConfirmed(g) || g.est_rank_after === null ? null : [rankName(g.est_rank_after), ptText(g)].filter(Boolean).join(" · "),
+    delta: isConfirmed(g) ? g.rank_pt_delta : null,
+    event: isConfirmed(g) ? g.rank_event : null,
+    eventLabel: isConfirmed(g) && g.rank_event && g.est_rank_after !== null
       ? dict.games[g.rank_event === "promotion" ? "promotedTo" : "demotedTo"].replace("{rank}", rankName(g.est_rank_after))
       : null,
   });
