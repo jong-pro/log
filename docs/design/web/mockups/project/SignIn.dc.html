@@ -54,7 +54,7 @@ button,input,select{font:inherit}
 <button type="button" style="height: 44px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-size: 14px; font-weight: 600">{{ submitLabel }}</button>
 <sc-if value="{{ isSignin }}" hint-placeholder-val="{{ true }}"><a href="#" style="font-size: 13px; align-self: center">Forgot password?</a></sc-if>
 </div>
-<p style="margin: 0; font-size: 12px; color: #5B616E">By continuing you agree to the Terms and Privacy Policy. Your stats are public; your submitted logs are private unless you choose otherwise.</p>
+<p style="margin: 0; font-size: 12px; color: #5B616E">By continuing you agree to the Terms and Privacy Policy. Your stats are public. You choose whether your game replays are too.</p>
 </section>
 
 <!-- 2. Link a platform account -->
@@ -111,15 +111,11 @@ button,input,select{font:inherit}
 <legend style="position: absolute; left: -9999px">Log visibility</legend>
 <label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #0F6E66; background: #F3FAF8; border-radius: 10px">
 <input type="radio" name="vis" checked style="margin-top: 3px; accent-color: #0F6E66">
-<span><b style="font-size: 14px">Private</b> <span style="font-size: 12px; color: #0A4F49; font-weight: 600">recommended</span><br><span style="font-size: 13px; color: #5B616E">Only you.</span></span>
+<span><b style="font-size: 14px">Public</b> <span style="font-size: 12px; color: #0A4F49; font-weight: 600">recommended</span><br><span style="font-size: 13px; color: #5B616E">Anyone viewing your page can replay your games. Other players can study your hands, and your page shows the full detail of every game.</span></span>
 </label>
 <label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #E3E3DE; border-radius: 10px">
 <input type="radio" name="vis" style="margin-top: 3px; accent-color: #0F6E66">
-<span><b style="font-size: 14px">Players at the table</b><br><span style="font-size: 13px; color: #5B616E">Signed-in players with a linked account in that game.</span></span>
-</label>
-<label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #E3E3DE; border-radius: 10px">
-<input type="radio" name="vis" style="margin-top: 3px; accent-color: #0F6E66">
-<span><b style="font-size: 14px">Public</b><br><span style="font-size: 13px; color: #5B616E">Anyone viewing your page.</span></span>
+<span><b style="font-size: 14px">Private</b><br><span style="font-size: 13px; color: #5B616E">Only you. Others see your stats, but not replays.</span></span>
 </label>
 </fieldset>
 <button type="button" style="height: 44px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-size: 14px; font-weight: 600">Finish — go to my page</button>

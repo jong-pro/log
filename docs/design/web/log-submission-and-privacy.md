@@ -1,6 +1,6 @@
 # Log submission & privacy
 
-Status: **Accepted** (D-007, D-008, D-012, D-013, D-015, D-019) with open sub-questions Q-012, Q-013
+Status: **Accepted** (D-007, D-008 as amended by D-051, D-012, D-013, D-015, D-019) with open sub-questions Q-012, Q-013
 
 ## Constraints
 - **Tenhou ToS**: no redistribution of log files/index; no service where the general public downloads Tenhou logs. Derived stats are fine (Nodocchi model). → We **never expose log links publicly by default**; replays open on tenhou.net, never served by us.
@@ -52,13 +52,15 @@ Status: **Accepted** (D-007, D-008, D-012, D-013, D-015, D-019) with open sub-qu
 Games known from Tenhou public results (`scb`) for the user's claimed player that have no full log → listed with date/room/placement/table. Each row has a **Submit log** button opening a modal for that game's log URL; the submitted log must match the game (start hour, room, players). On success the row disappears and the next missing game is shown (D-025).
 
 ## Visibility (D-007, D-008, D-029)
-Each user has one account-wide **log visibility** setting (no per-log overrides in v1):
+Each user has one account-wide **log visibility** setting (no per-log overrides in v1). Two options (D-051):
 
 | Setting | Who can reach the log (replay link & per-game detail) **from this user's pages** |
 |---|---|
-| **Private** (default) | the user only |
-| Players at the table | signed-in users with a claimed player in that game |
-| Public | anyone |
+| **Public** (default) | anyone |
+| Private | the user only |
+
+Public is the default because it makes the site more interesting. Onboarding labels it "recommended" and says what
+it gives the player, so people have a reason to keep it.
 
 **Association:** a log submitted by anyone is automatically associated with every participant who has, or later binds, a
 claimed account — exactly as if each had submitted it themselves.

@@ -5,9 +5,9 @@ Status: **Proposed — direction reviewed by owner 2026-11-25** · Mockups: [des
 ## Screens (mocked)
 1. **Player page — desktop**: identity chips (platform logo, rank, pt), filter bar (platform All/MS/Tenhou, 4P/3P, lobby chips, East/South, Ranked/Tournament, period), KPI row, placement distribution per platform, rank-progress chart, stats tabs (Overview, Riichi, Calls & defense, Hand value, Luck, Opponents) with percentile bars, recent-games table (normalized ±pt + raw score, rank-pt delta, promotion/demotion badge & tinted row, log link per visibility).
 2. **Player page — phone**: same content stacked; filter chips scroll horizontally; game cards with result, rank-pt delta, promotion badge.
-3. **Settings**: one linked account per platform; Tenhou verification paths; log privacy (Private default); sign-in (Google/Email/Discord).
+3. **Settings**: one linked account per platform; Tenhou verification paths; log privacy (Public default, or Private — D-051); sign-in (Google/Email/Discord).
 4. **Submit game logs**: unified paste box with platform detection & ranked-only validation; games-missing-a-log list; extension card (MS + Tenhou); Tenhou premium import; detailed-stats coverage.
-5. **Sign in & onboarding** (proposed 2026-11-25, awaiting review): sign in / create account (Google, Discord, email + password; no 2FA), then link a Tenhou name (prefix search over known players, "This is me" → unverified claim, skip allowed; Mahjong Soul shown as coming soon), then log privacy (Private preselected) → user's page.
+5. **Sign in & onboarding** (proposed 2026-11-25, awaiting review): sign in / create account (Google, Discord, email + password; no 2FA), then link a Tenhou name (prefix search over known players, "This is me" → unverified claim, skip allowed; Mahjong Soul shown as coming soon), then log privacy (Public preselected and marked recommended, or Private — D-051) → user's page.
 
 ## Conventions
 - Placement colours (colour-blind-safe, differ in lightness): 1st `#1E3A8A`, 2nd `#5B8DEF`, 3rd `#C4C7CF`, 4th `#E8590C`.
