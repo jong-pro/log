@@ -4,6 +4,7 @@ import { getDictionary, type Dictionary } from "../../dictionaries";
 import { getTenhouPlayer, type GameRow } from "@/lib/tenhou-data";
 import { PlacementBar } from "@/components/placement-bar";
 import { PlayerStats } from "@/components/player-stats";
+import { isTenhouGuest } from "@/lib/tenhou-guest";
 import { RecentGames, type GameView } from "@/components/recent-games";
 
 
@@ -19,6 +20,14 @@ const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
 async function Player({ params, dict }: { params: PageProps<"/[lang]/tenhou/[name]">["params"]; dict: Dictionary }) {
   const { lang, name } = await params;
   const decoded = decodeURIComponent(name);
+  if (isTenhouGuest(decoded)) {
+    return (
+      <>
+        <h1 className="font-display text-3xl font-bold">{decoded}</h1>
+        <p className="text-muted">{dict.player.guest}</p>
+      </>
+    );
+  }
   const data = await getTenhouPlayer(decoded);
   if (!data) {
     return (

@@ -91,6 +91,12 @@ func TestClaimAndSubmit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := asUser(t, pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'NoName')")
+		return err
+	}); err == nil {
+		t.Error("claiming Tenhou's guest name NoName should fail")
+	}
 	var claims int
 	var name, status string
 	_ = pool.QueryRow(ctx, `select count(*) over (), p.platform_key, c.status from player_claims c join players p on p.id = c.player_id`).Scan(&claims, &name, &status)

@@ -53,7 +53,8 @@
     "threeP": "3-player",
     "east": "East",
     "south": "South",
-    "fast": "fast"
+    "fast": "fast",
+    "guest": "“NoName” is Tenhou's guest login: it's shared by everyone playing as a guest, so it has no player page or stats."
   },
   "lobby": {
     "ippan": "Ippan",
@@ -127,7 +128,8 @@
       "alreadyVerified": "You already have a verified Tenhou account. Unlink it in Settings first.",
       "signedOut": "Your session expired. Sign in again.",
       "generic": "Something went wrong. Please try again.",
-      "already_logged_in": "You're logged in to Tenhou right now. Log out of Tenhou (close the game tab), then press Verify again."
+      "already_logged_in": "You're logged in to Tenhou right now. Log out of Tenhou (close the game tab), then press Verify again.",
+      "guestName": "“NoName” is Tenhou's shared guest name and can't be linked."
     },
     "majsoul": "Mahjong Soul",
     "majsoulSoon": "Coming soon — link through the browser extension.",
@@ -276,6 +278,7 @@
     "jst": "Japan time",
     "noEvents": "No promotions or demotions in the games we have.",
     "promotedTo": "Promoted → {rank}",
-    "demotedTo": "Demoted → {rank}"
+    "demotedTo": "Demoted → {rank}",
+    "guest": "Guest login (shared by many players)"
   }
 }

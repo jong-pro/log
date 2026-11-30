@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { isTenhouGuest } from "@/lib/tenhou-guest";
 
 export interface GameView {
   key: string;
@@ -26,6 +27,7 @@ export interface RecentGamesText {
   rawScores: string;
   jst: string;
   noEvents: string;
+  guest: string;
   placement: Record<"1" | "2" | "3" | "4", string>;
 }
 
@@ -105,12 +107,16 @@ export function RecentGames({ recent, events, me, lang, t }: {
                   </td>
                   <td className="px-4 py-2.5" title={raw}>
                     <div className="flex flex-wrap gap-x-3.5 gap-y-1">
-                      {g.players.map((p) => (
-                        <span key={p.name} className="whitespace-nowrap">
-                          <Link href={`/${lang}/tenhou/${encodeURIComponent(p.name)}`}
-                            className={`text-ink no-underline hover:underline ${p.name === me ? "font-bold" : ""}`}>
-                            {p.name}
-                          </Link>{" "}
+                      {g.players.map((p, i) => (
+                        <span key={`${p.name}-${i}`} className="whitespace-nowrap">
+                          {isTenhouGuest(p.name) ? (
+                            <span className="text-muted" title={t.guest}>{p.name}</span>
+                          ) : (
+                            <Link href={`/${lang}/tenhou/${encodeURIComponent(p.name)}`}
+                              className={`text-ink no-underline hover:underline ${p.name === me ? "font-bold" : ""}`}>
+                              {p.name}
+                            </Link>
+                          )}{" "}
                           <span className={`font-display tabular-nums ${p.name === me ? "font-bold" : "font-medium"} ${p.pt >= 0 ? "text-accent-strong" : "text-[#9A3412]"}`}>
                             {signed(p.pt)}
                           </span>

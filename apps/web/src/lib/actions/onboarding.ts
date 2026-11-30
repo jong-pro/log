@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { isTenhouGuest } from "@/lib/tenhou-guest";
 import { parseLogRefs } from "@anyriichi/shared";
 import { hasLocale } from "@/lib/i18n";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -34,6 +35,7 @@ export async function tenhouIdVerificationStatus(
 export async function claimTenhouName(name: string): Promise<{ error?: string }> {
   const n = name.trim();
   if (!n || n.length > 32) return { error: "generic" };
+  if (isTenhouGuest(n)) return { error: "guestName" };
   const sb = await supabaseServer();
   const { error } = await sb.rpc("claim_player", { p_platform: "tenhou", p_name: n });
   if (error) return { error: error.message.includes("already verified") ? "alreadyVerified" : "generic" };
