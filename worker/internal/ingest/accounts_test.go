@@ -138,7 +138,7 @@ func (f fakeNamer) AccountName(_ context.Context, id string) (string, error) {
 	if n, ok := f[id]; ok {
 		return n, nil
 	}
-	return "", &tenhou.LoginRejectedError{Code: "1004"}
+	return "", &tenhou.LoginRejectedError{Code: "1001"}
 }
 
 func TestTenhouIDVerification(t *testing.T) {
@@ -206,6 +206,13 @@ func TestTenhouIDVerification(t *testing.T) {
 	if stored != nil {
 		t.Error("failed attempt: tenhou id not erased")
 	}
+	// Logged in elsewhere (ERR 1004) gets its own message.
+	v.login = loggedIn{}
+	rid = request(userA, goodID)
+	run(rid)
+	if s, e, _ := status(userA, rid); s != "failed" || e == nil || *e != verifyErrLoggedIn {
+		t.Fatalf("logged in: status=%s err=%v", s, e)
+	}
 	// Malformed ids are refused before anything is stored.
 	err := asUser(t, pool, userA, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, "select public.request_tenhou_id_verification('hello')")
@@ -214,4 +221,10 @@ func TestTenhouIDVerification(t *testing.T) {
 	if err == nil {
 		t.Error("malformed id accepted")
 	}
+}
+
+type loggedIn struct{}
+
+func (loggedIn) AccountName(context.Context, string) (string, error) {
+	return "", &tenhou.LoginRejectedError{Code: tenhouErrLoggedIn}
 }

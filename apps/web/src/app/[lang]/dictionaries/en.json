@@ -120,13 +120,14 @@
     "linked": "Linked to {name}.",
     "idErrors": {
       "invalidId": "That doesn't look like a Tenhou ID (ID + 8 characters, a dash, 8 characters).",
-      "rejected": "Tenhou refused the login. If you're logged in to Tenhou right now, log out and try again; otherwise check the ID.",
+      "rejected": "Tenhou didn't accept that ID. Check it and try again.",
       "no_account": "That ID has no account name yet — play a game with it first.",
       "unavailable": "We couldn't reach Tenhou. Try again in a minute.",
       "tooMany": "Too many attempts. Try again in an hour.",
       "alreadyVerified": "You already have a verified Tenhou account. Unlink it in Settings first.",
       "signedOut": "Your session expired. Sign in again.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "already_logged_in": "You're logged in to Tenhou right now. Log out of Tenhou (close the game tab), then press Verify again."
     },
     "majsoul": "Mahjong Soul",
     "majsoulSoon": "Coming soon — link through the browser extension.",

@@ -19,6 +19,10 @@ import (
 // the single attempt, whatever its outcome; it is never logged.
 const JobVerifyTenhouID = "tenhou.verify_id"
 
+// tenhouErrLoggedIn is Tenhou's ERR code when the account already has a session (observed
+// 2026-11-30 with the owner's account logged in in a browser; the existing session is kept).
+const tenhouErrLoggedIn = "1004"
+
 // AccountNamer looks up the account name for a Tenhou ID (tenhou.LoginClient in production).
 type AccountNamer interface {
 	AccountName(ctx context.Context, id string) (string, error)
@@ -41,8 +45,9 @@ type verifyPayload struct {
 
 // Verification error codes shown to the user (web maps them to messages).
 const (
-	verifyErrRejected = "rejected"   // Tenhou refused: already logged in, or unknown ID
-	verifyErrNoName   = "no_account" // ID has no account name (guest)
+	verifyErrRejected = "rejected"          // Tenhou refused the ID (unknown or invalid)
+	verifyErrLoggedIn = "already_logged_in" // ERR 1004: the account is logged in elsewhere (D-053)
+	verifyErrNoName   = "no_account"        // ID has no account name (guest)
 	verifyErrNetwork  = "unavailable"
 )
 
@@ -72,6 +77,9 @@ func (v *TenhouIDVerifier) Handle(ctx context.Context, job queue.Job) error {
 		switch {
 		case errors.As(lerr, &rej):
 			code = verifyErrRejected
+			if rej.Code == tenhouErrLoggedIn {
+				code = verifyErrLoggedIn
+			}
 			log.Info("tenhou id rejected", "code", rej.Code)
 		case errors.Is(lerr, tenhou.ErrNoAccountName):
 			code = verifyErrNoName

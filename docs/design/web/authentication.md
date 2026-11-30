@@ -23,7 +23,7 @@ Status: **Accepted — implemented 2026-11-30** (D-003, D-009, D-010, D-011, D-0
 
 ### Tenhou verification (D-011)
 1. **25 ranked logs**: the claim auto-verifies when the claiming user has submitted 25 ranked-game logs containing that player name. No further conditions (D-022).
-2. **ID secret** (optional, instant; **the primary path offered in onboarding**, D-052) — used once to prove ownership, then deleted ("Your login information will be deleted after verifying your account."). Mechanism (D-053): the worker logs in to Tenhou once with the ID, reads the account name, logs out and discards the ID. If the player is already logged in, Tenhou refuses the second login, so the user is asked to log out of Tenhou and retry.
+2. **ID secret** (optional, instant; **the primary path offered in onboarding**, D-052) — used once to prove ownership, then deleted ("Your login information will be deleted after verifying your account."). Mechanism (D-053): the worker logs in to Tenhou once with the ID, reads the account name, logs out and discards the ID. If the player is already logged in, Tenhou refuses the second login with ERR 1004 (observed 2026-11-30; the existing session is kept), so the user is asked to log out of Tenhou and retry.
 3. **Manual review** — "This account is claimed by someone else" → operator reviews evidence, may transfer.
 - Auto-verified claims can be **revoked** by a stronger proof (ID secret / review).
 
