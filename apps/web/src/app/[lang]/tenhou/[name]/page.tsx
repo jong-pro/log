@@ -4,8 +4,8 @@ import { getDictionary, type Dictionary } from "../../dictionaries";
 import { getTenhouPlayer, type GameRow } from "@/lib/tenhou-data";
 import { PlacementBar } from "@/components/placement-bar";
 import { PlayerStats } from "@/components/player-stats";
+import { RecentGames, type GameView } from "@/components/recent-games";
 
-const placeTint = ["text-place-1", "text-place-2", "text-muted", "text-place-4"];
 
 function room(r: GameRow["games"]["rulesets"], dict: Dictionary): string {
   const players = r.players === 4 ? dict.player.fourP : dict.player.threeP;
@@ -40,6 +40,28 @@ async function Player({ params, dict }: { params: PageProps<"/[lang]/tenhou/[nam
           : dict.player.ptRange.replace("{min}", String(g.est_pt_min)).replace("{max}", String(g.est_pt_max));
     return { rank: g.est_rank_after, pt };
   };
+  const rankName = (r: number) => tenhouRankName(r, lang === "ja" ? "ja" : "en");
+  const ptText = (g: GameRow) =>
+    g.est_pt_min === null || g.est_pt_max === null
+      ? ""
+      : g.est_pt_min === g.est_pt_max
+        ? dict.player.ptExact.replace("{pt}", String(g.est_pt_min))
+        : dict.player.ptRange.replace("{min}", String(g.est_pt_min)).replace("{max}", String(g.est_pt_max));
+  const view = (g: GameRow): GameView => ({
+    key: `${g.games.started_at}-${g.placement}`,
+    startedAt: g.games.started_at,
+    room: room(g.games.rulesets, dict),
+    placement: g.placement,
+    players: [...g.games.game_participants]
+      .sort((a, b) => a.placement - b.placement)
+      .map((p) => ({ name: p.name, pt: Number(p.result_pt), score: p.final_score })),
+    rank: g.est_rank_after === null ? null : [rankName(g.est_rank_after), ptText(g)].filter(Boolean).join(" · "),
+    delta: g.rank_pt_delta,
+    event: g.rank_event,
+    eventLabel: g.rank_event && g.est_rank_after !== null
+      ? dict.games[g.rank_event === "promotion" ? "promotedTo" : "demotedTo"].replace("{rank}", rankName(g.est_rank_after))
+      : null,
+  });
   const since = new Date(data.player.first_seen_at).toLocaleDateString(lang, { timeZone: "Asia/Tokyo" });
   const placeLabels = (n: number) => ["1", "2", "3", "4"].slice(0, n).map((k) => dict.placement[k as "1"]);
   return (
@@ -81,42 +103,8 @@ async function Player({ params, dict }: { params: PageProps<"/[lang]/tenhou/[nam
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl font-semibold">{dict.player.recent}</h2>
-        <div className="overflow-x-auto rounded-xl border border-line bg-card">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead className="text-left text-muted">
-              <tr className="border-b border-line">
-                <th className="px-4 py-2 font-medium">{dict.player.date}</th>
-                <th className="px-4 py-2 font-medium">{dict.player.room}</th>
-                <th className="px-4 py-2 font-medium">{dict.player.place}</th>
-                <th className="px-4 py-2 text-right font-medium">{dict.player.score}</th>
-                <th className="px-4 py-2 text-right font-medium">{dict.player.pt}</th>
-                <th className="px-4 py-2 text-right font-medium">{dict.player.rankPt}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.recent.map((g, i) => (
-                <tr key={i} className={`border-b border-line last:border-0 ${g.rank_event === "promotion" ? "bg-accent-soft" : g.rank_event === "demotion" ? "bg-place-4/10" : ""}`}>
-                  <td className="px-4 py-2 whitespace-nowrap">
-                    {new Date(g.games.started_at).toLocaleString(lang, { timeZone: "Asia/Tokyo", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
-                  </td>
-                  <td className="px-4 py-2 whitespace-nowrap">{room(g.games.rulesets, dict)}</td>
-                  <td className={`px-4 py-2 font-semibold ${placeTint[g.placement - 1]}`}>{dict.placement[String(g.placement) as "1"]}</td>
-                  <td className="px-4 py-2 text-right tabular-nums">{g.final_score?.toLocaleString(lang) ?? "—"}</td>
-                  <td className="px-4 py-2 text-right tabular-nums">{signed(Number(g.result_pt))}</td>
-                  <td className="px-4 py-2 text-right tabular-nums whitespace-nowrap">
-                    {g.rank_event && (
-                      <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${g.rank_event === "promotion" ? "bg-accent text-white" : "bg-place-4 text-white"}`}>
-                        {dict.player[g.rank_event]}
-                      </span>
-                    )}
-                    {g.rank_pt_delta == null ? "—" : g.rank_pt_delta > 0 ? `+${g.rank_pt_delta}` : g.rank_pt_delta}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <RecentGames recent={data.recent.map(view)} events={data.events.map(view)} me={data.player.display_name} lang={lang}
+          t={{ ...dict.games, title: dict.player.recent, room: dict.player.room, date: dict.player.date, place: dict.player.place, placement: dict.placement }} />
         <p className="text-xs text-muted">{dict.player.rankEstimated}</p>
         <p className="text-xs text-muted">{dict.player.sample.replace("{n}", String(data.sampled)).replace("{since}", since)}</p>
       </section>

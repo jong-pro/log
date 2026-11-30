@@ -267,5 +267,15 @@
     "linkCta": "Link Tenhou →",
     "extensionTitle": "Browser extension — coming soon",
     "extensionText": "Submits each Tenhou game you finish in the browser, plus your last 40 games, and imports your Mahjong Soul history."
+  },
+  "games": {
+    "players": "Players (final order)",
+    "rankAfter": "Rank after",
+    "eventsOnly": "Rank changes only",
+    "rawScores": "Raw scores",
+    "jst": "Japan time",
+    "noEvents": "No promotions or demotions in the games we have.",
+    "promotedTo": "Promoted → {rank}",
+    "demotedTo": "Demoted → {rank}"
   }
 }

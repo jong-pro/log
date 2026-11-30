@@ -268,5 +268,15 @@
     "linkCta": "天鳳を連携 →",
     "extensionTitle": "ブラウザ拡張機能（近日公開）",
     "extensionText": "ブラウザで打った天鳳の対局と直近40戦を自動で提出し、雀魂の対局履歴も取り込みます。"
+  },
+  "games": {
+    "players": "対局者（最終順位）",
+    "rankAfter": "対局後の段位",
+    "eventsOnly": "昇段・降段のみ",
+    "rawScores": "素点",
+    "jst": "日本時間",
+    "noEvents": "把握している対局に昇段・降段はありません。",
+    "promotedTo": "昇段 → {rank}",
+    "demotedTo": "降段 → {rank}"
   }
 }

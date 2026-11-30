@@ -24,7 +24,15 @@ export interface GameRow {
     duration_min: number | null;
     has_full_log: boolean;
     rulesets: { players: 3 | 4; length: "east" | "south"; lobby: string; speed: string };
+    game_participants: TablePlayer[];
   };
+}
+
+export interface TablePlayer {
+  placement: number;
+  name: string;
+  result_pt: number;
+  final_score: number | null;
 }
 
 export interface ModeStats {
@@ -55,6 +63,7 @@ export interface DetailedStats {
 export interface TenhouPlayer {
   player: PlayerSummary;
   recent: GameRow[];
+  events: GameRow[]; // every promotion/demotion among the sampled games, newest first
   modes: ModeStats[];
   stats: DetailedStats[];
   sampled: number; // games used for stats (capped)
@@ -85,7 +94,7 @@ export async function getTenhouPlayer(name: string): Promise<TenhouPlayer | null
   if (!player) return null;
   const { data: rows } = await rest<GameRow[]>(
     `game_participants?player_id=eq.${player.id}` +
-      `&select=placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,rulesets!inner(players,length,lobby,speed))` +
+      `&select=placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score))` +
       `&order=games(started_at).desc&limit=${STATS_LIMIT}`,
   );
   const { data: stats } = await rest<DetailedStats[]>(`rpc/tenhou_player_stats?p_player=${player.id}`);
@@ -101,6 +110,7 @@ export async function getTenhouPlayer(name: string): Promise<TenhouPlayer | null
   return {
     player,
     recent: rows.slice(0, 50),
+    events: rows.filter((r) => r.rank_event),
     modes: [...modes.values()].sort((a, b) => b.games - a.games),
     stats,
     sampled: rows.length,

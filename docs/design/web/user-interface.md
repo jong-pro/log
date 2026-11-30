@@ -32,4 +32,4 @@ Added 2026-11-30: a **Detailed stats** panel on the Tenhou player page (mode tog
 Calls & defense / Hand value / Luck, each stat with sample size and formula tooltip, coverage line; percentiles
 later), and the standalone **Submit logs** page `/[lang]/submit` (#29: paste box with live detection, the
 user's submissions with fetch status that refreshes while pending, Tenhou detailed-stats coverage, extension
-teaser). Missing-log list (#30) and premium import (#49) are not built yet.
+teaser). Missing-log list (#30) and premium import (#49) are not built yet. The recent-games table follows D-055 (log/replay column waits for visibility enforcement, #31).
