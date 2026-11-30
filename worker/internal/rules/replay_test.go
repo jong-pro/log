@@ -85,7 +85,7 @@ func TestReplayCertainDemotion(t *testing.T) {
 	// is hard to build, so: anchor 1段, range [0,399]; three south 鳳凰 lasts (−45 each) can't all
 	// avoid demotion only if pt < 135. Instead pin pt via a promotion: 1級 (9) promote at 100.
 	games := []ReplayGame{
-		{Players: 4, Level: "joukyuu", Length: "south", Placement: 1, AnchorRank: ip(9)}, // +60
+		{Players: 4, Level: "joukyuu", Length: "south", Placement: 1, AnchorRank: ip(9)},  // +60
 		{Players: 4, Level: "joukyuu", Length: "south", Placement: 1, AnchorRank: ip(10)}, // 1st was the promotion → 200, +60 → 260
 		{Players: 4, Level: "joukyuu", Length: "south", Placement: 4},                     // −45 → 215
 		{Players: 4, Level: "joukyuu", Length: "south", Placement: 4},                     // 170
