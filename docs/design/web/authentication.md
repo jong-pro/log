@@ -1,6 +1,6 @@
 # Authentication & platform account linking
 
-Status: **Accepted** (D-003, D-009, D-010, D-011) · Related: [user model](../storage/user-model.md), [log privacy](log-submission-and-privacy.md)
+Status: **Accepted — implemented 2026-11-30** (D-003, D-009, D-010, D-011, D-051–D-054) · Related: [user model](../storage/user-model.md), [log privacy](log-submission-and-privacy.md)
 
 ## Provider — Supabase Auth
 - Free to 50k MAU. Integrated with Postgres RLS (`auth.uid()`).
@@ -33,3 +33,24 @@ Status: **Accepted** (D-003, D-009, D-010, D-011) · Related: [user model](../st
 
 ## Extension authentication
 See [browser-extension](../extension/browser-extension.md) (Q-050).
+
+## Implementation (2026-11-30)
+- **Supabase Auth config** is versioned in `supabase/config.toml` (`[auth]`, `[auth.external.google|discord]`, secrets via
+  `env(...)` from `.env`) and pushed with `npx supabase@2.122.1 config push` (2.62.10 fails on `db_max_pool_size_unit`).
+  Site URL `https://anyriichi.vercel.app`; redirect allow-list: localhost, production and `anyriichi-*-joshk0.vercel.app` previews.
+  Email confirmation on, password ≥ 8, no MFA (D-010).
+- **Web:** `@supabase/ssr` cookie sessions. `proxy.ts` refreshes the session only when an `sb-` cookie is present (anonymous
+  visitors pay nothing). Server Actions in `lib/actions/auth.ts` (password, sign-up, OAuth, reset, sign-out); `/[lang]/auth/callback`
+  exchanges OAuth/PKCE codes and email tokens; session reads sit behind `<Suspense>` (Cache Components).
+- **Pages:** `/[lang]/signin` (tabs: sign in / create account / reset), `/[lang]/account/password`, and the first-login flow
+  `/[lang]/welcome` → `/welcome/link` → `/welcome/privacy` → `/welcome/first-log` (D-054). `profiles.onboarded_at` marks it done.
+- **Schema** (`20261130000000_accounts.sql`): `profiles` (auto-created by trigger; `log_visibility` public|private, D-051),
+  `player_claims`, `log_submissions`, `private.tenhou_id_verifications`. Users write only through security-definer RPCs:
+  `claim_player`, `request_tenhou_id_verification`, `tenhou_id_verification_status`, `submit_logs`, `my_log_submissions`.
+- **Tenhou ID verification (D-053):** the RPC stores the ID and enqueues `tenhou.verify_id` (max 1 attempt, ≤ 5 requests/user/hour).
+  The worker (`internal/tenhou/login.go`) opens the Tenhou web-client websocket, sends `HELO name=<ID>`, reads `uname` from the
+  reply and disconnects before authenticating; an `ERR` reply (e.g. already logged in) fails with "log out of Tenhou and retry".
+  The ID is erased from the row after the attempt whatever the outcome and is never logged. A verified ID revokes another user's
+  verified claim on that player (D-011). `worker check-tenhou-id` (with `TENHOU_TEST_ID` in the environment) tests a real ID.
+- **Email delivery:** Supabase's built-in mailer only delivers to the project's team members, at ~2 emails/hour. Public
+  email sign-up needs custom SMTP before launch (Google/Discord sign-in is unaffected).

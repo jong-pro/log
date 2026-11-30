@@ -61,6 +61,9 @@ func New(t *testing.T) *pgxpool.Pool {
 		}
 	})
 
+	if _, err := pool.Exec(ctx, supabaseShim); err != nil {
+		t.Fatalf("supabase shim: %v", err)
+	}
 	for _, f := range migrations(t) {
 		sql, err := os.ReadFile(f)
 		if err != nil {
@@ -83,3 +86,22 @@ func migrations(t *testing.T) []string {
 	sort.Strings(files)
 	return files
 }
+
+// supabaseShim stands in for what a Supabase project provides before migrations run: the API
+// roles with Supabase's default grants on schema public, auth.users and auth.uid() (read from the request.jwt.claim.sub setting, as PostgREST
+// sets it). Tests act as a user with SET LOCAL request.jwt.claim.sub = '<uuid>'.
+const supabaseShim = `
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
+END $$;
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;
+CREATE SCHEMA auth;
+CREATE TABLE auth.users (id uuid PRIMARY KEY, email text);
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
+  $f$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $f$;
+`

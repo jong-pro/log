@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { AuthNav } from "./auth-nav";
 import { getDictionary } from "@/app/[lang]/dictionaries";
 
 export async function SiteHeader({ lang }: { lang: string }) {
@@ -17,8 +19,8 @@ export async function SiteHeader({ lang }: { lang: string }) {
           <span className="font-display text-[22px] font-bold tracking-tight">anyRiichi</span>
         </Link>
         <nav className="ml-auto flex items-center gap-4 text-sm font-medium">
-          <span className="text-muted">{dict.nav.leaderboards}</span>
-          <span className="text-muted">{dict.nav.submit}</span>
+          <span className="hidden text-muted sm:inline">{dict.nav.leaderboards}</span>
+          <span className="hidden text-muted sm:inline">{dict.nav.submit}</span>
           <Link
             href={`/${other}`}
             aria-label={dict.nav.language}
@@ -26,6 +28,9 @@ export async function SiteHeader({ lang }: { lang: string }) {
           >
             {other === "ja" ? "日本語" : "English"}
           </Link>
+          <Suspense fallback={<span className="w-16" />}>
+            <AuthNav lang={lang} dict={dict} />
+          </Suspense>
         </nav>
       </div>
     </header>

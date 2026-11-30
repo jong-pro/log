@@ -41,6 +41,7 @@ reimplemented.
 ## Built with
 
 Open-source software this repo depends on directly: Next.js and React (MIT), Tailwind CSS (MIT),
-Supabase and its CLI (Apache-2.0), PostgreSQL (PostgreSQL licence), pgx (MIT), sqlc (MIT),
+Supabase, its CLI, `@supabase/supabase-js` and `@supabase/ssr` (MIT/Apache-2.0), PostgreSQL (PostgreSQL licence), pgx (MIT), sqlc (MIT),
+coder/websocket (ISC),
 Vitest (MIT), TypeScript (Apache-2.0), Go (BSD-3-Clause). Fonts: Inter, Space Grotesk and
 Noto Sans JP (SIL OFL) via Google Fonts.

@@ -40,6 +40,15 @@ type GameParticipant struct {
 	RankEvent    *string        `json:"rank_event"`
 }
 
+type LogSubmission struct {
+	ID             int64       `json:"id"`
+	UserID         pgtype.UUID `json:"user_id"`
+	Platform       string      `json:"platform"`
+	ExternalGameID string      `json:"external_game_id"`
+	Source         string      `json:"source"`
+	CreatedAt      time.Time   `json:"created_at"`
+}
+
 type Player struct {
 	ID          int64     `json:"id"`
 	Platform    string    `json:"platform"`
@@ -47,6 +56,17 @@ type Player struct {
 	DisplayName string    `json:"display_name"`
 	FirstSeenAt time.Time `json:"first_seen_at"`
 	LastSeenAt  time.Time `json:"last_seen_at"`
+}
+
+type PlayerClaim struct {
+	ID         int64       `json:"id"`
+	UserID     pgtype.UUID `json:"user_id"`
+	PlayerID   int64       `json:"player_id"`
+	Platform   string      `json:"platform"`
+	Status     string      `json:"status"`
+	Method     *string     `json:"method"`
+	OpenedAt   time.Time   `json:"opened_at"`
+	VerifiedAt *time.Time  `json:"verified_at"`
 }
 
 type PrivateHand struct {
@@ -83,6 +103,17 @@ type PrivateRankReplayQueue struct {
 	QueuedAt time.Time `json:"queued_at"`
 }
 
+type PrivateTenhouIDVerification struct {
+	ID         int64       `json:"id"`
+	UserID     pgtype.UUID `json:"user_id"`
+	TenhouID   *string     `json:"tenhou_id"`
+	Status     string      `json:"status"`
+	Error      *string     `json:"error"`
+	PlayerName *string     `json:"player_name"`
+	CreatedAt  time.Time   `json:"created_at"`
+	FinishedAt *time.Time  `json:"finished_at"`
+}
+
 type PrivateTenhouLog struct {
 	LogID        string      `json:"log_id"`
 	GameID       pgtype.Int8 `json:"game_id"`
@@ -106,6 +137,14 @@ type PrivateWorkerState struct {
 	Key       string    `json:"key"`
 	Value     []byte    `json:"value"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type Profile struct {
+	UserID        pgtype.UUID `json:"user_id"`
+	Locale        *string     `json:"locale"`
+	LogVisibility string      `json:"log_visibility"`
+	OnboardedAt   *time.Time  `json:"onboarded_at"`
+	CreatedAt     time.Time   `json:"created_at"`
 }
 
 // Worker job queue; claimed with FOR UPDATE SKIP LOCKED.

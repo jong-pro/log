@@ -99,6 +99,9 @@ func main() {
 		})
 		// One full-log fetch at a time: tenhou.net allows a single session (the client also serialises).
 		q.Register(queue.Kind{Name: ingest.JobFetchTenhouLog, Concurrency: 1, Timeout: 2 * time.Minute, Handler: th.FetchLog})
+		// Tenhou ID verification (D-053): one login per request; the ID is erased afterwards.
+		verifier := ingest.NewTenhouIDVerifier(pool, tenhou.NewLoginClient(cfg.UserAgent), log)
+		q.Register(queue.Kind{Name: ingest.JobVerifyTenhouID, Concurrency: 1, Timeout: 30 * time.Second, Handler: verifier.Handle})
 		// Poll persists its last run in the DB, so RunAtStart can't exceed the 20-minute minimum.
 		s.Add(scheduler.Job{Name: "tenhou-raw-poll", Interval: cfg.TenhouPollInterval, RunAtStart: true, Run: th.Poll})
 		// Dan/pt replay for players whose games changed (queued by ingest).
@@ -124,7 +127,22 @@ func main() {
 //	worker enqueue <tenhou log id or URL>…   queue full-log fetches (as a submission)
 //	worker reparse                           re-derive rows from stored raw logs (no network)
 //	worker replay                            re-run the dan/pt replay for every player
+//	worker check-tenhou-id                   log in once with $TENHOU_TEST_ID and print the account name
 func runCommand(cfg config.Config, args []string) int {
+	if len(args) == 1 && args[0] == "check-tenhou-id" {
+		id := os.Getenv("TENHOU_TEST_ID")
+		if id == "" {
+			fmt.Fprintln(os.Stderr, "set TENHOU_TEST_ID (never pass the ID on the command line)")
+			return 2
+		}
+		name, err := tenhou.NewLoginClient(cfg.UserAgent).AccountName(context.Background(), id)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "check-tenhou-id:", err)
+			return 1
+		}
+		fmt.Println("account name:", name)
+		return 0
+	}
 	oneArg := len(args) == 1 && (args[0] == "reparse" || args[0] == "replay")
 	if !(args[0] == "enqueue" && len(args) >= 2) && !oneArg {
 		fmt.Fprintln(os.Stderr, "usage: worker enqueue <tenhou log id or URL>... | worker reparse | worker replay")

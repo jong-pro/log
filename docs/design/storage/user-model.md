@@ -1,6 +1,6 @@
 # User model
 
-Status: **Proposed** (incorporates D-008, D-009, D-011) · Related: [authentication](../web/authentication.md)
+Status: **Accepted — implemented** for profiles / player_claims / log_submissions (migration `20261130000000_accounts.sql`; incorporates D-009, D-011, D-051) · Related: [authentication](../web/authentication.md)
 
 Two distinct concepts:
 - **User** — a person with an anyRiichi login (Supabase `auth.users`).
