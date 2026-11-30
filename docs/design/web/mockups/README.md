@@ -14,7 +14,9 @@ the artifact link won't follow, so re-create the canvas from these files.
 | `project/PlayerMobile.dc.html` | Player page — phone |
 | `project/Accounts.dc.html` | Settings — linked accounts, Tenhou verification, log privacy, sign-in |
 | `project/Upload.dc.html` | Submit game logs (Tenhou + Mahjong Soul), missing-log list, extension |
-| `project/SignIn.dc.html` | Sign in / create account, onboarding (link Tenhou name, log privacy) — proposed 2026-11-25 |
+| `project/SignIn.dc.html` | Sign in / create account — proposed |
+| `project/Onboarding1.dc.html` | First login 1/2: link Tenhou (ID verification first, name search secondary) — proposed |
+| `project/Onboarding2.dc.html` | First login 2/2: log privacy (Public default) — proposed |
 | `assets/` | Uploaded image assets (platform icons) referenced by the artboards |
 
 ### Asset map

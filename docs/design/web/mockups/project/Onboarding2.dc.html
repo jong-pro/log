@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First login — log privacy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#0F6E66}a:hover{color:#0A4F49}
+button,input,select{font:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 760px">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3E3DE">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 10px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
+<span style="width: 30px; height: 38px; border-radius: 5px; border: 2px solid #15171C; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans JP'; font-weight: 700; font-size: 18px; color: #C2410C">中</span>
+<span style="font-family: 'Space Grotesk'; font-weight: 700; font-size: 22px">anyRiichi</span>
+</a>
+<span style="flex: 1"></span>
+<span style="font-size: 13px; color: #5B616E">English · 日本語</span>
+</div>
+</header>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 48px 24px; display: flex; justify-content: center">
+<div style="width: 440px; max-width: 100%; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; color: #5B616E">Welcome to anyRiichi · Step 2 of 2</span>
+<div style="display: flex; gap: 6px"><span style="flex: 1; height: 4px; border-radius: 2px; background: #0F6E66"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #0F6E66"></span></div>
+</div>
+<section aria-label="Step 3: log privacy" style="display: flex; flex-direction: column; gap: 10px">
+<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h2 style="margin: 0 0 4px; font-family: 'Space Grotesk'; font-size: 20px">Who can open your game logs?</h2>
+<p style="margin: 0; font-size: 14px; color: #5B616E">Your stats are always visible. This controls replay links and per-game detail on your page. Change it anytime.</p>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="position: absolute; left: -9999px">Log visibility</legend>
+<label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #0F6E66; background: #F3FAF8; border-radius: 10px">
+<input type="radio" name="vis" checked style="margin-top: 3px; accent-color: #0F6E66">
+<span><b style="font-size: 14px">Public</b> <span style="font-size: 12px; color: #0A4F49; font-weight: 600">recommended</span><br><span style="font-size: 13px; color: #5B616E">Anyone viewing your page can replay your games. Other players can study your hands, and your page shows the full detail of every game.</span></span>
+</label>
+<label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #E3E3DE; border-radius: 10px">
+<input type="radio" name="vis" style="margin-top: 3px; accent-color: #0F6E66">
+<span><b style="font-size: 14px">Private</b><br><span style="font-size: 13px; color: #5B616E">Only you. Others see your stats, but not replays.</span></span>
+</label>
+</fieldset>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<a href="Onboarding1.dc.html" style="font-size: 13px">Back</a>
+<button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-size: 14px; font-weight: 600">Finish — go to my page</button>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B616E">Next: <a href="Upload.dc.html">submit your game logs</a> for detailed stats and verification.</p>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

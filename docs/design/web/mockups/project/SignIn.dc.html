@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Sign in and onboarding</title>
+<title>Sign in</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -15,7 +15,7 @@ a{color:#0F6E66}a:hover{color:#0A4F49}
 button,input,select{font:inherit}
 </style>
 </helmet>
-<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 960px">
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 820px">
 <header style="background: #FFFFFF; border-bottom: 1px solid #E3E3DE">
 <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 10px">
 <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
@@ -27,11 +27,9 @@ button,input,select{font:inherit}
 </div>
 </header>
 
-<main style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start">
-
-<!-- 1. Sign in / create account -->
+<main style="max-width: 1200px; margin: 0 auto; padding: 48px 24px; display: flex; justify-content: center">
+<div style="width: 440px; max-width: 100%; display: flex; flex-direction: column; gap: 16px">
 <section aria-label="Step 1: sign in" style="display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 12px; font-weight: 600; color: #5B616E; text-transform: uppercase; letter-spacing: .04em">1 · Sign in or create an account</span>
 <div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
 <div>
 <h1 style="margin: 0 0 4px; font-family: 'Space Grotesk'; font-size: 24px">{{ title }}</h1>
@@ -56,92 +54,11 @@ button,input,select{font:inherit}
 </div>
 <p style="margin: 0; font-size: 12px; color: #5B616E">By continuing you agree to the Terms and Privacy Policy. Your stats are public. You choose whether your game replays are too.</p>
 </section>
-
-<!-- 2. Link a platform account -->
-<section aria-label="Step 2: link accounts" style="display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 12px; font-weight: 600; color: #5B616E; text-transform: uppercase; letter-spacing: .04em">2 · Which players are you?</span>
-<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
-<div>
-<h2 style="margin: 0 0 4px; font-family: 'Space Grotesk'; font-size: 20px">Link your accounts</h2>
-<p style="margin: 0; font-size: 14px; color: #5B616E">One account per platform. You can do this later in Settings.</p>
 </div>
-<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #0F6E66; background: #F3FAF8; border-radius: 10px">
-<div style="display: flex; align-items: center; gap: 10px">
-<img src="/_blob/457615ed98121fa99d4278456336ae89" alt="Tenhou" style="width: 32px; height: 32px; border-radius: 8px">
-<b style="font-size: 15px; flex: 1">Tenhou</b>
-<sc-if value="{{ idMode }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #E3F2EF; color: #0A4F49">Recommended</span></sc-if>
-</div>
-<sc-if value="{{ idMode }}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 13px; color: #15171C">Enter your Tenhou ID to link and <b>verify</b> your account instantly.</span>
-<div style="display: flex; gap: 8px">
-<input type="text" placeholder="ID0123ABCD-xxxxxxxx" aria-label="Tenhou ID" style="flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #D5D5CF; border-radius: 8px; background: #FFFFFF; font-family: ui-monospace, monospace">
-<button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-size: 14px; font-weight: 600">Verify</button>
-</div>
-<span style="font-size: 12px; color: #5B616E">Your login information will be deleted after verifying your account. Your stats are linked and verified immediately, so privacy controls work right away.</span>
-<a href="#" onClick="{{ toSearch }}" style="font-size: 12px; color: #5B616E; align-self: flex-start">Don't have your ID handy? Search by name instead</a>
-</div>
-</sc-if>
-<sc-if value="{{ searchMode }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 10px">
-<input type="text" value="Sample" aria-label="Tenhou name" style="height: 44px; padding: 0 12px; border: 1px solid #D5D5CF; border-radius: 8px; background: #FFFFFF">
-<div role="listbox" style="display: flex; flex-direction: column; border: 1px solid #E3E3DE; border-radius: 8px; background: #FFFFFF; overflow: hidden">
-<sc-for list="{{ names }}" as="n" hint-placeholder-count="3">
-<div role="option" onClick="{{ n.pick }}" style="{{ n.style }}">
-<span style="flex: 1"><b style="font-size: 14px">{{ n.name }}</b><br><span style="font-size: 12px; color: #5B616E">{{ n.meta }}</span></span>
-<span style="font-size: 12px; font-weight: 600; color: #0A4F49">{{ n.mark }}</span>
-</div>
-</sc-for>
-</div>
-<sc-if value="{{ nonePicked }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #5B616E">Not listed? Type your exact name — we'll pick up your games as they appear in Tenhou's public results.</span></sc-if>
-<sc-if value="{{ picked }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: #FFF7ED; font-size: 12px; color: #7C2D12">
-<span style="font-weight: 700">!</span><span>Linked as <b>unverified</b>. Your stats appear right away. Verify with your <a href="#" onClick="{{ toId }}" style="color: #7C2D12; font-weight: 600">Tenhou ID</a> (instant) or by submitting 25 ranked logs to unlock privacy controls for this player.</span>
-</div>
-</sc-if>
-<a href="#" onClick="{{ toId }}" style="font-size: 12px; color: #5B616E; align-self: flex-start">Use my Tenhou ID instead</a>
-</div>
-</sc-if>
-</div>
-<div style="display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px dashed #D5D5CF; border-radius: 10px; color: #5B616E">
-<img src="/_blob/9b1188e6dd8efb5c77be8b86131b3356" alt="Mahjong Soul" style="width: 32px; height: 32px; border-radius: 8px; opacity: .6">
-<span style="flex: 1; font-size: 14px"><b style="color: #15171C">Mahjong Soul</b><br><span style="font-size: 12px">Coming soon — link through the browser extension.</span></span>
-</div>
-<div style="display: flex; justify-content: space-between; align-items: center">
-<a href="#" style="font-size: 13px">Skip for now</a>
-<button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-size: 14px; font-weight: 600">Continue</button>
-</div>
-</div>
-</section>
-
-<!-- 3. Log privacy -->
-<section aria-label="Step 3: log privacy" style="display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 12px; font-weight: 600; color: #5B616E; text-transform: uppercase; letter-spacing: .04em">3 · Log privacy</span>
-<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
-<div>
-<h2 style="margin: 0 0 4px; font-family: 'Space Grotesk'; font-size: 20px">Who can open your game logs?</h2>
-<p style="margin: 0; font-size: 14px; color: #5B616E">Your stats are always visible. This controls replay links and per-game detail on your page. Change it anytime.</p>
-</div>
-<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
-<legend style="position: absolute; left: -9999px">Log visibility</legend>
-<label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #0F6E66; background: #F3FAF8; border-radius: 10px">
-<input type="radio" name="vis" checked style="margin-top: 3px; accent-color: #0F6E66">
-<span><b style="font-size: 14px">Public</b> <span style="font-size: 12px; color: #0A4F49; font-weight: 600">recommended</span><br><span style="font-size: 13px; color: #5B616E">Anyone viewing your page can replay your games. Other players can study your hands, and your page shows the full detail of every game.</span></span>
-</label>
-<label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #E3E3DE; border-radius: 10px">
-<input type="radio" name="vis" style="margin-top: 3px; accent-color: #0F6E66">
-<span><b style="font-size: 14px">Private</b><br><span style="font-size: 13px; color: #5B616E">Only you. Others see your stats, but not replays.</span></span>
-</label>
-</fieldset>
-<button type="button" style="height: 44px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-size: 14px; font-weight: 600">Finish — go to my page</button>
-<p style="margin: 0; font-size: 13px; color: #5B616E">Next: <a href="Upload.dc.html">submit your game logs</a> for detailed stats and verification.</p>
-</div>
-</section>
-
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
 class Component extends DCLogic {
   setSignin = () => this.setState({ mode: 'signin' });
   setSignup = () => this.setState({ mode: 'signup' });
