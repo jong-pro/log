@@ -158,14 +158,15 @@ func (t *Tenhou) SyncArchive(ctx context.Context) error {
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		return fmt.Errorf("read archive state: %w", err)
 	}
-	st, _ := json.Marshal(pollState{At: t.now()})
-	if err := t.q.SetWorkerState(ctx, db.SetWorkerStateParams{Key: stateLastArchive, Value: st}); err != nil {
-		return fmt.Errorf("write archive state: %w", err)
-	}
-
+	// Unlike the hourly poll, only a successful index fetch counts toward the interval: a failed
+	// attempt (e.g. Tenhou down) retries on the next hourly check.
 	files, err := t.client.ArchiveIndex(ctx)
 	if err != nil {
 		return fmt.Errorf("tenhou archive index: %w", err)
+	}
+	st, _ := json.Marshal(pollState{At: t.now()})
+	if err := t.q.SetWorkerState(ctx, db.SetWorkerStateParams{Key: stateLastArchive, Value: st}); err != nil {
+		return fmt.Errorf("write archive state: %w", err)
 	}
 	since := time.Date(t.cfg.ArchiveSince.Year(), t.cfg.ArchiveSince.Month(), t.cfg.ArchiveSince.Day(), 0, 0, 0, 0, tenhou.JST)
 	var candidates []tenhou.RawFile
