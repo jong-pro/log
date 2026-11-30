@@ -93,9 +93,11 @@ func main() {
 		s.Add(scheduler.Job{Name: "queue-maintenance", Interval: 5 * time.Minute, RunAtStart: true, Run: q.Maintain})
 
 		th := ingest.NewTenhou(pool, tenhou.NewClient(cfg.UserAgent), log, ingest.TenhouConfig{
-			MinPollInterval: cfg.TenhouPollInterval,
-			Backfill:        cfg.TenhouBackfill,
-			FetchHououLogs:  cfg.TenhouFetchHououLogs,
+			MinPollInterval:    cfg.TenhouPollInterval,
+			Backfill:           cfg.TenhouBackfill,
+			FetchHououLogs:     cfg.TenhouFetchHououLogs,
+			ArchiveSince:       cfg.TenhouArchiveSince,
+			MinArchiveInterval: 20 * time.Hour,
 		})
 		// One full-log fetch at a time: tenhou.net allows a single session (the client also serialises).
 		q.Register(queue.Kind{Name: ingest.JobFetchTenhouLog, Concurrency: 1, Timeout: 2 * time.Minute, Handler: th.FetchLog})
@@ -104,6 +106,9 @@ func main() {
 		q.Register(queue.Kind{Name: ingest.JobVerifyTenhouID, Concurrency: 1, Timeout: 30 * time.Second, Handler: verifier.Handle})
 		// Poll persists its last run in the DB, so RunAtStart can't exceed the 20-minute minimum.
 		s.Add(scheduler.Job{Name: "tenhou-raw-poll", Interval: cfg.TenhouPollInterval, RunAtStart: true, Run: th.Poll})
+		// Daily archive catch-up (backfill + fills anything the hourly poll missed). Checked hourly; the
+		// last run is persisted, so it fetches the archive index at most once per 20 h.
+		s.Add(scheduler.Job{Name: "tenhou-archive-sync", Interval: time.Hour, RunAtStart: true, Run: th.SyncArchive})
 		// Dan/pt replay for players whose games changed (queued by ingest).
 		s.Add(scheduler.Job{Name: "tenhou-rank-replay", Interval: time.Minute, RunAtStart: true,
 			Run: func(ctx context.Context) error { _, err := th.ReplayRanks(ctx); return err }})

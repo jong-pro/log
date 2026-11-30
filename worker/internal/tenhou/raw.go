@@ -55,6 +55,22 @@ func RankedHourly(name string) (kind string, hour time.Time, ok bool) {
 	return m[1], t, true
 }
 
+var dailyArchiveFile = regexp.MustCompile(`^(\d{4})/(scb|scc)(\d{8})\.(log|html)\.gz$`)
+
+// RankedDaily reports whether the file is a daily scb/scc file from the archive index
+// (list.cgi?old, names like 2026/scb20261104.log.gz) and returns its kind and JST day.
+func RankedDaily(name string) (kind string, day time.Time, ok bool) {
+	m := dailyArchiveFile.FindStringSubmatch(name)
+	if m == nil || m[1] != m[3][:4] {
+		return "", time.Time{}, false
+	}
+	t, err := time.ParseInLocation("20060102", m[3], JST)
+	if err != nil {
+		return "", time.Time{}, false
+	}
+	return m[2], t, true
+}
+
 // Rule is a decoded Tenhou rule (from a log id's type code or a result line's rule string).
 type Rule struct {
 	Code    string // 4-hex, e.g. "00a9"

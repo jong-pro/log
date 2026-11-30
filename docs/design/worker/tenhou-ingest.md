@@ -7,7 +7,7 @@ Status: **Accepted — prototype implemented** (`worker/internal/{tenhou,ingest}
 2. For each file in scope (`scb*`, `scc*` only — D-033) whose `size` > stored size: download `https://tenhou.net/sc/raw/dat/{file}` (gz only), follow redirects, one connection at a time.
 3. Parse lines → upsert `games` (+ `rulesets` from rule string) and `game_participants` (placement order, ±pt). `scc` lines include the log id.
 4. Store `(file, size, etag/last-modified, processed_at)` in `tenhou_raw_files`.
-5. Backfill: `list.cgi?old` (~1 year of daily files) once at launch, slowly. Older history: Q-031.
+5. Backfill + daily catch-up: `list.cgi?old` (~1 year of daily files), see *Archive sync* below. Older history: Q-031.
 
 ## Full logs
 - Sources: user submissions, extension, premium import, and `scc` (鳳凰) log ids.
@@ -41,6 +41,7 @@ Tenhou R replay (D-026) comes later (#59). Seed it from `<UN rate>` the same way
 ≤ 1 poll / 20 min, gz only, URLs from `/sc/raw/dat/`, single session, no redistribution of files or index, no public log links (D-007).
 
 ## Prototype implementation (2026-11-26)
+- **Archive sync** (`tenhou-archive-sync`, scheduler, checked hourly, runs at most once per 20 h — persisted): fetches `list.cgi?old` (slow: 5-min timeout) and ingests daily `YYYY/scb|scc YYYYMMDD` files from `TENHOU_ARCHIVE_SINCE` on that are new or grew, oldest first, through the same batched upsert (2,000 lines per round trip). The first run is the backfill; later runs catch up the newest day and anything the hourly poll missed. Games merge by match key, so log-only games gain their start minute and become confirmed (D-056). Full logs are not queued from archive files.
 - **Poll** (`tenhou-raw-poll`, scheduler): last poll time persisted in `private.worker_state`, so restarts/deploys never poll more often than every 20 min. Ingests hourly `scb`/`scc` files newer than `TENHOU_BACKFILL` (default 48 h, keeps the free-tier dev DB small) whose size grew, oldest first, one file at a time; one transaction + one batched round trip per file via `private.upsert_tenhou_summary()`.
 - **Identity:** `games.match_key` = md5(start hour JST | rule code | name|pt×10 in placement order). The same 鳳凰 game in `scb`, `scc` and its full log collapses into one row (`sources` = {log, scb, scc}). Start minute/duration come from summaries.
 - **Full logs** (`tenhou.log` queue kind, concurrency 1): from `scc` (`TENHOU_FETCH_HOUOU_LOGS`, default on) and submissions (`worker enqueue <id|url>` for now; the web submit page will call `queue`/`private.tenhou_logs` the same way). Rejected: invalid id, non-ranked lobby or shuugi, logs before 2017-10-25 JST (D-046), GO lobby ≠ 0. Raw XML stored gzipped in `private.tenhou_logs.raw_gz` (prototype; Supabase Storage later, D-039). Parsed into `private.hands` / `private.hand_player_stats` (win/deal-in/riichi/call/tenpai/han/fu/value/yaku/score delta).

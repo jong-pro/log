@@ -140,3 +140,14 @@ func TestParseMjlogUnfinished(t *testing.T) {
 		t.Error("want error for a game without owari")
 	}
 }
+
+func TestRankedDaily(t *testing.T) {
+	if k, d, ok := RankedDaily("2026/scc20261104.html.gz"); !ok || k != "scc" || d.Day() != 4 || d.Location() != JST {
+		t.Errorf("scc: %v %v %v", k, d, ok)
+	}
+	for _, bad := range []string{"2026/sca20261104.log.gz", "2025/scb20261104.log.gz", "scb2026110403.log.gz", "../scb20261104.log.gz"} {
+		if _, _, ok := RankedDaily(bad); ok {
+			t.Errorf("%s accepted", bad)
+		}
+	}
+}

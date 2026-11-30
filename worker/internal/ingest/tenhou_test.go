@@ -28,6 +28,9 @@ const (
 		"03:11 | 14 | 四若東喰赤－祝５ | X(+1.0) Y(+0.0) Z(-0.5) W(-0.5)\n"
 	sccBody = `03:07 | 20 | 四鳳南喰赤－ | <a href="http://tenhou.net/0/?log=2026112603gm-00a9-0000-0123abcd">牌譜</a> | Alice(+46.7) ボブ(+5.5) Dave(-17.5) Carol(-34.7)<br>` + "\n"
 	logID   = "2026112603gm-00a9-0000-0123abcd"
+	// A daily archive file: one game also in the hourly fixture (same hour, players, pt) and one new.
+	archiveBody = "03:07 | 20 | 四鳳南喰赤－ | Alice(+46.7) ボブ(+5.5) Dave(-17.5) Carol(-34.7)\n" +
+		"21:42 | 15 | 四般南喰赤－ | Eve(+50.0) Frank(+10.0) Gina(-20.0) Hal(-40.0)\n"
 )
 
 func gz(s string) []byte {
@@ -52,6 +55,10 @@ func newFakeTenhou(t *testing.T) *fakeTenhou {
 	f.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.requests.Add(1)
 		switch {
+		case r.URL.Path == "/sc/raw/list.cgi" && r.URL.RawQuery == "old":
+			fmt.Fprintf(w, "list([\n{file:'2026/sca20261124.log.gz',size:10},\n{file:'2026/scb20261124.log.gz',size:%d},\n{file:'2026/scb20261101.log.gz',size:5}\n]);", len(gz(archiveBody)))
+		case r.URL.Path == "/sc/raw/dat/2026/scb20261124.log.gz":
+			_, _ = w.Write(gz(archiveBody))
 		case r.URL.Path == "/sc/raw/list.cgi":
 			fmt.Fprintf(w, "list([\n{file:'sca20261125.log.gz',size:10},\n{file:'scb2026112603.log.gz',size:%d},\n{file:'scc2026112603.html.gz',size:%d}\n]);", len(gz(scbBody)), len(gz(sccBody)))
 		case r.URL.Path == "/sc/raw/dat/scb2026112603.log.gz":
@@ -296,5 +303,38 @@ func TestReplayRanksAfterIngest(t *testing.T) {
 	// Alice (7段) 1st in 鳳凰南 (+90): may have crossed 2800 → rank after unknown.
 	if a := get("Alice"); a.rank != nil || a.event != nil {
 		t.Errorf("Alice: %+v", a)
+	}
+}
+
+func TestSyncArchive(t *testing.T) {
+	ing, fake := setup(t)
+	ctx := context.Background()
+	ing.cfg.ArchiveSince = time.Date(2026, 11, 20, 0, 0, 0, 0, tenhou.JST)
+	ing.cfg.MinArchiveInterval = 20 * time.Hour
+	if err := ing.SyncArchive(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var games, files int
+	var minute int
+	_ = ing.pool.QueryRow(ctx, "select count(*) from games").Scan(&games)
+	_ = ing.pool.QueryRow(ctx, "select count(*) from private.tenhou_raw_files where file like '2026/%'").Scan(&files)
+	_ = ing.pool.QueryRow(ctx, "select extract(minute from started_at)::int from games g join game_participants gp on gp.game_id = g.id where gp.name = 'Gina'").Scan(&minute)
+	if games != 2 || files != 1 || minute != 42 { // 2026/scb20261101 is before ArchiveSince; sca is not ranked
+		t.Fatalf("games=%d archive files=%d minute=%d", games, files, minute)
+	}
+	before := fake.requests.Load()
+	if err := ing.SyncArchive(ctx); err != nil { // too soon: no index fetch
+		t.Fatal(err)
+	}
+	if fake.requests.Load() != before {
+		t.Error("second sync within the minimum interval fetched again")
+	}
+	// The hourly poll then merges into the same game instead of duplicating it.
+	if err := ing.Poll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	_ = ing.pool.QueryRow(ctx, "select count(*) from games").Scan(&games)
+	if games != 4 { // + the two other hourly lines (四般東, 四若東) — the 四鳳南 game merged
+		t.Errorf("games after poll = %d", games)
 	}
 }

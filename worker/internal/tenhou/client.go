@@ -36,7 +36,10 @@ func NewClient(userAgent string) *Client {
 	return &Client{Base: "https://tenhou.net", HTTP: &http.Client{Timeout: 60 * time.Second}, UserAgent: userAgent, MinGap: 2 * time.Second}
 }
 
-func (c *Client) get(ctx context.Context, u string) ([]byte, error) {
+func (c *Client) get(ctx context.Context, u string) ([]byte, error) { return c.getWith(ctx, u, c.HTTP) }
+
+// getWith is get with a specific http.Client (e.g. a longer timeout for slow endpoints).
+func (c *Client) getWith(ctx context.Context, u string, hc *http.Client) ([]byte, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if wait := c.MinGap - time.Since(c.last); wait > 0 {
@@ -53,7 +56,7 @@ func (c *Client) get(ctx context.Context, u string) ([]byte, error) {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", c.UserAgent)
-	resp, err := c.HTTP.Do(req)
+	resp, err := hc.Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +87,18 @@ func (c *Client) Index(ctx context.Context) ([]RawFile, error) {
 	return ParseIndex(b)
 }
 
-var safeFile = regexp.MustCompile(`^[a-z]{3}\d{8,10}\.(log|html)\.gz$`)
+var safeFile = regexp.MustCompile(`^(\d{4}/)?[a-z]{3}\d{8,10}\.(log|html)\.gz$`)
+
+// ArchiveIndex fetches the older-files index (list.cgi?old, about a year of daily files).
+func (c *Client) ArchiveIndex(ctx context.Context) ([]RawFile, error) {
+	// The archive index is large and slow to generate: allow minutes instead of the usual timeout.
+	slow := &http.Client{Timeout: 5 * time.Minute, Transport: c.HTTP.Transport}
+	b, err := c.getWith(ctx, c.Base+rawIndexPath+"?old", slow)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIndex(b)
+}
 
 // RawFile downloads and gunzips one .gz file named in the index (URLs always built from /sc/raw/dat/).
 func (c *Client) RawFile(ctx context.Context, name string) ([]byte, error) {

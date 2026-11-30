@@ -13,6 +13,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
@@ -31,12 +32,13 @@ import (
 const JobFetchTenhouLog = "tenhou.log"
 
 const (
-	stateLastPoll  = "tenhou.raw.last_poll"
-	unknownDelta   = -99999 // null marker for rank deltas (see migration)
-	sourceScc      = "scc"
-	sourceScb      = "scb"
-	anyDanForDelta = 10 // non-last placement points don't depend on rank
-	tenhouiRank    = 20 // 天鳳位 (rules/tenhou.json)
+	stateLastPoll    = "tenhou.raw.last_poll"
+	stateLastArchive = "tenhou.raw.last_archive_sync"
+	unknownDelta     = -99999 // null marker for rank deltas (see migration)
+	sourceScc        = "scc"
+	sourceScb        = "scb"
+	anyDanForDelta   = 10 // non-last placement points don't depend on rank
+	tenhouiRank      = 20 // 天鳳位 (rules/tenhou.json)
 )
 
 type TenhouConfig struct {
@@ -47,6 +49,11 @@ type TenhouConfig struct {
 	Backfill time.Duration
 	// FetchHououLogs queues full logs for every 鳳凰 game seen in scc files.
 	FetchHououLogs bool
+	// ArchiveSince enables the daily archive catch-up (list.cgi?old): daily scb/scc files from this
+	// JST day on are ingested once and re-ingested if they grow. Zero disables it.
+	ArchiveSince time.Time
+	// MinArchiveInterval is the minimum time between archive index fetches, persisted across restarts.
+	MinArchiveInterval time.Duration
 }
 
 type Tenhou struct {
@@ -132,6 +139,85 @@ func (t *Tenhou) Poll(ctx context.Context) error {
 	return nil
 }
 
+// SyncArchive is the daily catch-up: it fetches the archive index (list.cgi?old) and ingests daily
+// scb/scc files from cfg.ArchiveSince on that are new or have grown, oldest first. Games already
+// ingested from hourly files are merged (same match key), and summary lines give log-only games their
+// start minute (D-056). Full logs are not queued from the archive. Enforces cfg.MinArchiveInterval.
+func (t *Tenhou) SyncArchive(ctx context.Context) error {
+	if t.cfg.ArchiveSince.IsZero() {
+		return nil
+	}
+	if raw, err := t.q.GetWorkerState(ctx, stateLastArchive); err == nil {
+		var st pollState
+		if json.Unmarshal(raw, &st) == nil {
+			if since := t.now().Sub(st.At); since < t.cfg.MinArchiveInterval {
+				t.log.Info("tenhou archive sync skipped: too soon", "since_last", since.Round(time.Minute))
+				return nil
+			}
+		}
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		return fmt.Errorf("read archive state: %w", err)
+	}
+	st, _ := json.Marshal(pollState{At: t.now()})
+	if err := t.q.SetWorkerState(ctx, db.SetWorkerStateParams{Key: stateLastArchive, Value: st}); err != nil {
+		return fmt.Errorf("write archive state: %w", err)
+	}
+
+	files, err := t.client.ArchiveIndex(ctx)
+	if err != nil {
+		return fmt.Errorf("tenhou archive index: %w", err)
+	}
+	since := time.Date(t.cfg.ArchiveSince.Year(), t.cfg.ArchiveSince.Month(), t.cfg.ArchiveSince.Day(), 0, 0, 0, 0, tenhou.JST)
+	var candidates []tenhou.RawFile
+	var names []string
+	for _, f := range files {
+		if _, day, ok := tenhou.RankedDaily(f.Name); ok && !day.Before(since) {
+			candidates = append(candidates, f)
+			names = append(names, f.Name)
+		}
+	}
+	known, err := t.q.GetRawFileSizes(ctx, names)
+	if err != nil {
+		return fmt.Errorf("raw file sizes: %w", err)
+	}
+	stored := make(map[string]int64, len(known))
+	for _, k := range known {
+		stored[k.File] = k.Size
+	}
+	var changed []tenhou.RawFile
+	for _, f := range candidates {
+		if f.Size > stored[f.Name] {
+			changed = append(changed, f)
+		}
+	}
+	sort.Slice(changed, func(i, j int) bool { return changed[i].Name < changed[j].Name }) // year/kind+day: oldest first per kind
+	t.log.Info("tenhou archive sync", "index", len(files), "in_window", len(candidates), "changed", len(changed))
+	for _, f := range changed {
+		kind, day, _ := tenhou.RankedDaily(f.Name)
+		body, err := t.client.RawFile(ctx, f.Name)
+		if err != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			var he *tenhou.HTTPError
+			if errors.As(err, &he) && he.Status == http.StatusNotFound {
+				t.log.Warn("tenhou archive file missing", "file", f.Name)
+				continue
+			}
+			return fmt.Errorf("archive %s: %w", f.Name, err)
+		}
+		n, skipped, _, err := t.ingestResults(ctx, kind, day, strings.HasSuffix(f.Name, ".html.gz"), body, false)
+		if err != nil {
+			return fmt.Errorf("archive %s: %w", f.Name, err)
+		}
+		if err := t.q.UpsertRawFile(ctx, db.UpsertRawFileParams{File: f.Name, Size: f.Size, Lines: int32(n)}); err != nil {
+			return err
+		}
+		t.log.Info("tenhou archive file ingested", "file", f.Name, "games", n, "skipped", skipped)
+	}
+	return nil
+}
+
 func (t *Tenhou) ingestFile(ctx context.Context, f tenhou.RawFile) error {
 	kind, hour, _ := tenhou.RankedHourly(f.Name)
 	body, err := t.client.RawFile(ctx, f.Name)
@@ -152,6 +238,13 @@ func (t *Tenhou) ingestFile(ctx context.Context, f tenhou.RawFile) error {
 // IngestResults upserts every game in one scb/scc file body (one transaction, one round trip per
 // batch). It returns games ingested, lines skipped and full logs newly queued.
 func (t *Tenhou) IngestResults(ctx context.Context, kind string, hour time.Time, htmlFile bool, body []byte) (n, skipped, queued int, err error) {
+	return t.ingestResults(ctx, kind, hour, htmlFile, body, t.cfg.FetchHououLogs)
+}
+
+// summaryBatch caps statements per round trip (daily archive files hold ~30k games).
+const summaryBatch = 2000
+
+func (t *Tenhou) ingestResults(ctx context.Context, kind string, hour time.Time, htmlFile bool, body []byte, queueLogs bool) (n, skipped, queued int, err error) {
 	var params []db.UpsertTenhouSummaryParams
 	var logIDs []string
 	sc := bufio.NewScanner(bytes.NewReader(body))
@@ -184,11 +277,12 @@ func (t *Tenhou) IngestResults(ctx context.Context, kind string, hour time.Time,
 	qtx := t.q.WithTx(tx)
 	var batchErr error
 	gameIDs := make([]int64, 0, len(params))
-	if len(params) > 0 {
-		br := qtx.UpsertTenhouSummary(ctx, params)
+	for start := 0; start < len(params) && batchErr == nil; start += summaryBatch {
+		chunk := params[start:min(start+summaryBatch, len(params))]
+		br := qtx.UpsertTenhouSummary(ctx, chunk)
 		br.QueryRow(func(i int, id int64, err error) {
 			if err != nil && batchErr == nil {
-				batchErr = fmt.Errorf("line %d: %w", i, err)
+				batchErr = fmt.Errorf("line %d: %w", start+i, err)
 			}
 			gameIDs = append(gameIDs, id)
 		})
@@ -202,7 +296,7 @@ func (t *Tenhou) IngestResults(ctx context.Context, kind string, hour time.Time,
 	if err := qtx.QueueRankReplayForGames(ctx, gameIDs); err != nil {
 		return 0, skipped, 0, err
 	}
-	if t.cfg.FetchHououLogs {
+	if queueLogs {
 		for _, id := range logIDs {
 			ok, err := qtx.QueueTenhouLog(ctx, db.QueueTenhouLogParams{LogID: id, Source: sourceScc, Priority: -1})
 			if err != nil {

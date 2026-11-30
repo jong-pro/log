@@ -26,6 +26,9 @@ type Config struct {
 	TenhouBackfill time.Duration
 	// TenhouFetchHououLogs queues full logs for every 鳳凰 game listed in scc files.
 	TenhouFetchHououLogs bool
+	// TenhouArchiveSince (TENHOU_ARCHIVE_SINCE, YYYY-MM-DD JST) enables the daily archive catch-up from
+	// that day on (list.cgi?old, ~1 year of daily files). Unset = off.
+	TenhouArchiveSince time.Time
 }
 
 func Load() (Config, error) {
@@ -43,6 +46,13 @@ func Load() (Config, error) {
 			return c, fmt.Errorf("TENHOU_BACKFILL: %w", err)
 		}
 		c.TenhouBackfill = d
+	}
+	if v := os.Getenv("TENHOU_ARCHIVE_SINCE"); v != "" {
+		d, err := time.Parse("2006-01-02", v)
+		if err != nil {
+			return c, fmt.Errorf("TENHOU_ARCHIVE_SINCE: %w", err)
+		}
+		c.TenhouArchiveSince = d
 	}
 	if err := c.LogLevel.UnmarshalText([]byte(envOr("LOG_LEVEL", "info"))); err != nil {
 		return c, fmt.Errorf("LOG_LEVEL: %w", err)
