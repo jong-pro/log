@@ -68,25 +68,40 @@ button,input,select{font:inherit}
 <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #0F6E66; background: #F3FAF8; border-radius: 10px">
 <div style="display: flex; align-items: center; gap: 10px">
 <img src="/_blob/457615ed98121fa99d4278456336ae89" alt="Tenhou" style="width: 32px; height: 32px; border-radius: 8px">
-<b style="font-size: 15px">Tenhou name</b>
+<b style="font-size: 15px; flex: 1">Tenhou</b>
+<sc-if value="{{ idMode }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #E3F2EF; color: #0A4F49">Recommended</span></sc-if>
 </div>
+<sc-if value="{{ idMode }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; color: #15171C">Enter your Tenhou ID to link and <b>verify</b> your account instantly.</span>
+<div style="display: flex; gap: 8px">
+<input type="text" placeholder="ID0123ABCD-xxxxxxxx" aria-label="Tenhou ID" style="flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #D5D5CF; border-radius: 8px; background: #FFFFFF; font-family: ui-monospace, monospace">
+<button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-size: 14px; font-weight: 600">Verify</button>
+</div>
+<span style="font-size: 12px; color: #5B616E">Your login information will be deleted after verifying your account. Your stats are linked and verified immediately, so privacy controls work right away.</span>
+<a href="#" onClick="{{ toSearch }}" style="font-size: 12px; color: #5B616E; align-self: flex-start">Don't have your ID handy? Search by name instead</a>
+</div>
+</sc-if>
+<sc-if value="{{ searchMode }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
 <input type="text" value="Sample" aria-label="Tenhou name" style="height: 44px; padding: 0 12px; border: 1px solid #D5D5CF; border-radius: 8px; background: #FFFFFF">
 <div role="listbox" style="display: flex; flex-direction: column; border: 1px solid #E3E3DE; border-radius: 8px; background: #FFFFFF; overflow: hidden">
-<div role="option" aria-selected="true" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #E3F2EF">
-<span style="flex: 1"><b style="font-size: 14px">SamplePlayer</b><br><span style="font-size: 12px; color: #5B616E">七段 · 4P · 382 games · last played Nov 24</span></span>
-<span style="font-size: 12px; font-weight: 600; color: #0A4F49">This is me</span>
+<sc-for list="{{ names }}" as="n" hint-placeholder-count="3">
+<div role="option" onClick="{{ n.pick }}" style="{{ n.style }}">
+<span style="flex: 1"><b style="font-size: 14px">{{ n.name }}</b><br><span style="font-size: 12px; color: #5B616E">{{ n.meta }}</span></span>
+<span style="font-size: 12px; font-weight: 600; color: #0A4F49">{{ n.mark }}</span>
 </div>
-<div role="option" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid #E3E3DE">
-<span style="flex: 1"><b style="font-size: 14px">Sample_2</b><br><span style="font-size: 12px; color: #5B616E">二段 · 4P · 41 games · last played Oct 3</span></span>
+</sc-for>
 </div>
-<div role="option" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid #E3E3DE">
-<span style="flex: 1"><b style="font-size: 14px">SampleCat</b><br><span style="font-size: 12px; color: #5B616E">1級 · 3P · 12 games · last played Nov 2</span></span>
-</div>
-</div>
-<span style="font-size: 12px; color: #5B616E">Not listed? Type your exact name — we'll pick up your games as they appear in Tenhou's public results.</span>
+<sc-if value="{{ nonePicked }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #5B616E">Not listed? Type your exact name — we'll pick up your games as they appear in Tenhou's public results.</span></sc-if>
+<sc-if value="{{ picked }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: #FFF7ED; font-size: 12px; color: #7C2D12">
-<span style="font-weight: 700">!</span><span>Linked as <b>unverified</b>. Your stats appear right away; verify by submitting 25 ranked logs (or other ways in Settings) to unlock privacy controls for this player.</span>
+<span style="font-weight: 700">!</span><span>Linked as <b>unverified</b>. Your stats appear right away. Verify with your <a href="#" onClick="{{ toId }}" style="color: #7C2D12; font-weight: 600">Tenhou ID</a> (instant) or by submitting 25 ranked logs to unlock privacy controls for this player.</span>
 </div>
+</sc-if>
+<a href="#" onClick="{{ toId }}" style="font-size: 12px; color: #5B616E; align-self: flex-start">Use my Tenhou ID instead</a>
+</div>
+</sc-if>
 </div>
 <div style="display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px dashed #D5D5CF; border-radius: 10px; color: #5B616E">
 <img src="/_blob/9b1188e6dd8efb5c77be8b86131b3356" alt="Mahjong Soul" style="width: 32px; height: 32px; border-radius: 8px; opacity: .6">
@@ -130,12 +145,31 @@ button,input,select{font:inherit}
 class Component extends DCLogic {
   setSignin = () => this.setState({ mode: 'signin' });
   setSignup = () => this.setState({ mode: 'signup' });
+  toSearch = () => this.setState({ tenhou: 'search' });
+  toId = () => this.setState({ tenhou: 'id', picked: null });
   renderVals() {
     const mode = (this.state && this.state.mode) || 'signin';
     const tabStyle = (m) => 'flex: 1; height: 36px; border: 0; border-radius: 8px; font-size: 13px; font-weight: 600; ' +
       (m === mode ? 'background: #FFFFFF; color: #15171C; box-shadow: 0 1px 2px rgba(0,0,0,.08)' : 'background: transparent; color: #5B616E');
     const signup = mode === 'signup';
+    const st = this.state || {};
+    const tenhou = st.tenhou || 'id';
+    const picked = st.picked == null ? null : st.picked;
+    const names = [
+      ['SamplePlayer', '七段 · 4P · 382 games · last played Nov 24'],
+      ['Sample_2', '二段 · 4P · 41 games · last played Oct 3'],
+      ['SampleCat', '1級 · 3P · 12 games · last played Nov 2']
+    ].map(([name, meta], i) => ({
+      name, meta,
+      mark: picked === i ? 'This is me ✓' : '',
+      pick: () => this.setState({ picked: i }),
+      style: 'display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; ' +
+        (i ? 'border-top: 1px solid #E3E3DE; ' : '') + (picked === i ? 'background: #E3F2EF' : '')
+    }));
     return {
+      idMode: tenhou === 'id', searchMode: tenhou === 'search',
+      names, picked: picked !== null, nonePicked: picked === null,
+      toSearch: this.toSearch, toId: this.toId,
       title: signup ? 'Create your account' : 'Sign in',
       submitLabel: signup ? 'Create account' : 'Sign in',
       isSignup: signup, isSignin: !signup,

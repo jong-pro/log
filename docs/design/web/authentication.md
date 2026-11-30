@@ -23,7 +23,7 @@ Status: **Accepted** (D-003, D-009, D-010, D-011) · Related: [user model](../st
 
 ### Tenhou verification (D-011)
 1. **25 ranked logs**: the claim auto-verifies when the claiming user has submitted 25 ranked-game logs containing that player name. No further conditions (D-022).
-2. **ID secret** (optional, instant) — used once to prove ownership, then deleted ("Your login information will be deleted after verifying your account."). Mechanism TBD (Q-025).
+2. **ID secret** (optional, instant; **the primary path offered in onboarding**, D-052) — used once to prove ownership, then deleted ("Your login information will be deleted after verifying your account."). Mechanism TBD (Q-025).
 3. **Manual review** — "This account is claimed by someone else" → operator reviews evidence, may transfer.
 - Auto-verified claims can be **revoked** by a stronger proof (ID secret / review).
 
