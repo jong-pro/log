@@ -105,7 +105,7 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   const { data: all } = await rest<GameRow[]>(
     `game_participants?player_id=eq.${player.id}` +
       `&select=placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score))` +
-      `&order=games(started_at).desc&limit=${STATS_LIMIT}`,
+      `&order=games(started_at).desc,game_id.desc&limit=${STATS_LIMIT}`,
   );
   const rows = all.filter(
     (r) =>
