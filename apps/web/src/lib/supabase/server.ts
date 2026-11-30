@@ -11,8 +11,8 @@ function env() {
 
 /** Supabase client acting as the signed-in user (session in cookies). Server Components, Actions, Route Handlers. */
 export async function supabaseServer() {
+  const store = await cookies(); // first: marks the caller dynamic before anything can throw at prerender
   const { url, key } = env();
-  const store = await cookies();
   return createServerClient(url, key, {
     cookies: {
       getAll: () => store.getAll(),
