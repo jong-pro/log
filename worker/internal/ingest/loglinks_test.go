@@ -158,3 +158,48 @@ func TestLogCountVerificationAndUnlink(t *testing.T) {
 		t.Fatalf("after unlink: A=%q n=%d B=%s", statusOf(userA), n, statusOf(userB))
 	}
 }
+
+// Linking a name runs the log-count check: logs submitted before linking count at once.
+func TestClaimAfterLogsVerifiesImmediately(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	if err := ing.Poll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	newUsers(t, ing.pool)
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select * from public.submit_logs($1)", []string{logID})
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	payload, _ := json.Marshal(fetchPayload{LogID: logID})
+	if err := ing.FetchLog(ctx, queue.Job{Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	// The fixture has one log, so stub the check with a threshold of 1; the test is that claim_player calls it.
+	if _, err := ing.pool.Exec(ctx, `create or replace function private.verify_claims_by_log_count(p_needed int default 1) returns int
+		language plpgsql security definer set search_path = '' as $f$
+		declare v_n int;
+		begin
+		  update public.player_claims c set status = 'verified', method = 'log_count', verified_at = now()
+		  where c.status = 'unverified' and exists (select 1 from public.log_submissions s
+		    join private.tenhou_logs l on l.log_id = s.external_game_id and l.status = 'stored'
+		    join public.game_participants gp on gp.game_id = l.game_id and gp.player_id = c.player_id
+		    where s.user_id = c.user_id);
+		  get diagnostics v_n = row_count; return v_n;
+		end $f$`); err != nil {
+		t.Fatal(err)
+	}
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Alice')")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var status string
+	_ = ing.pool.QueryRow(ctx, "select status from player_claims where user_id = $1", userA).Scan(&status)
+	if status != "verified" {
+		t.Fatalf("claim after logs: status = %s, want verified", status)
+	}
+}
