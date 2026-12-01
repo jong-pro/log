@@ -43,7 +43,7 @@ Status: **Accepted** for Tenhou v1 (D-061; scope D-014; mockup: canvas artboard
 
 ### UI (mockup)
 - **Toast** in the tenhou.net page: top-center, ~360 px, 4 s, click → the game's page on anyRiichi.
-  Variants: submitted · first-run backlog · not your game (amber) · not connected (click to connect).
+  Variants: submitted · first-run backlog · not your game (amber) · not connected: "anyRiichi extension active — Submit your Tenhou games automatically by logging in" (teal, click to connect; shown once for the games already stored).
 - **Popup:** connected (linked name, submitted count, last submit, "My page", Disconnect) / not connected (Connect).
 - **Settings → Browser extension:** connected browsers with last use and Disconnect; store link.
 

@@ -63,7 +63,7 @@ async function handleScan(entries: Entry[]): Promise<ScanReply> {
     const fresh = classify(entries, new Set([...handled, ...notified]), "").others;
     if (fresh.length === 0) return { toasts: [] };
     await save({ offlineNotified: capped([...notified, ...fresh.map((e) => e.log)]) });
-    return { toasts: [{ title: t.offlineTitle, body: t.offlineBody, tone: "error", href: connectPage() }] };
+    return { toasts: [{ title: t.offlineTitle, body: t.offlineBody, tone: "ok", href: connectPage() }] };
   }
 
   const { mine, others } = classify(entries, handled, s.name);
@@ -83,7 +83,7 @@ async function handleScan(entries: Entry[]): Promise<ScanReply> {
   }
   if (res.status === 401) {
     await chrome.storage.local.remove(["token", "name"]);
-    return { toasts: [...toasts, { title: t.offlineTitle, body: t.offlineBody, tone: "error", href: connectPage() }] };
+    return { toasts: [...toasts, { title: t.offlineTitle, body: t.offlineBody, tone: "ok", href: connectPage() }] };
   }
   if (res.status === 409) {
     return { toasts: [...toasts, { title: t.linkTitle, body: t.linkBody, tone: "error", href: `${BASE}/${lang}/settings#accounts` }] };
