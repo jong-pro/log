@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>@handle — anyRiichi username</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#0F6E66}a:hover{color:#0A4F49}
+button,input{font:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1180px; padding: 28px 32px; display: grid; grid-template-columns: 600px 600px; gap: 28px; align-items: start">
+
+<!-- 1. Header -->
+<section style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">1 · Header when signed in: your @handle (links to your page)</b>
+<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px">
+<div style="padding: 14px 24px; display: flex; align-items: center; gap: 20px">
+<span style="width: 30px; height: 38px; border-radius: 5px; border: 2px solid #15171C; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans JP'; font-weight: 700; font-size: 18px; color: #C2410C">中</span>
+<span style="font-family: 'Space Grotesk'; font-weight: 700; font-size: 22px">anyRiichi</span>
+<span style="flex: 1"></span>
+<span style="font-size: 14px; color: #5B616E">Leaderboards</span>
+<span style="font-size: 14px">Submit logs</span>
+<span style="font-size: 14px; border: 1px solid #D5D5CF; border-radius: 6px; padding: 5px 10px">日本語</span>
+<a href="#" style="font-size: 14px; font-weight: 600; color: #15171C; text-decoration: none">@koipaku</a>
+<span style="font-size: 14px">Settings</span>
+<span style="font-size: 14px; border: 1px solid #D5D5CF; border-radius: 6px; padding: 5px 10px">Sign out</span>
+</div>
+</div>
+</section>
+
+<!-- 2. Onboarding step -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">2 · First login, new step 1 of 4: choose your handle</b>
+<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 12px; font-weight: 600; color: #5B616E">Welcome to anyRiichi · Step 1 of 4</span>
+<div>
+<h2 style="margin: 0 0 4px; font-family: 'Space Grotesk'; font-size: 20px">Choose your handle</h2>
+<p style="margin: 0; font-size: 14px; color: #5B616E">Your name on anyRiichi, like on X. Your page will be at anyriichi.com/@{{ shown }}. Your Tenhou and Mahjong Soul accounts are linked underneath it.</p>
+</div>
+<label for="h" style="font-size: 13px; font-weight: 600">Handle</label>
+<div style="display: flex; align-items: center; height: 44px; border: 1px solid {{ border }}; border-radius: 8px; padding: 0 12px; gap: 2px; background: #FFFFFF">
+<span style="color: #5B616E">@</span>
+<input id="h" value="{{ value }}" onInput="{{ onInput }}" style="flex: 1; border: 0; outline: none; height: 40px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 600; color: {{ stateColor }}">{{ stateText }}</span>
+</div>
+<span style="font-size: 12px; color: #5B616E">3–15 characters: letters, numbers and _. You can change it once every 30 days.</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px">
+<button type="button" onClick="{{ tryOk }}" style="height: 28px; padding: 0 10px; border: 1px solid #D5D5CF; border-radius: 999px; background: #FFFFFF">try: koipaku</button>
+<button type="button" onClick="{{ tryTaken }}" style="height: 28px; padding: 0 10px; border: 1px solid #D5D5CF; border-radius: 999px; background: #FFFFFF">try: taken</button>
+<button type="button" onClick="{{ tryBad }}" style="height: 28px; padding: 0 10px; border: 1px solid #D5D5CF; border-radius: 999px; background: #FFFFFF">try: 天鳳</button>
+</div>
+<div style="display: flex; justify-content: flex-end"><button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: {{ btnBg }}; color: #FFFFFF; font-size: 14px; font-weight: 600">Continue</button></div>
+</div>
+<span style="font-size: 12px; color: #5B616E">Pre-filled from the email name (or Discord/Google name), made slug-safe; there's no skip, since the header and your page need it. Existing users get this step once on their next visit.</span>
+</section>
+
+<!-- 3. Settings -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">3 · Settings → Profile (new first section)</b>
+<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk'; font-size: 20px">Profile</h2>
+<label style="font-size: 13px; font-weight: 600">Handle</label>
+<div style="display: flex; gap: 8px">
+<div style="flex: 1; display: flex; align-items: center; height: 40px; border: 1px solid #D5D5CF; border-radius: 8px; padding: 0 12px; gap: 2px"><span style="color: #5B616E">@</span><span>koipaku</span></div>
+<button type="button" style="height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-weight: 600; font-size: 13px">Save</button>
+</div>
+<span style="font-size: 12px; color: #5B616E">Your page: <a href="#">anyriichi.com/@koipaku</a> · Changed Nov 30 — next change possible Dec 30.</span>
+</div>
+</section>
+
+<!-- 4. /@handle page -->
+<section style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">4 · /@koipaku — the user's page (v1: identity + linked accounts; combined stats come with Mahjong Soul)</b>
+<div style="background: #F6F6F3; border: 1px solid #E3E3DE; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="width: 64px; height: 64px; border-radius: 50%; background: #0F6E66; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk'; font-weight: 700; font-size: 26px">K</span>
+<div><h1 style="margin: 0; font-family: 'Space Grotesk'; font-size: 28px">@koipaku</h1><span style="font-size: 13px; color: #5B616E">Joined Nov 2026</span></div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 16px; background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; text-decoration: none; color: #15171C">
+<img src="/_blob/457615ed98121fa99d4278456336ae89" alt="Tenhou" style="width: 40px; height: 40px; border-radius: 10px">
+<span style="flex: 1"><b>Tenhou · KoiPaku</b><br><span style="font-size: 13px; color: #5B616E">七段 · 382 games · avg place 2.41</span></span>
+<span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #E3F2EF; color: #0A4F49">Verified</span>
+</a>
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px dashed #D5D5CF; border-radius: 12px; color: #5B616E">
+<img src="/_blob/9b1188e6dd8efb5c77be8b86131b3356" alt="" style="width: 40px; height: 40px; border-radius: 10px; opacity: .6">
+<span style="flex: 1"><b style="color: #15171C">Mahjong Soul</b><br><span style="font-size: 13px">Not linked</span></span>
+</div>
+</div>
+<span style="font-size: 12px; color: #5B616E">Each linked account card opens that platform page (/tenhou/KoiPaku). The Tenhou page shows “@koipaku” under the name when it's claimed and verified.</span>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1290,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = (this.state && this.state.v !== undefined) ? this.state.v : 'koipaku';
+    const valid = /^[A-Za-z0-9_]{3,15}$/.test(v);
+    const taken = v.toLowerCase() === 'taken';
+    const state = !valid ? ['3–15 letters, numbers or _', '#9A3412', '#E8590C'] : taken ? ['Taken', '#9A3412', '#E8590C'] : ['Available ✓', '#0A4F49', '#0F6E66'];
+    return {
+      value: v, shown: valid ? v : 'yourname',
+      stateText: state[0], stateColor: state[1], border: state[2],
+      btnBg: valid && !taken ? '#0F6E66' : '#9DB9B5',
+      onInput: (e) => this.setState({ v: e.target.value }),
+      tryOk: () => this.setState({ v: 'koipaku' }), tryTaken: () => this.setState({ v: 'taken' }), tryBad: () => this.setState({ v: '天鳳' })
+    };
+  }
+}
+</script>
+</body>
+</html>
