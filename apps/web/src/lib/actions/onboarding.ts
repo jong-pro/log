@@ -75,7 +75,8 @@ export async function submitLogs(text: string, source: "paste" | "onboarding"): 
     const sb = await supabaseServer();
     const { data, error } = await sb.rpc("submit_logs", { p_ids: [...new Set(ids)], p_source: source });
     const byId = new Map(((data as { log_id: string; status: string }[] | null) ?? []).map((r) => [r.log_id, r.status]));
-    for (const r of rows) if (r.status === "pending") r.status = error ? "error" : (byId.get(r.id!) ?? "error");
+    const failed = error ? (error.message.includes("link a tenhou name first") ? "linkRequired" : "error") : null;
+    for (const r of rows) if (r.status === "pending") r.status = failed ?? byId.get(r.id!) ?? "error";
   }
   return { rows };
 }

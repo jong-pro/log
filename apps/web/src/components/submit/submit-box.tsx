@@ -6,9 +6,9 @@ import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { FirstLog } from "@/components/welcome/first-log";
 
 /** Paste box for the standalone page; refreshes the server-rendered status list after submitting. */
-export function SubmitBox({ t }: { t: Dictionary["welcome"] }) {
+export function SubmitBox({ t, linkHref }: { t: Dictionary["welcome"]; linkHref?: string }) {
   const router = useRouter();
-  return <FirstLog t={t} source="paste" submitLabel={t.submitMore} onSubmitted={() => router.refresh()} />;
+  return <FirstLog t={t} source="paste" submitLabel={t.submitMore} linkHref={linkHref} onSubmitted={() => router.refresh()} />;
 }
 
 /** Re-renders the page every few seconds while some submissions are still being fetched. */

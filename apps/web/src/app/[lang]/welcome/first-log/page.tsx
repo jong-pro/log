@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getDictionary, type Dictionary } from "../../dictionaries";
-import { getAccount } from "@/lib/account";
+import { getAccount, hasLinkedTenhou } from "@/lib/account";
 import { Card, NarrowPage } from "@/components/auth/ui";
 import { Progress } from "@/components/welcome/progress";
 import { FirstLogStep } from "@/components/welcome/first-log-step";
@@ -17,7 +17,7 @@ async function Step({ params, dict }: { params: PageProps<"/[lang]/welcome/first
         <h1 className="mb-1 font-display text-xl font-bold">{t.firstLogTitle}</h1>
         <p className="m-0 text-sm text-muted">{t.firstLogIntro}</p>
       </div>
-      <FirstLogStep lang={lang} t={t} />
+      <FirstLogStep lang={lang} t={t} linkHref={hasLinkedTenhou(account) ? undefined : `/${lang}/welcome/link`} />
     </Card>
   );
 }

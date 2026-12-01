@@ -4,7 +4,8 @@ import { useMemo, useState, useTransition } from "react";
 import { parseLogRefs } from "@anyriichi/shared";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { submitLogs, type SubmitResult } from "@/lib/actions/onboarding";
-import { inputClass, primaryButton } from "@/components/auth/ui";
+import Link from "next/link";
+import { Notice, inputClass, primaryButton } from "@/components/auth/ui";
 
 type T = Dictionary["welcome"];
 
@@ -20,8 +21,10 @@ function preview(text: string): SubmitResult["rows"] {
 const ok = new Set(["ready", "queued", "duplicate"]);
 
 /** Paste box with live detection (shared detector) and per-line status after submitting. */
-export function FirstLog({ t, onDone, onSubmitted, submitLabel, source }: {
+export function FirstLog({ t, onDone, onSubmitted, submitLabel, source, linkHref }: {
   t: T;
+  /** Set when the user has no linked Tenhou name: the box is locked and links here (D-060). */
+  linkHref?: string;
   onDone?: () => void;
   onSubmitted?: () => void;
   submitLabel: string;
@@ -33,12 +36,24 @@ export function FirstLog({ t, onDone, onSubmitted, submitLabel, source }: {
   const rows = useMemo(() => result?.rows ?? preview(text), [result, text]);
   const ready = rows.filter((r) => r.status === "ready").length;
 
+  const locked = !!linkHref;
   return (
     <div className="flex flex-col gap-3.5">
-      <label htmlFor="logs" className="text-sm font-semibold">{t.logsLabel}</label>
-      <textarea id="logs" rows={3} value={text}
+      {locked && (
+        <Notice tone="warn">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span aria-hidden="true">🔒</span>
+            <span className="flex-1">{t.linkFirst}</span>
+            <Link href={linkHref} className="font-semibold">{t.linkFirstCta}</Link>
+          </span>
+        </Notice>
+      )}
+      <label htmlFor="logs" className={`text-sm font-semibold ${locked ? "text-muted" : ""}`}>{t.logsLabel}</label>
+      <textarea id="logs" rows={3} value={text} disabled={locked} placeholder={locked ? t.logsLocked : undefined}
+        aria-describedby={locked ? "logs-locked" : undefined}
         onChange={(e) => { setText(e.target.value); setResult(null); }}
-        className={`${inputClass} h-auto py-3 font-mono text-[13px] leading-relaxed`} />
+        className={`${inputClass} h-auto py-3 font-mono text-[13px] leading-relaxed disabled:cursor-not-allowed disabled:bg-[#F1F1EC] disabled:text-muted`} />
+      {locked && <span id="logs-locked" className="sr-only">{t.logsLocked}</span>}
       {rows.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] border-collapse text-[13px]">
@@ -70,7 +85,8 @@ export function FirstLog({ t, onDone, onSubmitted, submitLabel, source }: {
       {result && onDone ? (
         <button type="button" className={primaryButton} onClick={onDone}>{t.goToPage}</button>
       ) : (
-        <button type="button" className={primaryButton} disabled={pending || ready === 0}
+        <button type="button" className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-50`} disabled={locked || pending || ready === 0}
+          title={locked ? t.logsLocked : undefined}
           onClick={() => start(async () => { setResult(await submitLogs(text, source)); onSubmitted?.(); })}>
           {submitLabel}
         </button>

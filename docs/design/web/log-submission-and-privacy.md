@@ -75,3 +75,8 @@ with a **verified** claim (so nobody can publish someone else's logs by claiming
 their own; unclaimed players' logs are not linked.
 
 Stats (aggregates) are always visible, and there is **no profile hiding** (D-030).
+
+## Submission rules (D-060)
+- A linked Tenhou name (unverified is fine) is required; until then the paste box is locked and `submit_logs` refuses.
+- A stored log that does not include the submitter's linked name is shown to them as "This game doesn't include you" (`my_log_submissions` status `not_in_game`). The log stays for everyone's stats; it never counts toward the submitter's verification.
+- Submitting an already-known log is a no-op apart from recording the association.

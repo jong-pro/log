@@ -161,9 +161,13 @@
       "majsoulLater": "Mahjong Soul — coming soon",
       "notRanked": "Not ranked — not accepted",
       "ready": "Ready",
-      "error": "Couldn't submit — try again"
+      "error": "Couldn't submit — try again",
+      "linkRequired": "Choose your Tenhou name first"
     },
-    "goToPage": "Go to my page"
+    "goToPage": "Go to my page",
+    "linkFirst": "Choose your Tenhou name before submitting logs. We only accept games you played in.",
+    "linkFirstCta": "Choose your name",
+    "logsLocked": "Locked until you choose your Tenhou name"
   },
   "stats": {
     "title": "Detailed stats",
@@ -253,7 +257,8 @@
       "queued": "Fetching…",
       "stored": "Stored",
       "failed": "Fetch failed",
-      "rejected": "Not accepted"
+      "rejected": "Not accepted",
+      "not_in_game": "This game doesn't include you"
     },
     "reasons": {
       "not_ranked": "Not ranked — not accepted",
@@ -267,7 +272,8 @@
     "linkFirst": "Link your Tenhou account to see coverage.",
     "linkCta": "Link Tenhou →",
     "extensionTitle": "Browser extension — coming soon",
-    "extensionText": "Submits each Tenhou game you finish in the browser, plus your last 40 games, and imports your Mahjong Soul history."
+    "extensionText": "Submits each Tenhou game you finish in the browser, plus your last 40 games, and imports your Mahjong Soul history.",
+    "notInGameTip": "It still adds to the other players' stats, but doesn't count toward your verification."
   },
   "games": {
     "players": "Players (final order)",

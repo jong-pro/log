@@ -167,10 +167,11 @@ func TestClaimAfterLogsVerifiesImmediately(t *testing.T) {
 		t.Fatal(err)
 	}
 	newUsers(t, ing.pool)
-	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, "select * from public.submit_logs($1)", []string{logID})
-		return err
-	}); err != nil {
+	// Submissions made before a name was linked (possible before D-060; the beta tester's case).
+	if _, err := ing.pool.Exec(ctx, "insert into public.log_submissions (user_id, platform, external_game_id) values ($1, 'tenhou', $2)", userA, logID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ing.pool.Exec(ctx, "insert into private.tenhou_logs (log_id, source) values ($1, 'submission') on conflict do nothing", logID); err != nil {
 		t.Fatal(err)
 	}
 	payload, _ := json.Marshal(fetchPayload{LogID: logID})
@@ -201,5 +202,73 @@ func TestClaimAfterLogsVerifiesImmediately(t *testing.T) {
 	_ = ing.pool.QueryRow(ctx, "select status from player_claims where user_id = $1", userA).Scan(&status)
 	if status != "verified" {
 		t.Fatalf("claim after logs: status = %s, want verified", status)
+	}
+}
+
+// D-060: a linked name is required; a log without the submitter's name is kept but flagged and not
+// counted; re-submitting a known log only records the association.
+func TestSubmissionRules(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	if err := ing.Poll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	newUsers(t, ing.pool)
+	submit := func(u string) error {
+		return asUser(t, ing.pool, u, func(tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, "select * from public.submit_logs($1)", []string{logID})
+			return err
+		})
+	}
+	claim := func(u, name string) {
+		t.Helper()
+		if err := asUser(t, ing.pool, u, func(tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, "select public.claim_player('tenhou', $1)", name)
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := submit(userA); err == nil {
+		t.Fatal("submitted without a linked name")
+	}
+	claim(userA, "Zed") // not in the game
+	if err := submit(userA); err != nil {
+		t.Fatal(err)
+	}
+	payload, _ := json.Marshal(fetchPayload{LogID: logID})
+	if err := ing.FetchLog(ctx, queue.Job{Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	statusFor := func(u string) (status string, logs int64) {
+		_ = asUser(t, ing.pool, u, func(tx pgx.Tx) error {
+			if err := tx.QueryRow(ctx, "select status from public.my_log_submissions()").Scan(&status); err != nil {
+				return err
+			}
+			return tx.QueryRow(ctx, "select logs from public.my_tenhou_link()").Scan(&logs)
+		})
+		return status, logs
+	}
+	if s, n := statusFor(userA); s != "not_in_game" || n != 0 {
+		t.Errorf("A (not in game): status=%s counted logs=%d", s, n)
+	}
+	var stored string
+	_ = ing.pool.QueryRow(ctx, "select status from private.tenhou_logs where log_id = $1", logID).Scan(&stored)
+	if stored != "stored" {
+		t.Errorf("log should be kept for everyone's stats; status=%s", stored)
+	}
+	// B plays in it: re-submitting the known log is a no-op apart from the association.
+	claim(userB, "Alice")
+	var jobsBefore, jobsAfter int
+	_ = ing.pool.QueryRow(ctx, "select count(*) from queue.jobs").Scan(&jobsBefore)
+	if err := submit(userB); err != nil {
+		t.Fatal(err)
+	}
+	_ = ing.pool.QueryRow(ctx, "select count(*) from queue.jobs").Scan(&jobsAfter)
+	if jobsAfter != jobsBefore {
+		t.Errorf("re-submitting a stored log queued %d new job(s)", jobsAfter-jobsBefore)
+	}
+	if s, n := statusFor(userB); s != "stored" || n != 1 {
+		t.Errorf("B (in game): status=%s counted logs=%d", s, n)
 	}
 }

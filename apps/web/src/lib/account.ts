@@ -35,3 +35,6 @@ export function homeFor(lang: string, account: Account): string {
   if (account.tenhou) return `/${lang}/tenhou/${encodeURIComponent(account.tenhou.name)}`;
   return `/${lang}`;
 }
+
+/** A Tenhou name is linked (any open claim): required to submit logs (D-060). */
+export const hasLinkedTenhou = (a: Account) => !!a.tenhou && !["revoked", "rejected"].includes(a.tenhou.status);

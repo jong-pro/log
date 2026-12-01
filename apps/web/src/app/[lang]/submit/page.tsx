@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getDictionary, type Dictionary } from "../dictionaries";
-import { getAccount } from "@/lib/account";
+import { getAccount, hasLinkedTenhou } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
 import { rest } from "@/lib/supabase-rest";
 import type { DetailedStats } from "@/lib/tenhou-data";
@@ -10,7 +10,7 @@ import { RefreshWhilePending, SubmitBox } from "@/components/submit/submit-box";
 interface Submission {
   log_id: string;
   submitted_at: string;
-  status: "queued" | "stored" | "failed" | "rejected";
+  status: "queued" | "stored" | "failed" | "rejected" | "not_in_game";
   reject_reason: string | null;
   game_id: number | null;
   started_at: string | null;
@@ -25,6 +25,7 @@ const pill = {
   stored: "bg-accent-soft text-accent-strong",
   failed: "bg-[#FEF2F2] text-[#991B1B]",
   rejected: "bg-[#FFF1E6] text-[#9A3412]",
+  not_in_game: "bg-[#FFF4D6] text-[#7A5300]",
 };
 
 function room(s: Submission, dict: Dictionary): string {
@@ -63,7 +64,7 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
     <div className="flex flex-wrap gap-5">
       <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
         <section className="rounded-xl border border-line bg-card p-5 sm:px-6">
-          <SubmitBox t={dict.welcome} />
+          <SubmitBox t={dict.welcome} linkHref={hasLinkedTenhou(account) ? undefined : `/${lang}/settings#accounts`} />
         </section>
 
         <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5 sm:px-6">
@@ -89,7 +90,9 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
                       <td className="p-2 whitespace-nowrap">{room(r, dict)}</td>
                       <td className="max-w-[260px] truncate p-2 font-mono text-xs">{r.log_id}</td>
                       <td className="p-2">
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${pill[r.status]}`}>
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${pill[r.status]}`}
+                          title={r.status === "not_in_game" ? t.notInGameTip : undefined}>
+                          {r.status === "not_in_game" && <span aria-hidden="true">⚠ </span>}
                           {r.status === "rejected"
                             ? (t.reasons[r.reject_reason as keyof Dictionary["submit"]["reasons"]] ?? t.status.rejected)
                             : t.status[r.status]}
