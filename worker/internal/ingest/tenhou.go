@@ -35,8 +35,10 @@ const JobFetchTenhouLog = "tenhou.log"
 
 const (
 	stateLastPoll    = "tenhou.raw.last_poll"
-	stateLastArchive = "tenhou.raw.last_archive_sync"
-	unknownDelta     = -99999 // null marker for rank deltas (see migration)
+	stateLastArchive = "tenhou.raw.last_archive_sync"    // last COMPLETE archive run
+	stateArchiveTry  = "tenhou.raw.last_archive_attempt" // last archive index fetch, complete or not
+	archiveRetryGap  = time.Hour                         // after a failed run, alternate with regular polls
+	unknownDelta     = -99999                            // null marker for rank deltas (see migration)
 	sourceScc        = "scc"
 	sourceScb        = "scb"
 	anyDanForDelta   = 10 // non-last placement points don't depend on rank
@@ -54,7 +56,7 @@ type TenhouConfig struct {
 	// ArchiveSince enables the daily archive catch-up (list.cgi?old): daily scb/scc files from this
 	// JST day on are ingested once and re-ingested if they grow. Zero disables it.
 	ArchiveSince time.Time
-	// MinArchiveInterval is the minimum time between archive index fetches, persisted across restarts.
+	// MinArchiveInterval is the minimum time between complete archive runs, persisted across restarts.
 	MinArchiveInterval time.Duration
 }
 
@@ -98,6 +100,14 @@ func (t *Tenhou) Poll(ctx context.Context) error {
 	st, _ := json.Marshal(pollState{At: t.now()})
 	if err := t.q.SetWorkerState(ctx, db.SetWorkerStateParams{Key: stateLastPoll, Value: st}); err != nil {
 		return fmt.Errorf("write poll state: %w", err)
+	}
+
+	// Both indexes (list.cgi and list.cgi?old) share this one 20-minute slot, so Tenhou never sees
+	// more than one index request per 20 minutes: when the archive catch-up is due it takes the slot.
+	if due, err := t.archiveDue(ctx); err != nil {
+		return err
+	} else if due {
+		return t.syncArchive(ctx)
 	}
 
 	files, err := t.client.Index(ctx)
@@ -146,27 +156,42 @@ func (t *Tenhou) Poll(ctx context.Context) error {
 	return nil
 }
 
-// SyncArchive is the daily catch-up: it fetches the archive index (list.cgi?old) and ingests daily
-// scb/scc files from cfg.ArchiveSince on that are new or have grown, oldest first. Games already
-// ingested from hourly files are merged (same match key), and summary lines give log-only games their
-// start minute (D-056). Full logs are not queued from the archive. Enforces cfg.MinArchiveInterval.
-func (t *Tenhou) SyncArchive(ctx context.Context) error {
+// archiveDue reports whether the daily archive catch-up should take this poll slot: enabled, no complete
+// run within cfg.MinArchiveInterval, and no attempt within archiveRetryGap (so a failing archive
+// alternates with regular polls instead of starving them).
+func (t *Tenhou) archiveDue(ctx context.Context) (bool, error) {
 	if t.cfg.ArchiveSince.IsZero() {
-		return nil
+		return false, nil
 	}
-	if raw, err := t.q.GetWorkerState(ctx, stateLastArchive); err == nil {
-		var st pollState
-		if json.Unmarshal(raw, &st) == nil {
-			if since := t.now().Sub(st.At); since < t.cfg.MinArchiveInterval {
-				t.log.Info("tenhou archive sync skipped: too soon", "since_last", since.Round(time.Minute))
-				return nil
-			}
+	for _, k := range []struct {
+		key string
+		gap time.Duration
+	}{{stateLastArchive, t.cfg.MinArchiveInterval}, {stateArchiveTry, archiveRetryGap}} {
+		raw, err := t.q.GetWorkerState(ctx, k.key)
+		if errors.Is(err, pgx.ErrNoRows) {
+			continue
 		}
-	} else if !errors.Is(err, pgx.ErrNoRows) {
-		return fmt.Errorf("read archive state: %w", err)
+		if err != nil {
+			return false, fmt.Errorf("read %s: %w", k.key, err)
+		}
+		var st pollState
+		if json.Unmarshal(raw, &st) == nil && t.now().Sub(st.At) < k.gap {
+			return false, nil
+		}
 	}
-	// Unlike the hourly poll, only a complete run counts toward the interval: a failed index fetch
-	// (e.g. Tenhou down) or file ingest retries on the next hourly check, skipping files already stored.
+	return true, nil
+}
+
+// syncArchive is the daily catch-up, run in a poll slot (see Poll): it fetches the archive index
+// (list.cgi?old) and ingests daily scb/scc files from cfg.ArchiveSince on that are new or have grown,
+// oldest first. Games already ingested from hourly files are merged (same match key), and summary lines
+// give log-only games their start minute (D-056). Full logs are not queued from the archive. Only a
+// complete run counts toward cfg.MinArchiveInterval; an interrupted one resumes, skipping stored files.
+func (t *Tenhou) syncArchive(ctx context.Context) error {
+	try, _ := json.Marshal(pollState{At: t.now()})
+	if err := t.q.SetWorkerState(ctx, db.SetWorkerStateParams{Key: stateArchiveTry, Value: try}); err != nil {
+		return fmt.Errorf("write archive attempt: %w", err)
+	}
 	files, err := t.client.ArchiveIndex(ctx)
 	if err != nil {
 		return fmt.Errorf("tenhou archive index: %w", err)
@@ -520,6 +545,9 @@ func (t *Tenhou) storeLog(ctx context.Context, logID string, l *tenhou.Log, raw 
 	if err := qtx.MarkTenhouLog(ctx, db.MarkTenhouLogParams{LogID: logID, Status: "stored", RawGz: gz.Bytes(),
 		GameID: pgtype.Int8{Int64: gameID, Valid: true}}); err != nil {
 		return 0, err
+	}
+	if err := qtx.VerifyClaimsByLogCount(ctx); err != nil {
+		return 0, fmt.Errorf("log-count verification: %w", err)
 	}
 	return gameID, tx.Commit(ctx)
 }

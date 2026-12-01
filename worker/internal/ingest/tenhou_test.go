@@ -314,27 +314,30 @@ func TestReplayRanksAfterIngest(t *testing.T) {
 func TestSyncArchive(t *testing.T) {
 	ing, fake := setup(t)
 	ctx := context.Background()
+	base := ing.now()
 	ing.cfg.ArchiveSince = time.Date(2026, 11, 20, 0, 0, 0, 0, tenhou.JST)
 	ing.cfg.MinArchiveInterval = 20 * time.Hour
-	if err := ing.SyncArchive(ctx); err != nil {
+	if err := ing.Poll(ctx); err != nil { // first slot: the archive is due, so it takes the slot
 		t.Fatal(err)
 	}
-	var games, files int
+	var games, files, hourly int
 	var minute int
 	_ = ing.pool.QueryRow(ctx, "select count(*) from games").Scan(&games)
 	_ = ing.pool.QueryRow(ctx, "select count(*) from private.tenhou_raw_files where file like '2026/%'").Scan(&files)
+	_ = ing.pool.QueryRow(ctx, "select count(*) from private.tenhou_raw_files where file not like '2026/%'").Scan(&hourly)
 	_ = ing.pool.QueryRow(ctx, "select extract(minute from started_at)::int from games g join game_participants gp on gp.game_id = g.id where gp.name = 'Gina'").Scan(&minute)
-	if games != 2 || files != 1 || minute != 42 { // 2026/scb20261101 is before ArchiveSince; sca is not ranked
-		t.Fatalf("games=%d archive files=%d minute=%d", games, files, minute)
+	if games != 2 || files != 1 || hourly != 0 || minute != 42 { // 2026/scb20261101 is before ArchiveSince; sca is not ranked
+		t.Fatalf("games=%d archive files=%d hourly files=%d minute=%d", games, files, hourly, minute)
 	}
 	before := fake.requests.Load()
-	if err := ing.SyncArchive(ctx); err != nil { // too soon: no index fetch
+	if err := ing.Poll(ctx); err != nil { // same slot: no index request of either kind
 		t.Fatal(err)
 	}
 	if fake.requests.Load() != before {
-		t.Error("second sync within the minimum interval fetched again")
+		t.Error("second poll within 20 minutes fetched an index")
 	}
-	// The hourly poll then merges into the same game instead of duplicating it.
+	// Next slot: the archive is complete, so the regular hourly index is fetched and merges into the same game.
+	ing.now = func() time.Time { return base.Add(21 * time.Minute) }
 	if err := ing.Poll(ctx); err != nil {
 		t.Fatal(err)
 	}
@@ -344,23 +347,35 @@ func TestSyncArchive(t *testing.T) {
 	}
 }
 
-// A file that fails mid-run must not count as a completed sync: the next hourly check retries.
+// A file that fails mid-run must not count as a completed sync. The next slot goes to the regular poll
+// (failures alternate instead of starving it); the archive retries after an hour, skipping stored files.
 func TestSyncArchiveRetriesAfterFailedFile(t *testing.T) {
 	ing, fake := setup(t)
 	ctx := context.Background()
+	base := ing.now()
 	ing.cfg.ArchiveSince = time.Date(2026, 11, 20, 0, 0, 0, 0, tenhou.JST)
 	ing.cfg.MinArchiveInterval = 20 * time.Hour
 	fake.failArchive.Store(true)
-	if err := ing.SyncArchive(ctx); err == nil {
+	if err := ing.Poll(ctx); err == nil {
 		t.Fatal("want error from failed archive file")
 	}
 	fake.failArchive.Store(false)
-	if err := ing.SyncArchive(ctx); err != nil {
+	count := func(like string) (n int) {
+		_ = ing.pool.QueryRow(ctx, "select count(*) from private.tenhou_raw_files where file like $1", like).Scan(&n)
+		return n
+	}
+	ing.now = func() time.Time { return base.Add(21 * time.Minute) }
+	if err := ing.Poll(ctx); err != nil {
 		t.Fatal(err)
 	}
-	var files int
-	_ = ing.pool.QueryRow(ctx, "select count(*) from private.tenhou_raw_files where file like '2026/%'").Scan(&files)
-	if files != 1 {
-		t.Fatalf("archive files after retry = %d, want 1", files)
+	if count("2026/%") != 0 || count("scb%") == 0 {
+		t.Fatalf("slot after a failed archive should be a regular poll: archive=%d hourly=%d", count("2026/%"), count("scb%"))
+	}
+	ing.now = func() time.Time { return base.Add(62 * time.Minute) }
+	if err := ing.Poll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if count("2026/%") != 1 {
+		t.Fatalf("archive files after retry = %d, want 1", count("2026/%"))
 	}
 }

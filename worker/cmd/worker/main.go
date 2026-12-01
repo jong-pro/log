@@ -104,11 +104,9 @@ func main() {
 		// Tenhou ID verification (D-053): one login per request; the ID is erased afterwards.
 		verifier := ingest.NewTenhouIDVerifier(pool, tenhou.NewLoginClient(cfg.UserAgent), log)
 		q.Register(queue.Kind{Name: ingest.JobVerifyTenhouID, Concurrency: 1, Timeout: 30 * time.Second, Handler: verifier.Handle})
-		// Poll persists its last run in the DB, so RunAtStart can't exceed the 20-minute minimum.
+		// Poll persists its last run in the DB, so RunAtStart can't exceed the 20-minute minimum. It also
+		// runs the daily archive catch-up (list.cgi?old) in its slot, at most once per 20 h when complete.
 		s.Add(scheduler.Job{Name: "tenhou-raw-poll", Interval: cfg.TenhouPollInterval, RunAtStart: true, Run: th.Poll})
-		// Daily archive catch-up (backfill + fills anything the hourly poll missed). Checked hourly; the
-		// last run is persisted, so it fetches the archive index at most once per 20 h.
-		s.Add(scheduler.Job{Name: "tenhou-archive-sync", Interval: time.Hour, RunAtStart: true, Run: th.SyncArchive})
 		// Dan/pt replay for players whose games changed (queued by ingest).
 		s.Add(scheduler.Job{Name: "tenhou-rank-replay", Interval: time.Minute, RunAtStart: true,
 			Run: func(ctx context.Context) error { _, err := th.ReplayRanks(ctx); return err }})

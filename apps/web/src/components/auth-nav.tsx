@@ -23,6 +23,7 @@ export async function AuthNav({ lang, dict }: { lang: string; dict: Dictionary }
       ) : (
         <span className="max-w-[160px] truncate text-muted">{account.email}</span>
       )}
+      <Link href={`/${lang}/settings`} className="text-ink no-underline">{dict.nav.settings}</Link>
       <button className="rounded-md border border-line-strong px-2.5 py-1.5 text-ink hover:bg-ground">{dict.auth.signOut}</button>
     </form>
   );

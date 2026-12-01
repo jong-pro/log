@@ -254,3 +254,13 @@ func (q *Queries) UpsertTenhouFullLog(ctx context.Context, arg UpsertTenhouFullL
 	err := row.Scan(&game_id)
 	return game_id, err
 }
+
+const verifyClaimsByLogCount = `-- name: VerifyClaimsByLogCount :exec
+SELECT private.verify_claims_by_log_count()
+`
+
+// 25-log verification (D-011, D-022): run after a log is stored.
+func (q *Queries) VerifyClaimsByLogCount(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, verifyClaimsByLogCount)
+	return err
+}

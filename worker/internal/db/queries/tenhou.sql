@@ -76,3 +76,7 @@ VALUES (
 SELECT log_id, raw_gz FROM private.tenhou_logs
 WHERE status = 'stored' AND raw_gz IS NOT NULL AND log_id > sqlc.arg(after)::text
 ORDER BY log_id LIMIT 100;
+
+-- name: VerifyClaimsByLogCount :exec
+-- 25-log verification (D-011, D-022): run after a log is stored.
+SELECT private.verify_claims_by_log_count();

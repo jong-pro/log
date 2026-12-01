@@ -7,7 +7,8 @@
     "leaderboards": "Leaderboards",
     "submit": "Submit logs",
     "signIn": "Sign in",
-    "language": "Language"
+    "language": "Language",
+    "settings": "Settings"
   },
   "home": {
     "headline": "Your riichi mahjong stats, across every platform.",
@@ -291,5 +292,57 @@
     "all": "All",
     "noGames": "No games in this room yet.",
     "note": "The room filter applies to placements, detailed stats and recent games. Rank is tracked per 3P/4P mode, not per room."
+  },
+  "settings": {
+    "title": "Settings",
+    "nav": {
+      "accounts": "Linked accounts",
+      "privacy": "Log privacy",
+      "signin": "Sign-in",
+      "extension": "Browser extension",
+      "language": "Language"
+    },
+    "accountsTitle": "Linked platform accounts",
+    "accountsIntro": "One account per platform. Your stats page combines them.",
+    "verified": "Verified",
+    "verifying": "Verifying",
+    "summary": "{games} ranked games · {logs} full logs submitted",
+    "unlink": "Unlink",
+    "unlinkConfirm": "Unlink {name}? Your stats stay public; only the link to your account is removed.",
+    "unlinkYes": "Yes, unlink",
+    "cancel": "Cancel",
+    "logsTitle": "Submit 25 ranked logs",
+    "logsProgress": "{n} / 25 logs submitted",
+    "submitMore": "Submit logs",
+    "idTitle": "Instant: Tenhou ID secret",
+    "idCaption": "Your login information will be deleted after verifying your account.",
+    "idCta": "Use ID secret",
+    "reviewTitle": "Already claimed by someone else?",
+    "reviewText": "A moderator reviews the evidence and transfers the account. Not available yet.",
+    "majsoul": "Mahjong Soul",
+    "majsoulSoon": "Coming in a later release.",
+    "privacyTitle": "Who can open your game logs?",
+    "privacyIntro": "Your stats are always visible. This controls replay links and per-game detail for logs you submit.",
+    "visLegend": "Log visibility",
+    "public": "Public",
+    "publicDefault": "default",
+    "publicDesc": "Anyone viewing your page can replay your games and see per-game detail.",
+    "private": "Private",
+    "privateDesc": "Only you. Everyone else sees aggregated stats only.",
+    "publicNeedsVerified": "Public takes effect once your Tenhou account is verified; until then only you see your logs.",
+    "save": "Save",
+    "saved": "Saved.",
+    "signinTitle": "Sign-in",
+    "signedInWith": "Signed in with {provider}",
+    "available": "Available: Google · Email & password · Discord",
+    "changePassword": "Change password",
+    "providers": {
+      "google": "Google",
+      "discord": "Discord",
+      "email": "Email & password"
+    },
+    "extensionTitle": "Browser extension",
+    "extensionText": "The anyRiichi browser extension isn't available yet. It will submit the Tenhou and Mahjong Soul games you finish automatically.",
+    "languageTitle": "Language"
   }
 }

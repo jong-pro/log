@@ -99,3 +99,62 @@ func TestTenhouLogLinksVisibility(t *testing.T) {
 	check("private", userB, 0)
 	check("private", userA, 1)
 }
+
+// Settings (#32): log-count verification (D-011, D-022), my_tenhou_link, unlink_player.
+func TestLogCountVerificationAndUnlink(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	if err := ing.Poll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	newUsers(t, ing.pool)
+	for _, u := range []string{userA, userB} { // A claims first, so A wins a tie
+		if err := asUser(t, ing.pool, u, func(tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Alice')")
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select * from public.submit_logs($1)", []string{logID})
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	payload, _ := json.Marshal(fetchPayload{LogID: logID})
+	if err := ing.FetchLog(ctx, queue.Job{Payload: payload}); err != nil { // runs the 25-log check: 1 < 25
+		t.Fatal(err)
+	}
+	statusOf := func(u string) (s string) {
+		_ = ing.pool.QueryRow(ctx, "select status from player_claims where user_id = $1", u).Scan(&s)
+		return s
+	}
+	if statusOf(userA) != "unverified" {
+		t.Fatalf("verified with 1 of 25 logs: %s", statusOf(userA))
+	}
+	var logs, games int64
+	var status string
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select status, logs, games from public.my_tenhou_link()").Scan(&status, &logs, &games)
+	}); err != nil || status != "unverified" || logs != 1 || games < 1 {
+		t.Fatalf("my_tenhou_link: status=%s logs=%d games=%d err=%v", status, logs, games, err)
+	}
+	// With a threshold of 1, A (the earlier claim, with the log) is verified; B is not.
+	var n int
+	_ = ing.pool.QueryRow(ctx, "select private.verify_claims_by_log_count(1)").Scan(&n)
+	if n != 1 || statusOf(userA) != "verified" || statusOf(userB) != "unverified" {
+		t.Fatalf("n=%d A=%s B=%s", n, statusOf(userA), statusOf(userB))
+	}
+	// B has no logs of Alice, so unlinking A doesn't verify B.
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select public.unlink_player('tenhou')")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	_ = ing.pool.QueryRow(ctx, "select private.verify_claims_by_log_count(1)").Scan(&n)
+	if statusOf(userA) != "" || n != 0 || statusOf(userB) != "unverified" {
+		t.Fatalf("after unlink: A=%q n=%d B=%s", statusOf(userA), n, statusOf(userB))
+	}
+}

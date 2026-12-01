@@ -4,6 +4,7 @@ import { supabaseServer } from "./supabase/server";
 export interface Account {
   userId: string;
   email: string | null;
+  provider: string | null; // sign-in method: email | google | discord
   profile: { log_visibility: "public" | "private"; onboarded_at: string | null } | null;
   tenhou: { name: string; status: string; playerId: number } | null;
 }
@@ -22,6 +23,7 @@ export async function getAccount(): Promise<Account | null> {
   return {
     userId: user.id,
     email: user.email ?? null,
+    provider: (user.app_metadata?.provider as string | undefined) ?? null,
     profile: (profile as Account["profile"]) ?? null,
     tenhou: claim?.players ? { name: claim.players.display_name, status: claim.status, playerId: claim.player_id } : null,
   };

@@ -8,7 +8,8 @@
     "leaderboards": "ランキング",
     "submit": "牌譜を登録",
     "signIn": "ログイン",
-    "language": "言語"
+    "language": "言語",
+    "settings": "設定"
   },
   "home": {
     "headline": "すべてのプラットフォームの成績を、ひとつに。",
@@ -292,5 +293,57 @@
     "all": "すべて",
     "noGames": "この卓での対局はまだありません。",
     "note": "卓の絞り込みは順位分布・詳細スタッツ・最近の対局に適用されます。段位は卓ごとではなく三麻／四麻ごとです。"
+  },
+  "settings": {
+    "title": "設定",
+    "nav": {
+      "accounts": "連携アカウント",
+      "privacy": "牌譜の公開範囲",
+      "signin": "ログイン",
+      "extension": "ブラウザ拡張機能",
+      "language": "言語"
+    },
+    "accountsTitle": "連携中のアカウント",
+    "accountsIntro": "各プラットフォームにつき1アカウントです。成績ページでまとめて表示します。",
+    "verified": "認証済み",
+    "verifying": "認証中",
+    "summary": "段位戦 {games}戦 · 牌譜提出 {logs}件",
+    "unlink": "連携解除",
+    "unlinkConfirm": "{name} との連携を解除しますか？成績は公開のままで、アカウントとの連携だけが解除されます。",
+    "unlinkYes": "解除する",
+    "cancel": "キャンセル",
+    "logsTitle": "段位戦の牌譜を25件提出",
+    "logsProgress": "{n} / 25 件提出済み",
+    "submitMore": "牌譜を提出",
+    "idTitle": "即時：天鳳IDで認証",
+    "idCaption": "ログイン情報は認証後に削除されます。",
+    "idCta": "天鳳IDを使う",
+    "reviewTitle": "他の人に登録されていますか？",
+    "reviewText": "運営が証拠を確認してアカウントを移行します。現在準備中です。",
+    "majsoul": "雀魂",
+    "majsoulSoon": "今後のリリースで対応予定です。",
+    "privacyTitle": "牌譜を見られるのは誰ですか？",
+    "privacyIntro": "成績は常に公開されます。この設定は、提出した牌譜の再生リンクと対局ごとの詳細に適用されます。",
+    "visLegend": "牌譜の公開範囲",
+    "public": "公開",
+    "publicDefault": "既定",
+    "publicDesc": "あなたのページを見た人は誰でも対局を再生し、対局ごとの詳細を見られます。",
+    "private": "非公開",
+    "privateDesc": "自分のみ。他の人には集計した成績だけが表示されます。",
+    "publicNeedsVerified": "公開は天鳳アカウントの認証後に有効になります。それまでは牌譜を見られるのは自分だけです。",
+    "save": "保存",
+    "saved": "保存しました。",
+    "signinTitle": "ログイン",
+    "signedInWith": "{provider} でログイン中",
+    "available": "利用可能：Google · メールとパスワード · Discord",
+    "changePassword": "パスワードを変更",
+    "providers": {
+      "google": "Google",
+      "discord": "Discord",
+      "email": "メールとパスワード"
+    },
+    "extensionTitle": "ブラウザ拡張機能",
+    "extensionText": "anyRiichi のブラウザ拡張機能はまだ利用できません。対応後は、終えた天鳳・雀魂の対局を自動で提出します。",
+    "languageTitle": "言語"
   }
 }
