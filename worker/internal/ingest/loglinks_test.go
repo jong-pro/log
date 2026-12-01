@@ -272,3 +272,84 @@ func TestSubmissionRules(t *testing.T) {
 		t.Errorf("B (in game): status=%s counted logs=%d", s, n)
 	}
 }
+
+// Browser extension tokens: issue (linked name required), whoami, submit as the user, revoke.
+func TestExtensionTokens(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	if err := ing.Poll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	newUsers(t, ing.pool)
+	issue := func() (tok string, err error) {
+		err = asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+			return tx.QueryRow(ctx, "select public.create_extension_token('Chrome')").Scan(&tok)
+		})
+		return tok, err
+	}
+	if _, err := issue(); err == nil {
+		t.Fatal("token issued without a linked Tenhou name")
+	}
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Alice')")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	tok, err := issue()
+	if err != nil || len(tok) < 60 {
+		t.Fatalf("token=%q err=%v", tok, err)
+	}
+	// The extension calls as anon with only the token.
+	asAnon := func(fn func(tx pgx.Tx) error) error {
+		tx, err := ing.pool.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(ctx) }()
+		if _, err := tx.Exec(ctx, "set local role anon"); err != nil {
+			t.Fatal(err)
+		}
+		if err := fn(tx); err != nil {
+			return err
+		}
+		return tx.Commit(ctx)
+	}
+	var name string
+	if err := asAnon(func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select name from public.ext_whoami($1)", tok).Scan(&name)
+	}); err != nil || name != "Alice" {
+		t.Fatalf("whoami: name=%q err=%v", name, err)
+	}
+	var status string
+	if err := asAnon(func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select status from public.ext_submit_logs($1, $2)", tok, []string{logID}).Scan(&status)
+	}); err != nil || (status != "queued" && status != "duplicate") {
+		t.Fatalf("submit: status=%q err=%v", status, err)
+	}
+	var src, owner string
+	_ = ing.pool.QueryRow(ctx, "select source, user_id::text from public.log_submissions where external_game_id = $1", logID).Scan(&src, &owner)
+	if src != "extension" || owner != userA {
+		t.Errorf("submission source=%s user=%s", src, owner)
+	}
+	var stored int
+	_ = ing.pool.QueryRow(ctx, "select count(*) from private.extension_tokens where token_hash = sha256(convert_to($1, 'UTF8'))", tok).Scan(&stored)
+	var clear int
+	_ = ing.pool.QueryRow(ctx, "select count(*) from private.extension_tokens where encode(token_hash, 'escape') like '%' || $1 || '%'", tok).Scan(&clear)
+	if stored != 1 || clear != 0 {
+		t.Errorf("token hash rows=%d, cleartext rows=%d", stored, clear)
+	}
+	if err := asAnon(func(tx pgx.Tx) error { _, err := tx.Exec(ctx, "select public.ext_revoke($1)", tok); return err }); err != nil {
+		t.Fatal(err)
+	}
+	if err := asAnon(func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select name from public.ext_whoami($1)", tok).Scan(&name)
+	}); err == nil {
+		t.Error("revoked token still works")
+	}
+	if err := asAnon(func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select name from public.ext_whoami('ar_bogus')").Scan(&name)
+	}); err == nil {
+		t.Error("bogus token accepted")
+	}
+}

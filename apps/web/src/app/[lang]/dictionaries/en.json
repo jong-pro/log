@@ -348,7 +348,20 @@
       "email": "Email & password"
     },
     "extensionTitle": "Browser extension",
-    "extensionText": "The anyRiichi browser extension isn't available yet. It will submit the Tenhou and Mahjong Soul games you finish automatically.",
-    "languageTitle": "Language"
+    "extensionText": "Submits each Tenhou game you finish in this browser to your account, plus the last 40 stored there. In beta.",
+    "languageTitle": "Language",
+    "extNone": "Not connected. Install the anyRiichi extension (beta), then click Connect in its popup.",
+    "extRow": "{label} · connected {created} · last used {used}",
+    "extNever": "never",
+    "extDisconnect": "Disconnect"
+  },
+  "extension": {
+    "connectTitle": "Connect the browser extension",
+    "connectIntro": "The extension will submit Tenhou games you finish in this browser to your account, {name}. It can only submit logs. It can't change your settings or see your email.",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "connected": "Connected. You can close this tab and return to Tenhou.",
+    "failed": "Couldn't reach the extension. Open this page from the Connect button in the extension's popup.",
+    "badLink": "This link is missing the extension's id. Use the Connect button in the extension's popup."
   }
 }

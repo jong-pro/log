@@ -1,0 +1,56 @@
+/** Extension UI strings (EN/JA), chosen from the browser's UI language. */
+const en = {
+  submittedOne: "Game submitted to anyRiichi",
+  submittedMany: "{n} games submitted to anyRiichi",
+  backlogBody: "Your last games stored in this browser",
+  otherTitle: "Not submitted: {name} isn’t in this game",
+  otherBody: "Played on another account in this browser",
+  offlineTitle: "anyRiichi: not connected",
+  offlineBody: "Click to connect and submit this game",
+  linkTitle: "anyRiichi: choose your Tenhou name first",
+  linkBody: "Click to open Settings",
+  place: ["1st", "2nd", "3rd", "4th"],
+  connected: "Connected",
+  notConnected: "Not connected",
+  submittingFor: "Submitting Tenhou games for {name}",
+  submitted: "Submitted",
+  last: "Last",
+  none: "—",
+  readsOnly: "Reads only Tenhou’s list of your last 40 games in this browser (ranked lobby games only).",
+  skipped: "Skipped: {n} games without {name}.",
+  myPage: "My page",
+  disconnect: "Disconnect",
+  connectIntro: "Connect your anyRiichi account to submit each Tenhou game you finish in this browser, plus the last 40 already stored here.",
+  connect: "Connect to anyRiichi",
+  connectNote: "Opens anyRiichi. Sign in if needed and choose your Tenhou name first.",
+};
+const ja: typeof en = {
+  submittedOne: "anyRiichi に対局を提出しました",
+  submittedMany: "anyRiichi に {n} 戦を提出しました",
+  backlogBody: "このブラウザに保存されていた直近の対局",
+  otherTitle: "未提出：{name} が参加していない対局です",
+  otherBody: "このブラウザで別のアカウントが打った対局",
+  offlineTitle: "anyRiichi：未連携",
+  offlineBody: "クリックして連携し、この対局を提出",
+  linkTitle: "anyRiichi：先に天鳳の名前を選んでください",
+  linkBody: "クリックして設定を開く",
+  place: ["1位", "2位", "3位", "4位"],
+  connected: "連携中",
+  notConnected: "未連携",
+  submittingFor: "{name} の天鳳の対局を提出しています",
+  submitted: "提出数",
+  last: "最終",
+  none: "—",
+  readsOnly: "このブラウザに保存された直近40戦（段位戦ロビーのみ）だけを読み取ります。",
+  skipped: "スキップ：{name} が参加していない {n} 戦。",
+  myPage: "マイページ",
+  disconnect: "連携解除",
+  connectIntro: "anyRiichi のアカウントと連携すると、このブラウザで終えた天鳳の対局と、保存済みの直近40戦を提出します。",
+  connect: "anyRiichi と連携",
+  connectNote: "anyRiichi を開きます。必要ならログインし、先に天鳳の名前を選んでください。",
+};
+
+export type Strings = typeof en;
+export const lang = (globalThis.navigator?.language ?? "en").toLowerCase().startsWith("ja") ? "ja" : "en";
+export const t: Strings = lang === "ja" ? ja : en;
+export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));

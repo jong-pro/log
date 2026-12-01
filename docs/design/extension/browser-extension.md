@@ -1,6 +1,6 @@
 # Browser extension
 
-Status: **Proposed** — Tenhou v1 below awaits owner approval (scope accepted: D-014; mockup: canvas artboard
+Status: **Accepted** for Tenhou v1 (D-061; scope D-014; mockup: canvas artboard
 "Browser extension — Tenhou auto-submit", `web/mockups/project/Extension.dc.html`). Mahjong Soul follows later (M2/M3).
 
 ## Goals
@@ -28,7 +28,7 @@ Status: **Proposed** — Tenhou v1 below awaits owner approval (scope accepted: 
   (else: "not your game" toast and skip — D-060 would flag it anyway). `NoName` (guest) games are skipped.
 - First run after connecting: submit every eligible stored game in one request ("38 games submitted").
 
-### Talking to anyRiichi (Q-050 → proposal: scoped extension token)
+### Talking to anyRiichi (Q-050 → D-061: scoped extension token)
 - **Connect:** the popup opens `anyriichi…/{lang}/extension/connect`. The signed-in user (Tenhou name required, D-060)
   clicks Connect; the page creates a random token, stores only its hash (`private.extension_tokens`: user, created,
   last_used, revoked), and hands the token to the extension via `chrome.runtime.sendMessage(EXT_ID, …)`
@@ -64,5 +64,13 @@ webRequest/declarativeNetRequest; its own fixed overlays at z-index 99999):
 - Reuses `packages/shared` log-id detection. Unit tests for slot parsing/filtering/diffing with synthetic fixtures.
 - Load unpacked for the beta; Chrome Web Store listing once approved (D-038 accounts). Open source (repo is public).
 
+### Built (beta)
+`apps/extension` (load unpacked, see its README); routes `GET /api/ext/me`, `POST /api/ext/tenhou-logs`,
+`POST /api/ext/disconnect`; RPCs `create_extension_token`, `ext_whoami`, `ext_submit_logs`, `ext_revoke`,
+`my_extension_tokens`, `revoke_extension_token` (migration `20261201080000_extension_tokens.sql`); connect page
+`/{lang}/extension/connect?ext=<id>`; Settings → Browser extension lists connections with Disconnect.
+Known gap: any extension id can open the connect page; the user must still click Connect, and the token can only
+submit logs. Pin the store extension id once published.
+
 ## Open
-Q-050 (auth: proposal above), Q-052 Majsoul API details & ToS of in-page use.
+Q-052 Majsoul API details & ToS of in-page use.

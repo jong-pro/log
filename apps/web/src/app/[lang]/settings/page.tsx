@@ -6,6 +6,7 @@ import { getDictionary, type Dictionary } from "../dictionaries";
 import { getAccount } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
 import { saveVisibility, unlinkTenhou } from "@/lib/actions/settings";
+import { revokeExtension } from "@/lib/actions/extension";
 import { signOut } from "@/lib/actions/auth";
 import { TenhouLink } from "@/components/welcome/tenhou-link";
 import { Notice, primaryButton, secondaryButton } from "@/components/auth/ui";
@@ -35,7 +36,9 @@ async function Content({ params, searchParams, dict }: {
   const account = await getAccount();
   if (!account) redirect(`/${lang}/signin?next=/${lang}/settings`);
   const sb = await supabaseServer();
-  const { data } = await sb.rpc("my_tenhou_link");
+  const [{ data }, { data: extData }] = await Promise.all([sb.rpc("my_tenhou_link"), sb.rpc("my_extension_tokens")]);
+  const extTokens = (extData ?? []) as { id: number; label: string | null; created_at: string; last_used_at: string | null }[];
+  const fmtDate = (d: string) => new Date(d).toLocaleString(lang, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const link = ((data ?? []) as TenhouLinkRow[])[0] ?? null;
   const vis = account.profile?.log_visibility ?? "public";
   const rankLang = lang === "ja" ? "ja" : "en";
@@ -167,6 +170,21 @@ async function Content({ params, searchParams, dict }: {
       <section id="extension" className={section}>
         <h2 className="m-0 font-display text-xl font-semibold">{t.extensionTitle}</h2>
         <p className="m-0 text-sm text-muted">{t.extensionText}</p>
+        {extTokens.length === 0 ? (
+          <p className="m-0 text-sm text-muted">{t.extNone}</p>
+        ) : (
+          extTokens.map((x) => (
+            <form key={x.id} action={revokeExtension} className="flex flex-wrap items-center gap-3 rounded-lg border border-line px-3 py-2.5 text-sm">
+              <input type="hidden" name="lang" value={lang} />
+              <input type="hidden" name="id" value={x.id} />
+              <span className="flex-1">
+                {t.extRow.replace("{label}", x.label ?? "Chrome").replace("{created}", fmtDate(x.created_at))
+                  .replace("{used}", x.last_used_at ? fmtDate(x.last_used_at) : t.extNever)}
+              </span>
+              <button className={secondaryButton}>{t.extDisconnect}</button>
+            </form>
+          ))
+        )}
       </section>
 
       <section id="language" className={section}>
