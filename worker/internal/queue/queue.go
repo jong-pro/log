@@ -53,6 +53,17 @@ func (e permanentError) Unwrap() error { return e.err }
 // Permanent marks an error as non-retryable.
 func Permanent(err error) error { return permanentError{err} }
 
+type retryAfterError struct {
+	err   error
+	delay time.Duration
+}
+
+func (e retryAfterError) Error() string { return e.err.Error() }
+func (e retryAfterError) Unwrap() error { return e.err }
+
+// RetryAfter retries the job after delay instead of the default backoff (still bounded by MaxAttempts).
+func RetryAfter(err error, delay time.Duration) error { return retryAfterError{err, delay} }
+
 // Options tune the queue. Zero values pick defaults.
 type Options struct {
 	PollInterval time.Duration // fallback poll when no NOTIFY arrives; default 30s
@@ -205,6 +216,10 @@ func (q *Queue) work(ctx context.Context, k Kind) (bool, error) {
 	var perm permanentError
 	permanent := errors.As(runErr, &perm)
 	backoff := Backoff(job.Attempt)
+	var later retryAfterError
+	if errors.As(runErr, &later) {
+		backoff = later.delay
+	}
 	if ctx.Err() != nil && !permanent {
 		backoff = 0 // shutting down: hand the job straight back
 	}

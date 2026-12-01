@@ -166,7 +166,11 @@ export function RecentGames({ recent, events, me, lang, t }: {
                       {g.pending
                         ? <span className="text-muted" title={t.pending}>—</span>
                         : <b className="font-display">{g.rank ?? "—"}</b>}
-                      {g.delta !== null && <span className="text-muted tabular-nums">{g.delta > 0 ? `+${g.delta}` : g.delta === 0 ? "±0" : g.delta}</span>}
+                      {g.delta !== null && (
+                        <span className={`font-display font-semibold tabular-nums ${g.delta > 0 ? "text-accent-strong" : g.delta < 0 ? "text-[#9A3412]" : "text-muted"}`}>
+                          {g.delta > 0 ? `+${g.delta}` : g.delta === 0 ? "±0" : g.delta}
+                        </span>
+                      )}
                     </div>
                     {g.eventLabel && (
                       <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${g.event === "promotion" ? "bg-place-1 text-white" : "bg-place-4 text-ink"}`}>

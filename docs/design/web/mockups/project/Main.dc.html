@@ -204,7 +204,7 @@ button{font:inherit;cursor:pointer}
 </div>
 </td>
 <td style="padding: 10px 8px; white-space: nowrap; vertical-align: top">
-<div style="display: flex; align-items: center; gap: 8px"><b style="font-family: 'Space Grotesk'">{{ g.rank }}</b> <span style="color: #5B616E">{{ g.delta }}</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><b style="font-family: 'Space Grotesk'">{{ g.rank }}</b> <span style="{{ g.deltaStyle }}">{{ g.delta }}</span></div>
 <sc-if value="{{ g.hasEvent }}" hint-placeholder-val="{{ false }}"><span style="{{ g.eventStyle }}">{{ g.event }}</span></sc-if>
 </td>
 <td style="padding: 10px 8px; text-align: right; white-space: nowrap; vertical-align: top">
@@ -279,6 +279,7 @@ class Component extends DCLogic {
     // table: [name, ±pt] in finishing order; raw: raw scores in the same order (null = no full log)
     const g = (date, jst, logo, platform, lobby, place, table, raw, rank, delta, event, kind, log) => ({
       date, jst: 'Japan time: ' + jst, logo, platform, lobby, place, rank, delta, badge: badge(place),
+      deltaStyle: `font-weight: 600; font-family: 'Space Grotesk'; color: ${String(delta).startsWith('+') ? '#0A4F49' : /^[−-]/.test(String(delta)) ? '#9A3412' : '#5B616E'}`,
       players: table.map(([name, pt]) => ({ name, pt,
         nameStyle: name === ME ? 'color: #15171C; font-weight: 700; text-decoration: none' : 'color: #15171C; text-decoration: none',
         ptStyle: `font-family: 'Space Grotesk'; font-weight: ${name === ME ? 700 : 500}; color: ${pt.startsWith('+') ? '#0A4F49' : '#9A3412'}` })),

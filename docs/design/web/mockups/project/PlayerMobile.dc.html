@@ -90,7 +90,7 @@ button{font:inherit}
 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
 <b style="font-family: 'Space Grotesk'; font-size: 16px">{{ g.result }}</b>
 <span style="font-size: 12px; color: #5B616E; white-space: nowrap">{{ g.rank }}</span>
-<span style="font-size: 12px; color: #5B616E">{{ g.delta }}</span>
+<span style="font-size: 12px; {{ g.deltaStyle }}">{{ g.delta }}</span>
 </div>
 </a>
 </sc-for>
@@ -105,7 +105,7 @@ class Component extends DCLogic {
       return `flex: none; display: inline-flex; width: 36px; height: 36px; border-radius: 8px; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; background: ${m[0]}; color: ${m[1]}`;
     };
     const MS = '/_blob/9b1188e6dd8efb5c77be8b86131b3356', TH = '/_blob/457615ed98121fa99d4278456336ae89';
-    const g = (place, logo, lobby, date, result, delta, event, kind, table, rank) => ({ place, logo, lobby, date, result, delta, table, rank, badge: badge(place),
+    const g = (place, logo, lobby, date, result, delta, event, kind, table, rank) => ({ place, logo, lobby, date, result, delta, table, rank, badge: badge(place), deltaStyle: `font-weight: 600; font-family: 'Space Grotesk'; color: ${String(delta).startsWith('+') ? '#0A4F49' : /^[−-]/.test(String(delta)) ? '#9A3412' : '#5B616E'}`, 
       hasEvent: !!event, event,
       eventStyle: `align-self: flex-start; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: ${kind === 'up' ? '#1E3A8A' : '#E8590C'}; color: ${kind === 'up' ? '#FFFFFF' : '#15171C'}`,
       cardStyle: `display: flex; align-items: flex-start; gap: 12px; background: ${event ? (kind === 'up' ? '#F2F5FD' : '#FFF6F0') : '#FFFFFF'}; border: 1px solid #E3E3DE; border-radius: 12px; padding: 12px; text-decoration: none; color: #15171C` });

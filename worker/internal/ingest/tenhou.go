@@ -435,6 +435,10 @@ func (t *Tenhou) FetchLog(ctx context.Context, job queue.Job) error {
 	if err != nil {
 		var he *tenhou.HTTPError
 		if errors.As(err, &he) && he.Status == http.StatusNotFound {
+			// Tenhou publishes a log a little after the game ends; the extension submits within seconds.
+			if delay, ok := t.notPublishedYet(p.LogID, job); ok {
+				return queue.RetryAfter(err, delay)
+			}
 			return t.fail(ctx, p.LogID, "not_found", queue.Permanent(err))
 		}
 		return err // transient: retry with backoff
@@ -591,6 +595,19 @@ func (t *Tenhou) reject(ctx context.Context, logID, reason string) error {
 	t.log.Info("tenhou log rejected", "log_id", logID, "reason", reason)
 	return t.q.MarkTenhouLog(context.WithoutCancel(ctx), db.MarkTenhouLogParams{LogID: logID, Status: "rejected", RejectReason: &reason})
 }
+
+// notPublishedYet: a 404 for a game that started within publishWindow is retried after a growing delay
+// (2, 5, 10, 20 min) while attempts remain; older logs, or the last attempt, fail as not_found.
+func (t *Tenhou) notPublishedYet(logID string, job queue.Job) (time.Duration, bool) {
+	started, err := time.ParseInLocation("2006010215", logID[:10], tenhou.JST)
+	if err != nil || t.now().Sub(started) > publishWindow || job.MaxAttempts > 0 && job.Attempt >= job.MaxAttempts {
+		return 0, false
+	}
+	delays := []time.Duration{2 * time.Minute, 5 * time.Minute, 10 * time.Minute, 20 * time.Minute}
+	return delays[min(max(job.Attempt, 1), len(delays))-1], true
+}
+
+const publishWindow = 3 * time.Hour
 
 func (t *Tenhou) fail(ctx context.Context, logID, reason string, err error) error {
 	if merr := t.q.MarkTenhouLog(context.WithoutCancel(ctx), db.MarkTenhouLogParams{LogID: logID, Status: "failed", RejectReason: &reason}); merr != nil {

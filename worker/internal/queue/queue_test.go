@@ -189,3 +189,16 @@ func waitState(t *testing.T, q *Queue, id int64, want string) {
 		time.Sleep(20 * time.Millisecond)
 	}
 }
+
+func TestRetryAfterKeepsCause(t *testing.T) {
+	base := errors.New("not yet")
+	err := RetryAfter(base, 2*time.Minute)
+	var r retryAfterError
+	if !errors.Is(err, base) || !errors.As(err, &r) || r.delay != 2*time.Minute {
+		t.Fatalf("RetryAfter: %v", err)
+	}
+	var p permanentError
+	if errors.As(err, &p) {
+		t.Fatal("RetryAfter must not be permanent")
+	}
+}

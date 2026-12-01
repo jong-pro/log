@@ -379,3 +379,32 @@ func TestSyncArchiveRetriesAfterFailedFile(t *testing.T) {
 		t.Fatalf("archive files after retry = %d, want 1", count("2026/%"))
 	}
 }
+
+// A 404 shortly after a game is "not published yet": retried (log stays queued) until the last attempt;
+// an old log's 404 fails at once.
+func TestFetchLogNotPublishedYet(t *testing.T) {
+	ing, _ := setup(t) // now = 2026-11-26 05:00 JST
+	ctx := context.Background()
+	status := func(id string) (s string) {
+		_ = ing.pool.QueryRow(ctx, "select status from private.tenhou_logs where log_id = $1", id).Scan(&s)
+		return s
+	}
+	fetch := func(id string, attempt int) error {
+		if _, err := ing.pool.Exec(ctx, "insert into private.tenhou_logs (log_id, source) values ($1, 'submission') on conflict do nothing", id); err != nil {
+			t.Fatal(err)
+		}
+		payload, _ := json.Marshal(fetchPayload{LogID: id})
+		return ing.FetchLog(ctx, queue.Job{Payload: payload, Attempt: attempt, MaxAttempts: 5})
+	}
+	recent := "2026112604gm-0009-0000-0000dead" // started an hour ago; the fake answers 404
+	if err := fetch(recent, 1); err == nil || status(recent) != "queued" {
+		t.Fatalf("recent 404, attempt 1: err=%v status=%s (want retry, still queued)", err, status(recent))
+	}
+	if err := fetch(recent, 5); err == nil || status(recent) != "failed" {
+		t.Fatalf("recent 404, last attempt: err=%v status=%s (want failed)", err, status(recent))
+	}
+	old := "2026112001gm-0009-0000-0000beef"
+	if err := fetch(old, 1); err == nil || status(old) != "failed" {
+		t.Fatalf("old 404: err=%v status=%s (want failed at once)", err, status(old))
+	}
+}
