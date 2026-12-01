@@ -69,6 +69,16 @@ type PlayerClaim struct {
 	VerifiedAt *time.Time  `json:"verified_at"`
 }
 
+type PrivateExtensionToken struct {
+	ID         int64       `json:"id"`
+	UserID     pgtype.UUID `json:"user_id"`
+	TokenHash  []byte      `json:"token_hash"`
+	Label      *string     `json:"label"`
+	CreatedAt  time.Time   `json:"created_at"`
+	LastUsedAt *time.Time  `json:"last_used_at"`
+	RevokedAt  *time.Time  `json:"revoked_at"`
+}
+
 type PrivateHand struct {
 	GameID       int64  `json:"game_id"`
 	HandIndex    int16  `json:"hand_index"`
