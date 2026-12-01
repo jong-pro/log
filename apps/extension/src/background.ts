@@ -160,3 +160,15 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   serial(() => save({ token: m.token, name: m.name, backlog: true, skipped: 0 })).then(() => reply({ ok: true }), () => reply({ ok: false }));
   return true;
 });
+
+// Content scripts in tabs that were already open don't survive an install, update or reload: inject a fresh
+// copy so the next finished game is picked up without reloading Tenhou.
+chrome.runtime.onInstalled.addListener(() => {
+  void chrome.tabs.query({ url: ["https://tenhou.net/3/*", "https://tenhou.net/4/*"] }).then((tabs) => {
+    for (const tab of tabs) {
+      if (tab.id !== undefined) {
+        chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] }).catch(() => undefined);
+      }
+    }
+  });
+});

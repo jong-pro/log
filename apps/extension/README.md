@@ -10,11 +10,14 @@ COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm --filter @anyriichi/extension bu
 # local site instead of production:
 ANYRIICHI_BASE=http://localhost:3000 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm --filter @anyriichi/extension build
 ```
-Then `chrome://extensions` → Developer mode → **Load unpacked** → `apps/extension/dist`.
+Then `chrome://extensions` → Developer mode → **Load unpacked** → `apps/extension/dist`. After rebuilding, click the
+reload icon there; open Tenhou tabs get the new version automatically (no need to reload Tenhou).
 Click the toolbar icon → **Connect to anyRiichi**.
 
 ## What it does and doesn't touch
 - Reads (never writes) tenhou.net's `localStorage` `log0`…`log39` on the web client pages (`/3/`, `/4/`).
 - Submits only public-lobby ranked games that include your linked Tenhou name.
 - Talks only to anyRiichi, with a token that can only submit logs (revocable in the popup or Settings).
-- Shows its toast in a closed shadow root; no page globals, DOM reads, or network interception.
+- Shows its toast in a closed shadow root; no DOM reads of the game or network interception. One global flag
+  (`__anyriichiAlive`, in the extension's own isolated world) keeps a single scanner per tab.
+- `scripting` permission: only to re-inject the scanner into open Tenhou tabs after an install/update.

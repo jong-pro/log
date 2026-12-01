@@ -7,6 +7,7 @@ declare namespace chrome {
     const onMessage: {
       addListener(cb: (message: unknown, sender: MessageSender, sendResponse: (r: unknown) => void) => boolean | void): void;
     };
+    const onInstalled: { addListener(cb: () => void): void };
     const onMessageExternal: {
       addListener(cb: (message: unknown, sender: MessageSender, sendResponse: (r: unknown) => void) => boolean | void): void;
     };
@@ -20,5 +21,9 @@ declare namespace chrome {
   }
   namespace tabs {
     function create(props: { url: string }): Promise<unknown>;
+    function query(q: { url: string[] }): Promise<{ id?: number }[]>;
+  }
+  namespace scripting {
+    function executeScript(o: { target: { tabId: number }; files: string[] }): Promise<unknown>;
   }
 }

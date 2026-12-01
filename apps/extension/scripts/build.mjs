@@ -29,7 +29,7 @@ const manifest = {
   icons: { 16: "icons/16.png", 32: "icons/32.png", 48: "icons/48.png", 128: "icons/128.png" },
   action: { default_popup: "popup.html", default_icon: { 16: "icons/16.png", 32: "icons/32.png" } },
   background: { service_worker: "background.js" },
-  permissions: ["storage"],
+  permissions: ["storage", "scripting"], // scripting: re-inject into open Tenhou tabs after an update
   host_permissions: ["https://tenhou.net/*", `${base}/*`],
   content_scripts: [{ matches: ["https://tenhou.net/3/*", "https://tenhou.net/4/*"], js: ["content.js"], run_at: "document_idle" }],
   externally_connectable: { matches: [`${base}/*`] },

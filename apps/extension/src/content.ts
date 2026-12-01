@@ -24,5 +24,19 @@ async function scan(): Promise<void> {
   }
 }
 
-void scan();
-setInterval(() => void scan(), SCAN_MS);
+// After the extension is reloaded or updated, this copy loses its connection ("orphaned") and the background
+// injects a fresh one into open tabs. Copies share one global (same extension id), so each registers a liveness
+// check: a new copy starts only if no connected copy is already running, and orphaned copies stop themselves.
+const g = globalThis as { __anyriichiAlive?: () => boolean };
+const alive = () => {
+  try {
+    return !!chrome.runtime?.id;
+  } catch {
+    return false;
+  }
+};
+if (!g.__anyriichiAlive?.()) {
+  g.__anyriichiAlive = alive;
+  void scan();
+  const timer = setInterval(() => (alive() ? void scan() : clearInterval(timer)), SCAN_MS);
+}

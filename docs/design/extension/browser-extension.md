@@ -57,7 +57,9 @@ webRequest/declarativeNetRequest; its own fixed overlays at z-index 99999):
 - Top-center placement avoids the score pane (right) and the game's own controls; `z-index` above 99999; no
   `pointer-events` except on the toast itself; host removed after the toast.
 - No page globals, no DOM reads of the game, no network interception, no `webRequest` permission; only reads localStorage.
-- Permissions: `storage`; host permissions `https://tenhou.net/*` and the anyRiichi origin. No `tabs`.
+- Permissions: `storage`, `scripting` (re-inject the scanner into Tenhou tabs already open when the extension is
+  installed/updated — otherwise their old copy is orphaned and misses the next game); host permissions
+  `https://tenhou.net/*` and the anyRiichi origin. No `tabs`.
 
 ### Build & distribution
 - `apps/extension` in the monorepo, TypeScript, MV3, bundled with esbuild (small; WXT later if Firefox needs it).
