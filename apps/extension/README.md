@@ -14,6 +14,14 @@ Then `chrome://extensions` → Developer mode → **Load unpacked** → `apps/ex
 reload icon there; open Tenhou tabs get the new version automatically (no need to reload Tenhou).
 Click the toolbar icon → **Connect to anyRiichi**.
 
+## Sharing with a beta tester (until the Chrome Web Store listing)
+Build, then zip `dist/` (`cd dist && zip -qr ../anyriichi-extension-<version>.zip .`) and send the zip. Tester:
+1. Unzip into a folder that will stay put (Chrome loads it from there).
+2. `chrome://extensions` → turn on **Developer mode** (top right) → **Load unpacked** → choose the folder.
+3. Pin the 中 icon, click it → **Connect to anyRiichi** (sign in and choose a Tenhou name first).
+Updates: replace the folder's contents with the new zip and click the reload icon on the extension card.
+Chrome may show a "developer mode extensions" notice at startup; it's safe to dismiss.
+
 ## What it does and doesn't touch
 - Reads (never writes) tenhou.net's `localStorage` `log0`…`log39` on the web client pages (`/3/`, `/4/`).
 - Submits only public-lobby ranked games that include your linked Tenhou name.
