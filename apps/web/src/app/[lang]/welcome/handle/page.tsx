@@ -13,6 +13,8 @@ async function Step({ params, dict }: { params: PageProps<"/[lang]/welcome/handl
   const { lang } = await params;
   const account = await getAccount();
   if (!account) redirect(`/${lang}/signin?next=/${lang}/welcome/handle`);
+  // Already has a handle: this step no longer applies; changes happen in Settings → Profile.
+  if (account.profile?.handle) redirect(`/${lang}/settings#profile`);
   const t = dict.handle;
   // Where to go once the handle is set: the rest of onboarding, or home for existing users.
   const next = homeFor(lang, { ...account, profile: account.profile ? { ...account.profile, handle: "set" } : null });
@@ -22,7 +24,7 @@ async function Step({ params, dict }: { params: PageProps<"/[lang]/welcome/handl
         <h1 className="mb-1 font-display text-xl font-bold">{t.title}</h1>
         <p className="m-0 text-sm text-muted">{t.intro}</p>
       </div>
-      <HandleField lang={lang} initial={account.profile?.handle ?? suggestHandle(account.nameHint)} current={null}
+      <HandleField lang={lang} initial={suggestHandle(account.nameHint)} current={null}
         action={saveHandleOnboarding} submitLabel={dict.welcome.continue} t={t} nextHref={next} />
     </Card>
   );
