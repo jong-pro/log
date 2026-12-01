@@ -181,7 +181,7 @@ button{font:inherit;cursor:pointer}
 <a href="#" style="font-size: 13px">View all 312 →</a>
 </div>
 </div>
-<p style="margin: 0; font-size: 12px; color: #5B616E">Times are in your time zone (hover for Japan time). Players are listed in finishing order with their result after uma; hover a row for raw scores (games with a full log). Rank is the dan you held when the game was played (as Nodocchi shows it), with the rank-pt change that game caused; no point totals. Promotions and demotions are never cut off: “Rank changes only” lists every one. Tenhou games with a stored log link to tenhou.net/0/ (only for players in that game) so you can choose your viewer.</p>
+<p style="margin: 0; font-size: 12px; color: #5B616E">Times are in your time zone (hover for Japan time). Players are listed in finishing order with their result after uma; hover a row for raw scores (games with a full log). Rank is the dan you held when the game was played (as Nodocchi shows it), with the rank-pt change that game caused; no point totals. Promotions and demotions are never cut off: “Rank changes only” lists every one. Log icons: the pen-and-paper is lit when a log is available (“View replay”: opens tenhou.net/0/ so you choose your viewer; only players in that game) and grey when not (click to submit it); the sparkle launches an AI review (later).</p>
 <div style="overflow-x: auto">
 <table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 980px">
 <thead>
@@ -207,10 +207,10 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{ g.hasEvent }}" hint-placeholder-val="{{ false }}"><span style="{{ g.eventStyle }}">{{ g.event }}</span></sc-if>
 </td>
 <td style="padding: 10px 8px; text-align: right; white-space: nowrap; vertical-align: top">
-<sc-if value="{{ g.canView }}" hint-placeholder-val="{{ true }}"><a href="#">Replay</a> · <a href="#">AI review ▾</a></sc-if>
-<sc-if value="{{ g.canTenhou }}" hint-placeholder-val="{{ false }}"><a href="#" title="Opens tenhou.net/0/ — pick your viewer there">Open on Tenhou ↗</a></sc-if>
-<sc-if value="{{ g.noLog }}" hint-placeholder-val="{{ false }}"><a href="Upload.dc.html">Submit log</a></sc-if>
-<sc-if value="{{ g.hidden }}" hint-placeholder-val="{{ false }}"><span style="color: #5B616E">Private</span></sc-if>
+<div style="display: inline-flex; gap: 6px">
+<a href="{{ g.logHref }}" title="{{ g.logTip }}" aria-label="{{ g.logTip }}" style="{{ g.logStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M8 13h5M8 17h7"/><path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L13 13.6l-3.6.9.9-3.6z"/></svg></a>
+<a href="#" title="{{ g.aiTip }}" aria-label="{{ g.aiTip }}" style="{{ g.aiStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg></a>
+</div>
 </td>
 </tr>
 </sc-for>
@@ -283,7 +283,11 @@ class Component extends DCLogic {
         ptStyle: `font-family: 'Space Grotesk'; font-weight: ${name === ME ? 700 : 500}; color: ${pt.startsWith('+') ? '#0A4F49' : '#9A3412'}` })),
       rawTip: raw ? 'Raw scores: ' + table.map(([name], i) => `${name} ${raw[i]}`).join(' · ') : '',
       hasEvent: !!event, event, eventStyle: ev(kind),
-      canView: log === 'view', canTenhou: log === 'tenhou', noLog: log === 'none', hidden: log === 'private',
+      logHref: log === 'none' ? 'Upload.dc.html' : '#',
+      logTip: log === 'view' || log === 'tenhou' ? 'View replay' : log === 'private' ? 'Log is private' : 'No log yet — submit it',
+      logStyle: log === 'view' || log === 'tenhou' ? 'display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background: #E3F2EF; color: #0A4F49' : 'display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background: #F1F1EC; color: #A3A7AF',
+      aiTip: log === 'view' || log === 'tenhou' ? 'Launch AI review' : 'AI review needs a log',
+      aiStyle: log === 'view' || log === 'tenhou' ? 'display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background: #EEF0FF; color: #4338CA' : 'display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background: #F1F1EC; color: #A3A7AF',
       rowStyle: event ? `border-top: 1px solid #F0F0EC; background: ${kind === 'up' ? '#F2F5FD' : '#FFF6F0'}` : 'border-top: 1px solid #F0F0EC'
     });
     const all = [
