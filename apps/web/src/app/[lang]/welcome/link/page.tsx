@@ -36,7 +36,7 @@ export default async function LinkStep({ params }: PageProps<"/[lang]/welcome/li
   const dict = await getDictionary();
   return (
     <NarrowPage>
-      <Progress step={1} label={dict.welcome.progress} />
+      <Progress step={2} label={dict.welcome.progress} />
       <Suspense fallback={<div className="h-[420px] rounded-xl border border-line bg-card" />}>
         <Step params={params} dict={dict} />
       </Suspense>

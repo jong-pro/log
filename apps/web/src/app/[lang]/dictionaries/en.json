@@ -97,7 +97,7 @@
     }
   },
   "welcome": {
-    "progress": "Welcome to anyRiichi · Step {n} of 3",
+    "progress": "Welcome to anyRiichi · Step {n} of 4",
     "linkTitle": "Link your accounts",
     "linkIntro": "One account per platform. You can do this later in Settings.",
     "tenhou": "Tenhou",
@@ -306,7 +306,8 @@
       "privacy": "Log privacy",
       "signin": "Sign-in",
       "extension": "Browser extension",
-      "language": "Language"
+      "language": "Language",
+      "profile": "Profile"
     },
     "accountsTitle": "Linked platform accounts",
     "accountsIntro": "One account per platform. Your stats page combines them.",
@@ -363,5 +364,30 @@
     "connected": "Connected. You can close this tab and return to Tenhou.",
     "failed": "Couldn't reach the extension. Open this page from the Connect button in the extension's popup.",
     "badLink": "This link is missing the extension's id. Use the Connect button in the extension's popup."
+  },
+  "handle": {
+    "title": "Choose your handle",
+    "intro": "Your name on anyRiichi, like on X. Your page will be at anyriichi.com/@handle, with your Tenhou and Mahjong Soul accounts linked underneath it.",
+    "label": "Handle",
+    "rules": "3–15 characters: letters, numbers and _. You can change it once every 30 days.",
+    "status": {
+      "ok": "Available ✓",
+      "checking": "Checking…",
+      "invalid": "3–15 letters, numbers or _",
+      "reserved": "Not available",
+      "taken": "Taken",
+      "tooSoon": "You can change your handle once every 30 days",
+      "error": "Couldn't check — try again"
+    },
+    "choose": "Choose your handle",
+    "profileTitle": "Profile",
+    "yourPage": "Your page:",
+    "nextChange": "Changed {changed}; next change possible {next}",
+    "notFound": "No anyRiichi user @{handle}.",
+    "joined": "Joined {date}",
+    "games": "{n} games",
+    "avgPlace": "avg place {n}",
+    "notLinked": "Not linked",
+    "link": "Link"
   }
 }

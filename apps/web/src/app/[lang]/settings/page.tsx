@@ -7,6 +7,9 @@ import { getAccount } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
 import { saveVisibility, unlinkTenhou } from "@/lib/actions/settings";
 import { revokeExtension } from "@/lib/actions/extension";
+import { saveHandleSettings } from "@/lib/actions/handle";
+import { HANDLE_CHANGE_DAYS, handlePath } from "@/lib/handle";
+import { HandleField } from "@/components/handle-field";
 import { signOut } from "@/lib/actions/auth";
 import { TenhouLink } from "@/components/welcome/tenhou-link";
 import { Notice, primaryButton, secondaryButton } from "@/components/auth/ui";
@@ -51,8 +54,26 @@ async function Content({ params, searchParams, dict }: {
     : "";
   const provider = t.providers[account.provider as keyof Dictionary["settings"]["providers"]] ?? account.provider ?? "—";
 
+  const handle = account.profile?.handle ?? null;
+  const changedAt = account.profile?.handle_changed_at ? new Date(account.profile.handle_changed_at) : null;
+  const nextChange = changedAt ? new Date(changedAt.getTime() + HANDLE_CHANGE_DAYS * 86400_000) : null;
+  const fmtDay = (d: Date) => d.toLocaleDateString(lang, { month: "short", day: "numeric" });
+
   return (
     <div className="flex flex-col gap-5">
+      <section id="profile" className={section}>
+        <h2 className="m-0 font-display text-xl font-semibold">{dict.handle.profileTitle}</h2>
+        <HandleField lang={lang} initial={handle ?? ""} current={handle} action={saveHandleSettings}
+          submitLabel={t.save} t={{ ...dict.handle, saved: t.saved }} />
+        {handle && (
+          <p className="m-0 text-xs text-muted">
+            {dict.handle.yourPage} <Link href={handlePath(lang, handle)}>anyriichi.com/@{handle}</Link>
+            {changedAt && nextChange && nextChange > new Date() &&
+              ` · ${dict.handle.nextChange.replace("{changed}", fmtDay(changedAt)).replace("{next}", fmtDay(nextChange))}`}
+          </p>
+        )}
+      </section>
+
       <section id="accounts" className={section}>
         <div>
           <h2 className="m-0 font-display text-xl font-semibold">{t.accountsTitle}</h2>
@@ -210,7 +231,7 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
       <h1 className="m-0 font-display text-3xl font-bold">{t.title}</h1>
       <div className="grid gap-6 md:grid-cols-[200px_minmax(0,1fr)]">
         <nav aria-label={t.title} className="flex flex-wrap gap-1 md:sticky md:top-6 md:flex-col md:self-start">
-          {(["accounts", "privacy", "signin", "extension", "language"] as const).map((k) => (
+          {(["profile", "accounts", "privacy", "signin", "extension", "language"] as const).map((k) => (
             <a key={k} href={`#${k}`} className="rounded-lg px-3 py-2 text-sm text-ink no-underline hover:bg-card">
               {t.nav[k]}
             </a>

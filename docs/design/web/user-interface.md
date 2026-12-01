@@ -18,7 +18,7 @@ Status: **Proposed — direction reviewed by owner 2026-11-25** · Mockups: [des
 - Mobile-first: touch targets ≥ 44 px, no horizontal page scroll; wide tables scroll inside a box.
 
 ## Not yet mocked
-Home/search, leaderboards, combined user page `/u/{handle}`, Japanese locale, game detail page, AI-review export menu, admin/operator console.
+Home/search, leaderboards, combined cross-platform stats on the `/@handle` page (v1 built, D-062), Japanese locale, game detail page, AI-review export menu, admin/operator console.
 
 ## Prototype pages (2026-11-26, not the final design)
 To verify Tenhou ingestion end to end, the web app has minimal pages built from the mockup tokens:

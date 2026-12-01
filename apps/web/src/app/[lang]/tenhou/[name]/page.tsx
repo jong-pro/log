@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { tenhouRankName } from "@anyriichi/shared";
 import { getDictionary, type Dictionary } from "../../dictionaries";
 import { danAtGame, getTenhouPlayer, isConfirmed, tenhouLogUrl, type GameRow, type LogLink } from "@/lib/tenhou-data";
@@ -102,6 +103,7 @@ async function Player({ params, searchParams, dict }: {
       <header className="flex flex-wrap items-baseline gap-3">
         <h1 className="font-display text-3xl font-bold">{data.player.display_name}</h1>
         <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-strong">Tenhou</span>
+        {data.handle && <Link href={`/${lang}/@${data.handle}`} className="text-sm font-semibold text-muted no-underline hover:text-ink">@{data.handle}</Link>}
       </header>
 
       <RoomFilterBar

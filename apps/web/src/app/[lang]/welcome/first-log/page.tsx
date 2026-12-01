@@ -26,7 +26,7 @@ export default async function FirstLogPage({ params }: PageProps<"/[lang]/welcom
   const dict = await getDictionary();
   return (
     <NarrowPage width="max-w-[640px]">
-      <Progress step={3} label={dict.welcome.progress} />
+      <Progress step={4} label={dict.welcome.progress} />
       <Suspense fallback={<div className="h-[420px] rounded-xl border border-line bg-card" />}>
         <Step params={params} dict={dict} />
       </Suspense>

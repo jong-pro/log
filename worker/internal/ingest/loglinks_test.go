@@ -353,3 +353,74 @@ func TestExtensionTokens(t *testing.T) {
 		t.Error("bogus token accepted")
 	}
 }
+
+// Handles (D-062): format, reserved, case-insensitive uniqueness, 30-day change limit, public profile page.
+func TestHandles(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	newUsers(t, ing.pool)
+	set := func(u, h string) error {
+		return asUser(t, ing.pool, u, func(tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, "select public.set_handle($1)", h)
+			return err
+		})
+	}
+	status := func(u, h string) (s string) {
+		_ = asUser(t, ing.pool, u, func(tx pgx.Tx) error {
+			return tx.QueryRow(ctx, "select public.handle_status($1)", h).Scan(&s)
+		})
+		return s
+	}
+	for h, want := range map[string]string{"ab": "invalid", "天鳳プレイヤー": "invalid", "has space": "invalid", "Settings": "reserved", "Koi_Paku9": "ok"} {
+		if got := status(userA, h); got != want {
+			t.Errorf("status(%q) = %s, want %s", h, got, want)
+		}
+	}
+	if err := set(userA, "KoiPaku"); err != nil {
+		t.Fatal(err)
+	}
+	if status(userB, "koipaku") != "taken" || status(userA, "koipaku") != "ok" {
+		t.Error("case-insensitive uniqueness / own handle")
+	}
+	if err := set(userB, "KOIPAKU"); err == nil {
+		t.Error("B took A's handle in another case")
+	}
+	if err := set(userA, "koipaku"); err != nil { // case-only change: allowed any time
+		t.Errorf("case-only change: %v", err)
+	}
+	if err := set(userA, "SomethingElse"); err == nil {
+		t.Error("changed handle twice within 30 days")
+	}
+	_, _ = ing.pool.Exec(ctx, "update public.profiles set handle_changed_at = now() - interval '31 days' where user_id = $1", userA)
+	if err := set(userA, "SomethingElse"); err != nil {
+		t.Errorf("change after 30 days: %v", err)
+	}
+	// Public page: anon sees only verified links; unverified only for the owner.
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Alice')")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	countLinks := func(as string) (n int) {
+		tx, _ := ing.pool.Begin(ctx)
+		defer func() { _ = tx.Rollback(ctx) }()
+		if as == "" {
+			_, _ = tx.Exec(ctx, "set local role anon")
+		} else {
+			_, _ = tx.Exec(ctx, "select set_config('request.jwt.claim.sub', $1, true)", as)
+			_, _ = tx.Exec(ctx, "set local role authenticated")
+		}
+		_ = tx.QueryRow(ctx, "select count(platform) from public.profile_by_handle('somethingelse')").Scan(&n)
+		return n
+	}
+	if countLinks("") != 0 || countLinks(userA) != 1 {
+		t.Errorf("unverified link: anon sees %d, owner sees %d", countLinks(""), countLinks(userA))
+	}
+	_, _ = ing.pool.Exec(ctx, "update public.player_claims set status = 'verified' where user_id = $1", userA)
+	var h string
+	_ = ing.pool.QueryRow(ctx, "select public.handle_for_player(player_id) from public.player_claims where user_id = $1", userA).Scan(&h)
+	if countLinks("") != 1 || h != "SomethingElse" {
+		t.Errorf("verified link: anon sees %d, handle_for_player=%q", countLinks(""), h)
+	}
+}

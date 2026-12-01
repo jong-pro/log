@@ -105,6 +105,7 @@ export interface TenhouPlayer {
   modes: ModeStats[];
   stats: DetailedStats[];
   sampled: number; // games used for stats (capped)
+  handle: string | null; // anyRiichi @handle of the verified owner (D-062)
 }
 
 const STATS_LIMIT = 1000;
@@ -145,7 +146,10 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   const params = new URLSearchParams({ p_player: String(player.id) });
   if (filter.lobby) params.set("p_lobby", filter.lobby);
   if (filter.length) params.set("p_length", filter.length);
-  const { data: stats } = await rest<DetailedStats[]>(`rpc/tenhou_player_stats?${params}`);
+  const [{ data: stats }, { data: handle }] = await Promise.all([
+    rest<DetailedStats[]>(`rpc/tenhou_player_stats?${params}`),
+    rest<string | null>(`rpc/handle_for_player?p_player=${player.id}`),
+  ]);
   const latestRank = [4, 3]
     .map((p) => all.find((r) => r.games.rulesets.players === p && r.est_rank_after !== null && isConfirmed(r)))
     .filter((r): r is GameRow => !!r);
@@ -169,5 +173,6 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
     modes: [...modes.values()].sort((a, b) => b.games - a.games),
     stats,
     sampled: all.length,
+    handle,
   };
 }

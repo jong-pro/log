@@ -50,7 +50,7 @@ export default async function PrivacyStep({ params }: PageProps<"/[lang]/welcome
   const dict = await getDictionary();
   return (
     <NarrowPage>
-      <Progress step={2} label={dict.welcome.progress} />
+      <Progress step={3} label={dict.welcome.progress} />
       <Suspense fallback={<div className="h-[380px] rounded-xl border border-line bg-card" />}>
         <Step params={params} dict={dict} />
       </Suspense>

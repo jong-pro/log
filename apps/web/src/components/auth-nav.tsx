@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { getAccount } from "@/lib/account";
 import { signOut } from "@/lib/actions/auth";
+import { handlePath } from "@/lib/handle";
+import { HandleGate } from "./handle-gate";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
-/** Header sign-in state. Reads cookies: render inside <Suspense>. */
+/** Header sign-in state: @handle (links to /@handle), Settings, Sign out. Reads cookies: render inside <Suspense>. */
 export async function AuthNav({ lang, dict }: { lang: string; dict: Dictionary }) {
   const account = await getAccount();
   if (!account) {
@@ -13,15 +15,17 @@ export async function AuthNav({ lang, dict }: { lang: string; dict: Dictionary }
       </Link>
     );
   }
+  const handle = account.profile?.handle;
   return (
-    <form action={signOut} className="flex items-center gap-3">
+    <form action={signOut} className="flex items-center gap-4">
       <input type="hidden" name="lang" value={lang} />
-      {account.tenhou ? (
-        <Link href={`/${lang}/tenhou/${encodeURIComponent(account.tenhou.name)}`} className="text-ink no-underline">
-          {account.tenhou.name}
-        </Link>
+      {handle ? (
+        <Link href={handlePath(lang, handle)} className="font-semibold text-ink no-underline">@{handle}</Link>
       ) : (
-        <span className="max-w-[160px] truncate text-muted">{account.email}</span>
+        <>
+          <HandleGate lang={lang} />
+          <Link href={`/${lang}/welcome/handle`} className="font-semibold text-accent no-underline">{dict.handle.choose}</Link>
+        </>
       )}
       <Link href={`/${lang}/settings`} className="text-ink no-underline">{dict.nav.settings}</Link>
       <button className="rounded-md border border-line-strong px-2.5 py-1.5 text-ink hover:bg-ground">{dict.auth.signOut}</button>

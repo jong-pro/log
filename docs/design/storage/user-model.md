@@ -9,7 +9,8 @@ Two distinct concepts:
 ```sql
 profiles(
   user_id uuid PK references auth.users,
-  handle text unique,                -- for /u/{handle}
+  handle text,                       -- @handle (D-062): [A-Za-z0-9_]{3,15}, unique on lower(handle); /{lang}/@handle
+  handle_changed_at timestamptz,     -- 30-day change limit
   locale text check (locale in ('en','ja')),
   log_visibility text not null default 'public'  -- public | private (D-051; evaluated per participant page: D-029)
     check (log_visibility in ('public','private')),

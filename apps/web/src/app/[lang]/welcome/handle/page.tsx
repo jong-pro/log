@@ -1,0 +1,39 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getDictionary, type Dictionary } from "../../dictionaries";
+import { getAccount } from "@/lib/account";
+import { suggestHandle } from "@/lib/handle";
+import { saveHandleOnboarding } from "@/lib/actions/handle";
+import { Card, NarrowPage } from "@/components/auth/ui";
+import { Progress } from "@/components/welcome/progress";
+import { HandleField } from "@/components/handle-field";
+
+/** First-login step 1 of 4 (D-062): choose your @handle. Also shown once to existing users without one. */
+async function Step({ params, dict }: { params: PageProps<"/[lang]/welcome/handle">["params"]; dict: Dictionary }) {
+  const { lang } = await params;
+  const account = await getAccount();
+  if (!account) redirect(`/${lang}/signin?next=/${lang}/welcome/handle`);
+  const t = dict.handle;
+  return (
+    <Card>
+      <div>
+        <h1 className="mb-1 font-display text-xl font-bold">{t.title}</h1>
+        <p className="m-0 text-sm text-muted">{t.intro}</p>
+      </div>
+      <HandleField lang={lang} initial={account.profile?.handle ?? suggestHandle(account.nameHint)} current={null}
+        action={saveHandleOnboarding} submitLabel={dict.welcome.continue} t={t} />
+    </Card>
+  );
+}
+
+export default async function HandleStep({ params }: PageProps<"/[lang]/welcome/handle">) {
+  const dict = await getDictionary();
+  return (
+    <NarrowPage>
+      <Progress step={1} label={dict.welcome.progress} />
+      <Suspense fallback={<div className="h-[320px] rounded-xl border border-line bg-card" />}>
+        <Step params={params} dict={dict} />
+      </Suspense>
+    </NarrowPage>
+  );
+}

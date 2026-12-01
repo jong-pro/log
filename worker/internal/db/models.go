@@ -154,11 +154,13 @@ type PrivateWorkerState struct {
 }
 
 type Profile struct {
-	UserID        pgtype.UUID `json:"user_id"`
-	Locale        *string     `json:"locale"`
-	LogVisibility string      `json:"log_visibility"`
-	OnboardedAt   *time.Time  `json:"onboarded_at"`
-	CreatedAt     time.Time   `json:"created_at"`
+	UserID          pgtype.UUID `json:"user_id"`
+	Locale          *string     `json:"locale"`
+	LogVisibility   string      `json:"log_visibility"`
+	OnboardedAt     *time.Time  `json:"onboarded_at"`
+	CreatedAt       time.Time   `json:"created_at"`
+	Handle          *string     `json:"handle"`
+	HandleChangedAt *time.Time  `json:"handle_changed_at"`
 }
 
 // Worker job queue; claimed with FOR UPDATE SKIP LOCKED.

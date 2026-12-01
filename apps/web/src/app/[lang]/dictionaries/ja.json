@@ -98,7 +98,7 @@
     }
   },
   "welcome": {
-    "progress": "anyRiichiへようこそ · ステップ {n}/3",
+    "progress": "anyRiichiへようこそ · ステップ {n}/4",
     "linkTitle": "アカウントを連携",
     "linkIntro": "各プラットフォームにつき1アカウント。後で設定から行うこともできます。",
     "tenhou": "天鳳",
@@ -307,7 +307,8 @@
       "privacy": "牌譜の公開範囲",
       "signin": "ログイン",
       "extension": "ブラウザ拡張機能",
-      "language": "言語"
+      "language": "言語",
+      "profile": "プロフィール"
     },
     "accountsTitle": "連携中のアカウント",
     "accountsIntro": "各プラットフォームにつき1アカウントです。成績ページでまとめて表示します。",
@@ -364,5 +365,30 @@
     "connected": "連携しました。このタブを閉じて天鳳に戻れます。",
     "failed": "拡張機能に接続できませんでした。拡張機能のポップアップの「連携」ボタンからこのページを開いてください。",
     "badLink": "このリンクには拡張機能のIDがありません。拡張機能のポップアップの「連携」ボタンを使ってください。"
+  },
+  "handle": {
+    "title": "ハンドルを決める",
+    "intro": "X のような anyRiichi での名前です。ページは anyriichi.com/@ハンドル になり、天鳳や雀魂のアカウントがその下に連携されます。",
+    "label": "ハンドル",
+    "rules": "3〜15文字：英字・数字・_。30日に1回変更できます。",
+    "status": {
+      "ok": "使用可能 ✓",
+      "checking": "確認中…",
+      "invalid": "英字・数字・_ で3〜15文字",
+      "reserved": "使用できません",
+      "taken": "使用済み",
+      "tooSoon": "ハンドルの変更は30日に1回までです",
+      "error": "確認できませんでした。もう一度お試しください"
+    },
+    "choose": "ハンドルを決める",
+    "profileTitle": "プロフィール",
+    "yourPage": "あなたのページ：",
+    "nextChange": "{changed} に変更 · 次の変更は {next} から",
+    "notFound": "anyRiichi ユーザー @{handle} は見つかりません。",
+    "joined": "{date} に参加",
+    "games": "{n}戦",
+    "avgPlace": "平均順位 {n}",
+    "notLinked": "未連携",
+    "link": "連携"
   }
 }
