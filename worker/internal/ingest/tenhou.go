@@ -66,8 +66,9 @@ type Tenhou struct {
 	cfg    TenhouConfig
 	now    func() time.Time
 
-	// writeMu serialises results-file writes: the hourly poll and the archive sync can run at the
-	// same time and upsert overlapping games/players, which deadlocks in Postgres.
+	// writeMu serialises transactions that write game_participants and the rank replay queue
+	// (results files, full logs, rank replay): run concurrently they lock rows in opposite orders
+	// and deadlock in Postgres.
 	writeMu sync.Mutex
 }
 
@@ -472,6 +473,8 @@ func (t *Tenhou) storeLog(ctx context.Context, logID string, l *tenhou.Log, raw 
 	_, _ = zw.Write(raw)
 	_ = zw.Close()
 
+	t.writeMu.Lock()
+	defer t.writeMu.Unlock()
 	tx, err := t.pool.Begin(ctx)
 	if err != nil {
 		return 0, err

@@ -35,6 +35,8 @@ func (t *Tenhou) QueueReplayAll(ctx context.Context) (int64, error) {
 }
 
 func (t *Tenhou) replayBatch(ctx context.Context) (int, error) {
+	t.writeMu.Lock() // per batch, so a long archive ingest can interleave
+	defer t.writeMu.Unlock()
 	tx, err := t.pool.Begin(ctx)
 	if err != nil {
 		return 0, err
