@@ -42,8 +42,9 @@ func gz(s string) []byte {
 }
 
 type fakeTenhou struct {
-	srv      *httptest.Server
-	requests atomic.Int32
+	srv         *httptest.Server
+	requests    atomic.Int32
+	failArchive atomic.Bool // archive daily file answers HTTP 500
 }
 
 func newFakeTenhou(t *testing.T) *fakeTenhou {
@@ -58,6 +59,10 @@ func newFakeTenhou(t *testing.T) *fakeTenhou {
 		case r.URL.Path == "/sc/raw/list.cgi" && r.URL.RawQuery == "old":
 			fmt.Fprintf(w, "list([\n{file:'2026/sca20261124.log.gz',size:10},\n{file:'2026/scb20261124.log.gz',size:%d},\n{file:'2026/scb20261101.log.gz',size:5}\n]);", len(gz(archiveBody)))
 		case r.URL.Path == "/sc/raw/dat/2026/scb20261124.log.gz":
+			if f.failArchive.Load() {
+				http.Error(w, "down", http.StatusInternalServerError)
+				return
+			}
 			_, _ = w.Write(gz(archiveBody))
 		case r.URL.Path == "/sc/raw/list.cgi":
 			fmt.Fprintf(w, "list([\n{file:'sca20261125.log.gz',size:10},\n{file:'scb2026112603.log.gz',size:%d},\n{file:'scc2026112603.html.gz',size:%d}\n]);", len(gz(scbBody)), len(gz(sccBody)))
@@ -336,5 +341,26 @@ func TestSyncArchive(t *testing.T) {
 	_ = ing.pool.QueryRow(ctx, "select count(*) from games").Scan(&games)
 	if games != 4 { // + the two other hourly lines (四般東, 四若東) — the 四鳳南 game merged
 		t.Errorf("games after poll = %d", games)
+	}
+}
+
+// A file that fails mid-run must not count as a completed sync: the next hourly check retries.
+func TestSyncArchiveRetriesAfterFailedFile(t *testing.T) {
+	ing, fake := setup(t)
+	ctx := context.Background()
+	ing.cfg.ArchiveSince = time.Date(2026, 11, 20, 0, 0, 0, 0, tenhou.JST)
+	ing.cfg.MinArchiveInterval = 20 * time.Hour
+	fake.failArchive.Store(true)
+	if err := ing.SyncArchive(ctx); err == nil {
+		t.Fatal("want error from failed archive file")
+	}
+	fake.failArchive.Store(false)
+	if err := ing.SyncArchive(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var files int
+	_ = ing.pool.QueryRow(ctx, "select count(*) from private.tenhou_raw_files where file like '2026/%'").Scan(&files)
+	if files != 1 {
+		t.Fatalf("archive files after retry = %d, want 1", files)
 	}
 }

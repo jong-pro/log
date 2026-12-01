@@ -15,9 +15,11 @@ import (
 	"net/http"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -63,6 +65,10 @@ type Tenhou struct {
 	log    *slog.Logger
 	cfg    TenhouConfig
 	now    func() time.Time
+
+	// writeMu serialises results-file writes: the hourly poll and the archive sync can run at the
+	// same time and upsert overlapping games/players, which deadlocks in Postgres.
+	writeMu sync.Mutex
 }
 
 func NewTenhou(pool *pgxpool.Pool, client *tenhou.Client, log *slog.Logger, cfg TenhouConfig) *Tenhou {
@@ -158,15 +164,11 @@ func (t *Tenhou) SyncArchive(ctx context.Context) error {
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		return fmt.Errorf("read archive state: %w", err)
 	}
-	// Unlike the hourly poll, only a successful index fetch counts toward the interval: a failed
-	// attempt (e.g. Tenhou down) retries on the next hourly check.
+	// Unlike the hourly poll, only a complete run counts toward the interval: a failed index fetch
+	// (e.g. Tenhou down) or file ingest retries on the next hourly check, skipping files already stored.
 	files, err := t.client.ArchiveIndex(ctx)
 	if err != nil {
 		return fmt.Errorf("tenhou archive index: %w", err)
-	}
-	st, _ := json.Marshal(pollState{At: t.now()})
-	if err := t.q.SetWorkerState(ctx, db.SetWorkerStateParams{Key: stateLastArchive, Value: st}); err != nil {
-		return fmt.Errorf("write archive state: %w", err)
 	}
 	since := time.Date(t.cfg.ArchiveSince.Year(), t.cfg.ArchiveSince.Month(), t.cfg.ArchiveSince.Day(), 0, 0, 0, 0, tenhou.JST)
 	var candidates []tenhou.RawFile
@@ -215,6 +217,10 @@ func (t *Tenhou) SyncArchive(ctx context.Context) error {
 			return err
 		}
 		t.log.Info("tenhou archive file ingested", "file", f.Name, "games", n, "skipped", skipped)
+	}
+	st, _ := json.Marshal(pollState{At: t.now()})
+	if err := t.q.SetWorkerState(ctx, db.SetWorkerStateParams{Key: stateLastArchive, Value: st}); err != nil {
+		return fmt.Errorf("write archive state: %w", err)
 	}
 	return nil
 }
@@ -270,9 +276,37 @@ func (t *Tenhou) ingestResults(ctx context.Context, kind string, hour time.Time,
 		return 0, skipped, 0, err
 	}
 
-	tx, err := t.pool.Begin(ctx)
+	t.writeMu.Lock()
+	defer t.writeMu.Unlock()
+	for attempt := 1; ; attempt++ {
+		queued, err = t.writeResults(ctx, params, logIDs, queueLogs)
+		if err == nil || attempt == 3 || !retryable(err) {
+			break
+		}
+		t.log.Warn("tenhou results write retried", "attempt", attempt, "err", err)
+		select {
+		case <-ctx.Done():
+			return 0, skipped, 0, ctx.Err()
+		case <-time.After(time.Duration(attempt) * 2 * time.Second):
+		}
+	}
 	if err != nil {
 		return 0, skipped, 0, err
+	}
+	return len(params), skipped, queued, nil
+}
+
+// retryable reports a transaction failure that succeeds when retried (deadlock, serialization).
+func retryable(err error) bool {
+	var pe *pgconn.PgError
+	return errors.As(err, &pe) && (pe.Code == "40P01" || pe.Code == "40001")
+}
+
+// writeResults upserts parsed result lines (and optionally queues their logs) in one transaction.
+func (t *Tenhou) writeResults(ctx context.Context, params []db.UpsertTenhouSummaryParams, logIDs []string, queueLogs bool) (queued int, err error) {
+	tx, err := t.pool.Begin(ctx)
+	if err != nil {
+		return 0, err
 	}
 	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
 	qtx := t.q.WithTx(tx)
@@ -292,16 +326,16 @@ func (t *Tenhou) ingestResults(ctx context.Context, kind string, hour time.Time,
 		}
 	}
 	if batchErr != nil {
-		return 0, skipped, 0, batchErr
+		return 0, batchErr
 	}
 	if err := qtx.QueueRankReplayForGames(ctx, gameIDs); err != nil {
-		return 0, skipped, 0, err
+		return 0, err
 	}
 	if queueLogs {
 		for _, id := range logIDs {
 			ok, err := qtx.QueueTenhouLog(ctx, db.QueueTenhouLogParams{LogID: id, Source: sourceScc, Priority: -1})
 			if err != nil {
-				return 0, skipped, 0, fmt.Errorf("queue %s: %w", id, err)
+				return 0, fmt.Errorf("queue %s: %w", id, err)
 			}
 			if ok {
 				queued++
@@ -309,9 +343,9 @@ func (t *Tenhou) ingestResults(ctx context.Context, kind string, hour time.Time,
 		}
 	}
 	if err := tx.Commit(ctx); err != nil {
-		return 0, skipped, 0, err
+		return 0, err
 	}
-	return len(params), skipped, queued, nil
+	return queued, nil
 }
 
 func summaryParams(r tenhou.Result, source string) db.UpsertTenhouSummaryParams {
