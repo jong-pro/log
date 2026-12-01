@@ -44,9 +44,7 @@
     "rankPt": "Rank pt",
     "promotion": "Promoted",
     "demotion": "Demoted",
-    "ptRange": "{min}–{max} pt",
-    "ptExact": "{pt} pt",
-    "rankEstimated": "Rank and pt are replayed from games we have; a range means the exact pt isn't known yet.",
+    "rankEstimated": "Rank is the dan held when the game was played, with the rank-pt change that result caused. It comes from the game's log when we have one; otherwise it is replayed from the games we have.",
     "score": "Score",
     "sample": "Stats from the {n} most recent games we have. Prototype — data starts from {since}.",
     "fourP": "4-player",
@@ -272,7 +270,7 @@
   },
   "games": {
     "players": "Players (final order)",
-    "rankAfter": "Rank after",
+    "rankAfter": "Rank · pt change",
     "eventsOnly": "Rank changes only",
     "rawScores": "Raw scores",
     "jst": "Japan time",
@@ -280,7 +278,12 @@
     "promotedTo": "Promoted → {rank}",
     "demotedTo": "Demoted → {rank}",
     "guest": "Guest login (shared by many players)",
-    "pending": "Waiting for Tenhou's public results to confirm when this game was played; its rank result appears once they arrive."
+    "pending": "Waiting for Tenhou's public results to confirm when this game was played; its rank result appears once they arrive.",
+    "log": "Log",
+    "viewReplay": "View replay",
+    "logPrivate": "Log is private",
+    "noLog": "No log yet",
+    "submitLog": "No log yet — submit it"
   },
   "filter": {
     "room": "Room",

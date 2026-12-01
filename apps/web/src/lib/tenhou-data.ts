@@ -10,6 +10,8 @@ export interface PlayerSummary {
 }
 
 export interface GameRow {
+  game_id: number;
+  seat: number | null; // 0–3 from full logs
   placement: number;
   result_pt: number;
   rank_pt_delta: number | null;
@@ -61,9 +63,30 @@ export interface DetailedStats {
   hand: Record<string, Ratio | number | null> | null;
 }
 
+/** Visible log links for a player's page (rpc tenhou_log_links; depends on the viewer, so never cached). */
+export interface LogLink {
+  game_id: number;
+  log_id: string;
+  seat: number | null;
+}
+
+/** Tenhou's own viewer page for a log, from the player's seat (the user picks the viewer there). */
+export const tenhouLogUrl = (l: LogLink) =>
+  `https://tenhou.net/0/?log=${encodeURIComponent(l.log_id)}${l.seat !== null ? `&tw=${l.seat}` : ""}`;
+
+/**
+ * The dan the player held during the game (D-057): from the full log when there is one (exact), else
+ * from the replay for confirmed games (rank after, stepped back across a promotion/demotion).
+ */
+export function danAtGame(r: GameRow): number | null {
+  if (r.rank_before !== null) return r.rank_before;
+  if (!isConfirmed(r) || r.est_rank_after === null) return null;
+  return r.est_rank_after + (r.rank_event === "promotion" ? -1 : r.rank_event === "demotion" ? 1 : 0);
+}
+
 /**
  * A game is confirmed once Tenhou's public results list it: only then is its exact start minute (and so
- * its order among same-hour games) known. Rank / rank-pt results are shown for confirmed games only.
+ * its order among same-hour games) known. Promotion/demotion badges need it; dan and pt change from a full log do not.
  */
 export const isConfirmed = (r: GameRow) => r.games.sources.some((s) => s === "scb" || s === "scc");
 
@@ -111,7 +134,7 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   if (!player) return null;
   const { data: all } = await rest<GameRow[]>(
     `game_participants?player_id=eq.${player.id}` +
-      `&select=placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score))` +
+      `&select=game_id,seat,placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score))` +
       `&order=games(started_at).desc,game_id.desc&limit=${STATS_LIMIT}`,
   );
   const rows = all.filter(

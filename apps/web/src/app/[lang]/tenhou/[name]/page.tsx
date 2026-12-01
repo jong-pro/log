@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { tenhouRankName } from "@anyriichi/shared";
 import { getDictionary, type Dictionary } from "../../dictionaries";
-import { getTenhouPlayer, isConfirmed, type GameRow } from "@/lib/tenhou-data";
+import { danAtGame, getTenhouPlayer, isConfirmed, tenhouLogUrl, type GameRow, type LogLink } from "@/lib/tenhou-data";
+import { getAccount } from "@/lib/account";
+import { supabaseServer } from "@/lib/supabase/server";
 import { PlacementBar } from "@/components/placement-bar";
 import { PlayerStats } from "@/components/player-stats";
 import { isTenhouGuest } from "@/lib/tenhou-guest";
@@ -49,41 +51,50 @@ async function Player({ params, searchParams, dict }: {
       </>
     );
   }
-  // Tenhou tracks 3p and 4p ranks separately; show the latest replayed rank (and pt range) per mode.
+  // Tenhou tracks 3p and 4p ranks separately; show the latest replayed dan per mode (no pt totals, D-057).
   const latestRank = (players: number) => {
     const g = data.latestRank.find((g) => g.games.rulesets.players === players);
-    if (!g || g.est_rank_after === null) return null;
-    const pt =
-      g.est_pt_min === null || g.est_pt_max === null
-        ? ""
-        : g.est_pt_min === g.est_pt_max
-          ? dict.player.ptExact.replace("{pt}", String(g.est_pt_min))
-          : dict.player.ptRange.replace("{min}", String(g.est_pt_min)).replace("{max}", String(g.est_pt_max));
-    return { rank: g.est_rank_after, pt };
+    return g && g.est_rank_after !== null ? { rank: g.est_rank_after } : null;
   };
   const rankName = (r: number) => tenhouRankName(r, lang === "ja" ? "ja" : "en");
-  const ptText = (g: GameRow) =>
-    g.est_pt_min === null || g.est_pt_max === null
-      ? ""
-      : g.est_pt_min === g.est_pt_max
-        ? dict.player.ptExact.replace("{pt}", String(g.est_pt_min))
-        : dict.player.ptRange.replace("{min}", String(g.est_pt_min)).replace("{max}", String(g.est_pt_max));
-  const view = (g: GameRow): GameView => ({
-    key: `${g.games.started_at}-${g.placement}`,
-    startedAt: g.games.started_at,
-    room: room(g.games.rulesets, dict),
-    placement: g.placement,
-    players: [...g.games.game_participants]
-      .sort((a, b) => a.placement - b.placement)
-      .map((p) => ({ name: p.name, pt: Number(p.result_pt), score: p.final_score })),
-    pending: !isConfirmed(g),
-    rank: !isConfirmed(g) || g.est_rank_after === null ? null : [rankName(g.est_rank_after), ptText(g)].filter(Boolean).join(" · "),
-    delta: isConfirmed(g) ? g.rank_pt_delta : null,
-    event: isConfirmed(g) ? g.rank_event : null,
-    eventLabel: isConfirmed(g) && g.rank_event && g.est_rank_after !== null
-      ? dict.games[g.rank_event === "promotion" ? "promotedTo" : "demotedTo"].replace("{rank}", rankName(g.est_rank_after))
-      : null,
-  });
+  // Log links depend on the viewer (visibility D-051/D-057), so they are fetched per request, uncached.
+  const shown = [...data.recent, ...data.events];
+  const withLog = [...new Set(shown.filter((g) => g.games.has_full_log).map((g) => g.game_id))];
+  const [account, links] = await Promise.all([
+    getAccount(),
+    withLog.length
+      ? supabaseServer().then((sb) => sb.rpc("tenhou_log_links", { p_player: data.player.id, p_game_ids: withLog }))
+        .then((r) => (r.data ?? []) as LogLink[])
+      : Promise.resolve([] as LogLink[]),
+  ]);
+  const linkByGame = new Map(links.map((l) => [l.game_id, l]));
+  const isOwner = account?.tenhou?.playerId === data.player.id;
+  const logOf = (g: GameRow): GameView["log"] => {
+    const l = linkByGame.get(g.game_id);
+    if (l) return { kind: "view", href: tenhouLogUrl(l) };
+    if (g.games.has_full_log) return { kind: "private" };
+    return { kind: "none", submitHref: isOwner ? `/${lang}/submit` : undefined };
+  };
+  const view = (g: GameRow): GameView => {
+    const dan = danAtGame(g);
+    return {
+      key: String(g.game_id),
+      startedAt: g.games.started_at,
+      room: room(g.games.rulesets, dict),
+      placement: g.placement,
+      players: [...g.games.game_participants]
+        .sort((a, b) => a.placement - b.placement)
+        .map((p) => ({ name: p.name, pt: Number(p.result_pt), score: p.final_score })),
+      pending: dan === null,
+      rank: dan === null ? null : rankName(dan),
+      delta: dan === null ? null : g.rank_pt_delta,
+      event: isConfirmed(g) ? g.rank_event : null,
+      eventLabel: isConfirmed(g) && g.rank_event && g.est_rank_after !== null
+        ? dict.games[g.rank_event === "promotion" ? "promotedTo" : "demotedTo"].replace("{rank}", rankName(g.est_rank_after))
+        : null,
+      log: logOf(g),
+    };
+  };
   const since = new Date(data.player.first_seen_at).toLocaleDateString(lang, { timeZone: "Asia/Tokyo" });
   const placeLabels = (n: number) => ["1", "2", "3", "4"].slice(0, n).map((k) => dict.placement[k as "1"]);
   return (
@@ -114,7 +125,6 @@ async function Player({ params, searchParams, dict }: {
                 {rank && (
                   <span className="text-sm font-normal text-muted">
                     {tenhouRankName(rank.rank, lang === "ja" ? "ja" : "en")}
-                    {rank.pt && ` · ${rank.pt}`}
                   </span>
                 )}
               </h2>

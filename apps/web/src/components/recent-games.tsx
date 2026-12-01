@@ -10,9 +10,10 @@ export interface GameView {
   room: string;
   placement: number;
   players: { name: string; pt: number; score: number | null }[]; // finishing order
-  pending: boolean; // not yet in Tenhou's public results: order (and so rank result) unconfirmed
-  rank: string | null; // e.g. "初段 · 200 pt"
-  delta: number | null;
+  pending: boolean; // no dan known yet: log-less game not yet in Tenhou's public results
+  rank: string | null; // dan held during the game, e.g. "初段" (D-057)
+  delta: number | null; // rank-pt change caused by this result
+  log: { kind: "view"; href: string } | { kind: "private" } | { kind: "none"; submitHref?: string };
   event: "promotion" | "demotion" | null;
   eventLabel: string | null; // e.g. "Promoted → 初段"
 }
@@ -30,6 +31,11 @@ export interface RecentGamesText {
   noEvents: string;
   guest: string;
   pending: string;
+  log: string;
+  viewReplay: string;
+  logPrivate: string;
+  noLog: string;
+  submitLog: string;
   placement: Record<"1" | "2" | "3" | "4", string>;
 }
 
@@ -39,6 +45,34 @@ const placeBadge = [
   "bg-place-3 text-ink",
   "bg-place-4 text-ink",
 ];
+
+const iconBox = "inline-flex h-8 w-8 items-center justify-center rounded-lg";
+
+/** Pen and paper: lit when the log can be opened on Tenhou, grey otherwise (D-057). */
+function LogIcon({ log, t }: { log: GameView["log"]; t: RecentGamesText }) {
+  const icon = (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+      <path d="M8 13h5M8 17h7" />
+      <path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L13 13.6l-3.6.9.9-3.6z" />
+    </svg>
+  );
+  const grey = `${iconBox} bg-[#F1F1EC] text-[#A3A7AF]`;
+  if (log.kind === "view") {
+    return (
+      <a href={log.href} target="_blank" rel="noopener noreferrer" title={t.viewReplay} aria-label={t.viewReplay}
+        className={`${iconBox} bg-accent-soft text-accent-strong hover:bg-accent hover:text-white`}>
+        {icon}
+      </a>
+    );
+  }
+  if (log.kind === "none" && log.submitHref) {
+    return <Link href={log.submitHref} title={t.submitLog} aria-label={t.submitLog} className={`${grey} hover:text-ink`}>{icon}</Link>;
+  }
+  const label = log.kind === "private" ? t.logPrivate : t.noLog;
+  return <span role="img" title={label} aria-label={label} className={grey}>{icon}</span>;
+}
 
 const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
 
@@ -55,7 +89,7 @@ function useLocalFormat(lang: string) {
     new Date(iso).toLocaleString(lang, { timeZone: zone, month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-/** Recent games: players in finishing order, rank after, raw scores on hover, rank-changes filter (Q-084). */
+/** Recent games: players in finishing order, dan at the game + pt change, log icon, raw scores on hover, rank-changes filter (D-055, D-057). */
 export function RecentGames({ recent, events, me, lang, t }: {
   recent: GameView[];
   events: GameView[];
@@ -77,7 +111,7 @@ export function RecentGames({ recent, events, me, lang, t }: {
         </button>
       </div>
       <div className="overflow-x-auto rounded-xl border border-line bg-card">
-        <table className="w-full min-w-[820px] text-sm">
+        <table className="w-full min-w-[880px] text-sm">
           <thead className="text-left text-xs text-muted">
             <tr className="border-b border-line">
               <th className="px-4 py-2 font-semibold">{t.date}</th>
@@ -85,11 +119,12 @@ export function RecentGames({ recent, events, me, lang, t }: {
               <th className="px-4 py-2 font-semibold">{t.place}</th>
               <th className="px-4 py-2 font-semibold">{t.players}</th>
               <th className="px-4 py-2 font-semibold">{t.rankAfter}</th>
+              <th className="px-4 py-2 text-right font-semibold">{t.log}</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-4 text-muted">{t.noEvents}</td></tr>
+              <tr><td colSpan={6} className="px-4 py-4 text-muted">{t.noEvents}</td></tr>
             )}
             {rows.map((g) => {
               const raw = g.players.every((p) => p.score !== null)
@@ -138,6 +173,9 @@ export function RecentGames({ recent, events, me, lang, t }: {
                         {g.eventLabel}
                       </span>
                     )}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <LogIcon log={g.log} t={t} />
                   </td>
                 </tr>
               );

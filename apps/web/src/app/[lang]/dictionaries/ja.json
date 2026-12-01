@@ -45,9 +45,7 @@
     "rankPt": "段位pt",
     "promotion": "昇段",
     "demotion": "降段",
-    "ptRange": "{min}〜{max}pt",
-    "ptExact": "{pt}pt",
-    "rankEstimated": "段位とptは取得済みの対局から推定しています。範囲表示は正確なptがまだ不明であることを示します。",
+    "rankEstimated": "段位は対局時点のもの、ptはその結果による増減です。牌譜がある対局は牌譜から、それ以外は取得済みの対局から再計算しています。",
     "score": "素点",
     "sample": "取得済みの直近{n}戦の集計です。プロトタイプ：{since}以降のデータ。",
     "fourP": "四麻",
@@ -273,7 +271,7 @@
   },
   "games": {
     "players": "対局者（最終順位）",
-    "rankAfter": "対局後の段位",
+    "rankAfter": "段位・pt増減",
     "eventsOnly": "昇段・降段のみ",
     "rawScores": "素点",
     "jst": "日本時間",
@@ -281,7 +279,12 @@
     "promotedTo": "昇段 → {rank}",
     "demotedTo": "降段 → {rank}",
     "guest": "ゲストログイン（複数のプレイヤーが共有）",
-    "pending": "天鳳の公開成績で対局時刻が確認できるまで、段位の結果は表示されません。"
+    "pending": "天鳳の公開成績で対局時刻が確認できるまで、段位の結果は表示されません。",
+    "log": "牌譜",
+    "viewReplay": "牌譜を見る",
+    "logPrivate": "牌譜は非公開です",
+    "noLog": "牌譜なし",
+    "submitLog": "牌譜がありません — 提出する"
   },
   "filter": {
     "room": "卓",

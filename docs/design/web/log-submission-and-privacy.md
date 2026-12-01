@@ -70,4 +70,8 @@ participant's setting. Example: A (Public) and B (Private) played together; A's 
 page does not. A's choice never exposes the log through B's page; only B's experience differs. Direct log URLs are
 unguessable IDs; access check = "viewer is allowed by at least one participant whose page they came from".
 
+**Implemented (D-057):** `public.tenhou_log_links(player, game_ids)` returns a page's visible log links. Public counts only
+with a **verified** claim (so nobody can publish someone else's logs by claiming their name); the claimant always sees
+their own; unclaimed players' logs are not linked.
+
 Stats (aggregates) are always visible, and there is **no profile hiding** (D-030).
