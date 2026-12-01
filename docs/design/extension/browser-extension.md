@@ -14,7 +14,10 @@ Status: **Accepted** for Tenhou v1 (D-061; scope D-014; mockup: canvas artboard
 ### What the client stores (tenhou.net origin, localStorage)
 - `log0` … `log39`: one finished game each, JSON, e.g.
   `{"type":1,"lobby":0,"log":"2026110704gm-0001-0000-7d66651a","oya":2,"uname":["…","NoName","…","…"],"sc":"225,-17.5,…"}`
-  (`uname` = the four names, `sc` = raw score/100 and ±pt per seat).
+  (`uname` = the four names, `sc` = raw score/100 and ±pt per seat). **The client writes the slot when a game
+  starts** (no scores yet) and fills `sc` when it ends; only finished slots (a score and ±pt for every seated
+  player, some ±pt non-zero) are submitted, and unfinished ones are left for a later scan. Found 2026-12-01: the
+  first version submitted games at their start, before Tenhou had the log (404).
 - `lognext`: the ring-buffer index of the slot written next (so the newest game is `log[(lognext − 1) mod 40]`).
   We don't depend on it: we diff by log id, which also survives the buffer wrapping.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classify, readSlots, resultOf, roomLabel, type Entry } from "./tenhou";
+import { classify, isFinished, readSlots, resultOf, roomLabel, type Entry } from "./tenhou";
 
 // Synthetic entries in the client's format (no real logs or players).
 const slot = (log: string, uname: string[], sc: string, lobby = 0) => JSON.stringify({ type: 1, lobby, log, oya: 0, uname, sc });
@@ -38,5 +38,16 @@ describe("tenhou local game list", () => {
     expect(roomLabel("2026110704gm-0009-0000-0000abcd")).toBe("四般南");
     expect(roomLabel("2026110705gm-00a9-0000-0000abce")).toBe("四鳳南");
     expect(roomLabel("2026110705gm-00b9-0000-0000abce")).toBe("三鳳南");
+  });
+
+  it("skips games that are still being played (slot written at game start, scores filled at the end)", () => {
+    const started: Entry = { log: "2026120206gm-0099-0000-0000aaaa", lobby: 0, uname: ["Alice", "Bob", "Carol", ""], sc: [] };
+    const finished: Entry = { ...started, sc: [350, 45, 300, 0, 400, -45] };
+    expect(isFinished(started)).toBe(false);
+    expect(isFinished({ ...started, sc: [350, 45, 300] })).toBe(false);
+    expect(isFinished(finished)).toBe(true); // three-player game: three score pairs
+    expect(isFinished({ ...started, sc: [350, 0, 350, 0, 350, 0] })).toBe(false); // starting placeholders
+    expect(classify([started], new Set(), "Alice").mine).toEqual([]);
+    expect(classify([finished], new Set(), "Alice").mine).toEqual([finished]);
   });
 });

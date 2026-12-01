@@ -424,3 +424,38 @@ func TestHandles(t *testing.T) {
 		t.Errorf("verified link: anon sees %d, handle_for_player=%q", countLinks(""), h)
 	}
 }
+
+// Re-submitting a log that failed as not_found queues it again; other known logs stay a no-op.
+func TestResubmitNotFoundRequeues(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	newUsers(t, ing.pool)
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Alice')")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	id := "2026112604gm-0009-0000-0000f00d"
+	if _, err := ing.pool.Exec(ctx, "insert into private.tenhou_logs (log_id, source, status, reject_reason) values ($1, 'submission', 'failed', 'not_found')", id); err != nil {
+		t.Fatal(err)
+	}
+	var status string
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select status from public.submit_logs($1)", []string{id}).Scan(&status)
+	}); err != nil || status != "queued" {
+		t.Fatalf("resubmit not_found: status=%q err=%v", status, err)
+	}
+	var logStatus string
+	var jobs int
+	_ = ing.pool.QueryRow(ctx, "select status from private.tenhou_logs where log_id = $1", id).Scan(&logStatus)
+	_ = ing.pool.QueryRow(ctx, "select count(*) from queue.jobs where payload->>'log_id' = $1", id).Scan(&jobs)
+	if logStatus != "queued" || jobs != 1 {
+		t.Errorf("log status=%s jobs=%d", logStatus, jobs)
+	}
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select status from public.submit_logs($1)", []string{id}).Scan(&status)
+	}); err != nil || status != "duplicate" {
+		t.Fatalf("second resubmit (now queued): status=%q err=%v", status, err)
+	}
+}

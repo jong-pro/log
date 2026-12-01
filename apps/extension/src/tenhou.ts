@@ -22,7 +22,7 @@ export function readSlots(get: (key: string) => string | null): Entry[] {
     try {
       const v = JSON.parse(raw) as { log?: unknown; lobby?: unknown; uname?: unknown; sc?: unknown };
       if (typeof v.log !== "string" || !Array.isArray(v.uname)) continue;
-      const sc = typeof v.sc === "string" ? v.sc.split(",").map(Number) : [];
+      const sc = typeof v.sc === "string" && v.sc.trim() !== "" ? v.sc.split(",").map((x) => (x.trim() === "" ? NaN : Number(x))) : [];
       out.push({ log: v.log, lobby: Number(v.lobby ?? -1), uname: v.uname.map(String), sc });
     } catch {
       // not ours to fix: ignore
@@ -38,9 +38,22 @@ export function isRankedPublic(e: Entry): boolean {
   return !!ref && !("error" in ref) && ref.platform === "tenhou" && ref.ranked;
 }
 
-/** Splits new games into the user's own and ones played by another account in this browser. */
+/**
+ * The client writes a slot when a game STARTS (no scores yet) and fills `sc` when it ends. A game is finished
+ * once every seated player has a raw score and ±pt. Unfinished slots are left for a later scan.
+ */
+export function isFinished(e: Entry): boolean {
+  const seated = e.uname.filter((n) => n !== "").length;
+  if (seated < 3) return false;
+  const vals = e.sc.slice(0, seated * 2);
+  if (vals.length !== seated * 2 || !vals.every((v) => Number.isFinite(v))) return false;
+  // A finished game always has non-zero ±pt (uma); all-zero pts would be starting placeholders.
+  return vals.some((v, i) => i % 2 === 1 && v !== 0);
+}
+
+/** Splits new finished games into the user's own and ones played by another account in this browser. */
 export function classify(entries: Entry[], handled: ReadonlySet<string>, name: string): { mine: Entry[]; others: Entry[] } {
-  const fresh = entries.filter((e) => !handled.has(e.log) && isRankedPublic(e));
+  const fresh = entries.filter((e) => !handled.has(e.log) && isRankedPublic(e) && isFinished(e));
   return {
     mine: fresh.filter((e) => e.uname.includes(name)),
     others: fresh.filter((e) => !e.uname.includes(name)),
