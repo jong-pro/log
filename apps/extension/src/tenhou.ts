@@ -51,9 +51,27 @@ export function isFinished(e: Entry): boolean {
   return vals.some((v, i) => i % 2 === 1 && v !== 0);
 }
 
-/** Splits new finished games into the user's own and ones played by another account in this browser. */
-export function classify(entries: Entry[], handled: ReadonlySet<string>, name: string): { mine: Entry[]; others: Entry[] } {
-  const fresh = entries.filter((e) => !handled.has(e.log) && isRankedPublic(e) && isFinished(e));
+export const OVER_AFTER_MS = 3 * 60 * 60 * 1000; // no ranked game lasts this long after its start hour
+
+/** Start of the game's hour (log ids carry YYYYMMDDHH in Japan time), in ms since the epoch. */
+export function startHour(logId: string): number | null {
+  const m = /^(\d{4})(\d{2})(\d{2})(\d{2})gm-/.exec(logId);
+  return m ? Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]! - 9) : null;
+}
+
+/**
+ * Over: finished (scores recorded), or started long enough ago that it must have ended. A game that ended while
+ * the client was disconnected never gets scores, but its log exists, so it's still submitted.
+ */
+export function isOver(e: Entry, now: number): boolean {
+  if (isFinished(e)) return true;
+  const start = startHour(e.log);
+  return start !== null && now - start >= OVER_AFTER_MS;
+}
+
+/** Splits new games that are over into the user's own and ones played by another account in this browser. */
+export function classify(entries: Entry[], handled: ReadonlySet<string>, name: string, now = Date.now()): { mine: Entry[]; others: Entry[] } {
+  const fresh = entries.filter((e) => !handled.has(e.log) && isRankedPublic(e) && isOver(e, now));
   return {
     mine: fresh.filter((e) => e.uname.includes(name)),
     others: fresh.filter((e) => !e.uname.includes(name)),
@@ -75,4 +93,20 @@ export function roomLabel(logId: string): string {
   if (!ref || "error" in ref || ref.platform !== "tenhou") return "";
   const level = { ippan: "般", joukyuu: "上", tokujou: "特", houou: "鳳" }[ref.rule.level];
   return `${ref.rule.players === 3 ? "三" : "四"}${level}${ref.rule.length === "south" ? "南" : "東"}`;
+}
+
+export const SLOW_MS = 15_000;
+export const FAST_MS = 3_000;
+export const FAST_MAX_MS = 2 * 60 * 60 * 1000; // stop fast polling for a game that never gets its scores
+
+/**
+ * Poll interval: fast while a ranked game that started during this page's life is still being played (its
+ * slot has no scores yet), slow otherwise. Slots already unfinished on the first scan (games that ended while
+ * disconnected, so the client never recorded scores) are in `ignore` and never speed polling up. `firstSeen`
+ * holds when each unfinished slot was first seen, for the 2-hour cap.
+ */
+export function pollDelay(entries: Entry[], ignore: ReadonlySet<string>, firstSeen: ReadonlyMap<string, number>, now: number): number {
+  const playing = entries.some((e) => !ignore.has(e.log) && isRankedPublic(e) && !isOver(e, now)
+    && now - (firstSeen.get(e.log) ?? now) < FAST_MAX_MS);
+  return playing ? FAST_MS : SLOW_MS;
 }

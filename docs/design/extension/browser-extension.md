@@ -16,7 +16,7 @@ Status: **Accepted** for Tenhou v1 (D-061; scope D-014; mockup: canvas artboard
   `{"type":1,"lobby":0,"log":"2026110704gm-0001-0000-7d66651a","oya":2,"uname":["…","NoName","…","…"],"sc":"225,-17.5,…"}`
   (`uname` = the four names, `sc` = raw score/100 and ±pt per seat). **The client writes the slot when a game
   starts** (no scores yet) and fills `sc` when it ends; only finished slots (a score and ±pt for every seated
-  player, some ±pt non-zero) are submitted, and unfinished ones are left for a later scan. Found 2026-12-01: the
+  player, some ±pt non-zero) are submitted right away; score-less ones wait until they must be over (below). Found 2026-12-01: the
   first version submitted games at their start, before Tenhou had the log (404).
 - `lognext`: the ring-buffer index of the slot written next (so the newest game is `log[(lognext − 1) mod 40]`).
   We don't depend on it: we diff by log id, which also survives the buffer wrapping.
@@ -24,7 +24,12 @@ Status: **Accepted** for Tenhou v1 (D-061; scope D-014; mockup: canvas artboard
 ### Detection
 - Content script on `https://tenhou.net/3/*` and `/4/*` (the web clients; same origin, so it sees the same storage),
   `run_at: document_idle`, **read-only** access to localStorage.
-- Reads all 40 slots at start and then every 15 s (cheap; `storage` events don't fire in the tab that wrote them).
+- Reads all 40 slots at start and then every 15 s (cheap; `storage` events don't fire in the tab that wrote them),
+  or every 3 s while a game that started during this page's life is unfinished, so the result toast follows the
+  game's end within seconds. Slots already unfinished on the first scan don't speed polling up; fast polling for a
+  slot also stops after 2 h.
+- Submittable once **over**: scores recorded, or the start hour (from the log id) is ≥ 3 h ago — a game that ended
+  while the client was disconnected never gets scores but its log exists, so it is still submitted.
 - Keeps a set of already-handled log ids in `chrome.storage.local` (per browser profile).
 - Filters before submitting: `lobby === 0` (public ranked lobbies; private lobbies `L####` are excluded, D-012),
   ranked rule per the shared log-id detector (`packages/shared`), and the user's linked Tenhou name ∈ `uname`
