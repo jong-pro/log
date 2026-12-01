@@ -125,6 +125,11 @@ FROM (SELECT unnest($1::bigint[]) AS game_id, unnest($2::smallint[]) AS placemen
              unnest($5::integer[]) AS pt_max, unnest($6::text[]) AS event,
              unnest($7::integer[]) AS delta) u
 WHERE gp.game_id = u.game_id AND gp.placement = u.placement
+  -- Only rows whose replayed values change (normally just the newest games): avoids rewriting a
+  -- player's whole history on every replay (D-063).
+  AND (gp.est_rank_after, gp.est_pt_min, gp.est_pt_max, gp.rank_event, gp.rank_pt_delta)
+      IS DISTINCT FROM (nullif(u.rank_after, -99999), nullif(u.pt_min, -99999), nullif(u.pt_max, -99999),
+                        nullif(u.event, ''), coalesce(nullif(u.delta, -99999), gp.rank_pt_delta))
 `
 
 type WriteReplayResultsParams struct {

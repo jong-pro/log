@@ -408,3 +408,37 @@ func TestFetchLogNotPublishedYet(t *testing.T) {
 		t.Fatalf("old 404: err=%v status=%s (want failed at once)", err, status(old))
 	}
 }
+
+// D-063: re-ingesting the same results and replaying again must not rewrite unchanged rows.
+func TestNoOpRewritesAreSkipped(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	hour := time.Date(2026, 11, 26, 3, 0, 0, 0, tenhou.JST)
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ing.ReplayRanks(ctx); err != nil {
+		t.Fatal(err)
+	}
+	versions := func() string {
+		var v string
+		if err := ing.pool.QueryRow(ctx, `select
+			(select string_agg(xmin::text, ',' order by id) from public.games) || '|' ||
+			(select string_agg(xmin::text, ',' order by game_id, placement) from public.game_participants) || '|' ||
+			(select string_agg(xmin::text, ',' order by id) from public.players) || '|' ||
+			(select string_agg(xmin::text, ',' order by id) from public.rulesets)`).Scan(&v); err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	before := versions()
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ing.ReplayRanks(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if after := versions(); after != before {
+		t.Errorf("unchanged rows were rewritten:\nbefore %s\nafter  %s", before, after)
+	}
+}
