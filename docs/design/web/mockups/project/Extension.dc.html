@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser extension — Tenhou auto-submit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#0F6E66}a:hover{color:#0A4F49}
+button{font:inherit}
+@keyframes slidein{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</helmet>
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1100px; padding: 28px 32px; display: grid; grid-template-columns: 760px 380px; gap: 28px; align-items: start">
+
+<!-- 1. Toast on tenhou.net -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">1 · Toast on tenhou.net after a game</b>
+<span style="font-size: 13px; color: #5B616E">Top-center, 4 s, never covers the score pane (right) or the game's buttons. Click to open the game on anyRiichi.</span>
+<div style="position: relative; height: 430px; border-radius: 12px; overflow: hidden; background: #1B3A2E; border: 1px solid #0E2219">
+<div style="position: absolute; inset: 0 220px 0 0; display: flex; align-items: center; justify-content: center; color: #8FB5A3; font-size: 14px; font-family: 'Noto Sans JP'">天鳳 — 対局終了 (game client)</div>
+<div style="position: absolute; top: 0; right: 0; bottom: 0; width: 220px; background: #111; color: #9A9A9A; font-size: 12px; padding: 10px; box-sizing: border-box">Score pane extension<br>(ApplySci, right side)</div>
+<sc-for list="{{ toasts }}" as="t" hint-placeholder-count="1">
+<div role="status" style="{{ t.style }}">
+<span style="width: 26px; height: 26px; flex: none; border-radius: 6px; border: 2px solid #15171C; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans JP'; font-weight: 700; font-size: 14px; color: #C2410C; background: #FFFFFF">中</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+<b style="font-size: 13px">{{ t.title }}</b>
+<span style="font-size: 12px; color: #5B616E">{{ t.body }}</span>
+</span>
+<span aria-hidden="true" style="font-size: 16px; color: #5B616E">×</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ showOk }}" style="{{ chipOk }}">Submitted</button>
+<button type="button" onClick="{{ showFirst }}" style="{{ chipFirst }}">First run (backlog)</button>
+<button type="button" onClick="{{ showOther }}" style="{{ chipOther }}">Other player's game</button>
+<button type="button" onClick="{{ showOffline }}" style="{{ chipOffline }}">Not connected</button>
+</div>
+</section>
+
+<!-- 2. Popup -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">2 · Extension popup</b>
+<span style="font-size: 13px; color: #5B616E">Toolbar icon. Two states.</span>
+<div style="width: 340px; background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 24px; height: 30px; border-radius: 4px; border: 2px solid #15171C; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans JP'; font-weight: 700; color: #C2410C">中</span><b style="font-family: 'Space Grotesk'; font-size: 17px">anyRiichi</b><span style="flex: 1"></span><span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #E3F2EF; color: #0A4F49">Connected</span></div>
+<div style="font-size: 13px">Submitting Tenhou games for <b>SamplePlayer</b></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<div style="background: #F6F6F3; border-radius: 8px; padding: 8px 10px"><span style="font-size: 11px; color: #5B616E">Submitted</span><br><b style="font-family: 'Space Grotesk'; font-size: 18px">143</b></div>
+<div style="background: #F6F6F3; border-radius: 8px; padding: 8px 10px"><span style="font-size: 11px; color: #5B616E">Last</span><br><b style="font-size: 13px">Nov 25, 20:31</b></div>
+</div>
+<div style="font-size: 12px; color: #5B616E; line-height: 1.5">Reads only Tenhou's list of your last 40 games in this browser (ranked lobby games only). Skipped: 2 games without SamplePlayer.</div>
+<div style="display: flex; gap: 8px"><a href="#" style="flex: 1; text-align: center; height: 36px; line-height: 36px; border-radius: 8px; background: #0F6E66; color: #FFFFFF; text-decoration: none; font-size: 13px; font-weight: 600">My page</a><button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D5CF; border-radius: 8px; background: #FFFFFF; font-size: 13px">Disconnect</button></div>
+</div>
+<div style="width: 340px; background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 24px; height: 30px; border-radius: 4px; border: 2px solid #15171C; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans JP'; font-weight: 700; color: #C2410C">中</span><b style="font-family: 'Space Grotesk'; font-size: 17px">anyRiichi</b><span style="flex: 1"></span><span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #F1F1EC; color: #5B616E">Not connected</span></div>
+<div style="font-size: 13px; line-height: 1.5">Connect your anyRiichi account to submit each Tenhou game you finish in this browser — plus the last 40 already stored here.</div>
+<a href="#" style="text-align: center; height: 38px; line-height: 38px; border-radius: 8px; background: #0F6E66; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600">Connect to anyRiichi</a>
+<span style="font-size: 12px; color: #5B616E">Opens anyRiichi; sign in if needed and choose your Tenhou name first.</span>
+</div>
+</section>
+
+<!-- 3. Connect page on anyRiichi -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">3 · Connect page (anyriichi /extension/connect)</b>
+<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 22px; width: 440px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk'; font-size: 20px">Connect the browser extension</h2>
+<p style="margin: 0; font-size: 14px; color: #5B616E">The extension will submit Tenhou games you finish in this browser to your account, <b style="color: #15171C">SamplePlayer</b>. It can only submit logs — it can't change your settings or see your email.</p>
+<div style="display: flex; gap: 8px"><button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-size: 14px; font-weight: 600">Connect</button><button type="button" style="height: 44px; padding: 0 16px; border: 1px solid #D5D5CF; border-radius: 8px; background: #FFFFFF; font-size: 14px">Cancel</button></div>
+<span style="font-size: 12px; color: #5B616E">No Tenhou name linked yet? You'll be asked to choose it first (logs are only accepted for your own games).</span>
+</div>
+</section>
+
+<!-- 4. Settings section -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">4 · Settings → Browser extension</b>
+<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk'; font-size: 18px">Browser extension</h2>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 10px 12px; border: 1px solid #E3E3DE; border-radius: 8px"><span style="flex: 1">Chrome · connected Dec 1 · last submit Dec 1 20:31</span><button type="button" style="height: 32px; padding: 0 10px; border: 1px solid #D5D5CF; border-radius: 8px; background: #FFFFFF; font-size: 12px">Disconnect</button></div>
+<a href="#" style="font-size: 13px; font-weight: 600">Get the extension for Chrome</a>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kind = (this.state && this.state.kind) || 'ok';
+    const base = 'position: absolute; top: 14px; left: 50%; transform: translateX(-50%); margin-left: -110px; width: 360px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(0,0,0,.35); animation: slidein .25s ease-out; border-left: 4px solid ';
+    const toasts = {
+      ok: { title: 'Game submitted to anyRiichi', body: '特上南 · 2nd · +11.0 — detailed stats in a minute', color: '#0F6E66' },
+      first: { title: '38 games submitted to anyRiichi', body: 'Your last games stored in this browser', color: '#0F6E66' },
+      other: { title: 'Not submitted: SamplePlayer isn’t in this game', body: 'Played on another account in this browser', color: '#E8A400' },
+      offline: { title: 'anyRiichi: not connected', body: 'Click to connect and submit this game', color: '#9A3412' }
+    };
+    const t = toasts[kind];
+    const chip = (k) => 'height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; ' +
+      (k === kind ? 'border: 1px solid #0F6E66; background: #E3F2EF; color: #0A4F49; font-weight: 600' : 'border: 1px solid #D5D5CF; background: #FFFFFF');
+    return {
+      toasts: [{ title: t.title, body: t.body, style: base + t.color }],
+      showOk: () => this.setState({ kind: 'ok' }), showFirst: () => this.setState({ kind: 'first' }),
+      showOther: () => this.setState({ kind: 'other' }), showOffline: () => this.setState({ kind: 'offline' }),
+      chipOk: chip('ok'), chipFirst: chip('first'), chipOther: chip('other'), chipOffline: chip('offline')
+    };
+  }
+}
+</script>
+</body>
+</html>
