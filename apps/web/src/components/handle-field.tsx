@@ -13,8 +13,10 @@ export interface HandleText {
 }
 
 /** @handle input with a live availability check; submits to the given server action. */
-export function HandleField({ lang, initial, current, action, submitLabel, t }: {
+export function HandleField({ lang, initial, current, action, submitLabel, t, nextHref }: {
   lang: string;
+  /** After a successful save, load this page in full (onboarding), so the shared header picks up the handle. */
+  nextHref?: string;
   initial: string;
   current?: string | null; // the user's existing handle (counts as available)
   action: (prev: HandleStatus | null, form: FormData) => Promise<HandleStatus>;
@@ -24,6 +26,9 @@ export function HandleField({ lang, initial, current, action, submitLabel, t }: 
   const [value, setValue] = useState(initial);
   const [live, setLive] = useState<HandleStatus | "checking" | null>(null);
   const [result, formAction, pending] = useActionState(action, null);
+  useEffect(() => {
+    if (result === "ok" && nextHref) window.location.assign(nextHref);
+  }, [result, nextHref]);
   useEffect(() => {
     if (!value || value === current) return;
     if (!HANDLE_RE.test(value)) return;
@@ -51,8 +56,8 @@ export function HandleField({ lang, initial, current, action, submitLabel, t }: 
       </div>
       <span id="handle-rules" className="text-xs text-muted">{t.rules}</span>
       {result && result !== "ok" && <Notice tone="error">{t.status[result]}</Notice>}
-      {result === "ok" && t.saved && <Notice tone="ok">{t.saved}</Notice>}
-      <button className={`${primaryButton} self-end disabled:cursor-not-allowed disabled:opacity-50`} disabled={!ok || pending || value === current}>
+      {result === "ok" && t.saved && !nextHref && <Notice tone="ok">{t.saved}</Notice>}
+      <button className={`${primaryButton} self-end disabled:cursor-not-allowed disabled:opacity-50`} disabled={!ok || pending || value === current || (result === "ok" && !!nextHref)}>
         {submitLabel}
       </button>
     </form>

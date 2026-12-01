@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getDictionary, type Dictionary } from "../../dictionaries";
-import { getAccount } from "@/lib/account";
+import { getAccount, homeFor } from "@/lib/account";
 import { suggestHandle } from "@/lib/handle";
 import { saveHandleOnboarding } from "@/lib/actions/handle";
 import { Card, NarrowPage } from "@/components/auth/ui";
@@ -14,6 +14,8 @@ async function Step({ params, dict }: { params: PageProps<"/[lang]/welcome/handl
   const account = await getAccount();
   if (!account) redirect(`/${lang}/signin?next=/${lang}/welcome/handle`);
   const t = dict.handle;
+  // Where to go once the handle is set: the rest of onboarding, or home for existing users.
+  const next = homeFor(lang, { ...account, profile: account.profile ? { ...account.profile, handle: "set" } : null });
   return (
     <Card>
       <div>
@@ -21,7 +23,7 @@ async function Step({ params, dict }: { params: PageProps<"/[lang]/welcome/handl
         <p className="m-0 text-sm text-muted">{t.intro}</p>
       </div>
       <HandleField lang={lang} initial={account.profile?.handle ?? suggestHandle(account.nameHint)} current={null}
-        action={saveHandleOnboarding} submitLabel={dict.welcome.continue} t={t} />
+        action={saveHandleOnboarding} submitLabel={dict.welcome.continue} t={t} nextHref={next} />
     </Card>
   );
 }
