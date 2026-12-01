@@ -47,7 +47,7 @@ button{font:inherit;cursor:pointer}
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
 <span style="display: flex; align-items: center; gap: 8px; border: 1px solid #E3E3DE; background: #FFFFFF; border-radius: 999px; padding: 4px 12px 4px 4px"><img src="/_blob/9b1188e6dd8efb5c77be8b86131b3356" alt="Mahjong Soul" style="width: 24px; height: 24px; border-radius: 50%"><b>Mahjong Soul</b> <span style="color: #5B616E">JP · Master 2 · 1,240 / 2,000 pt</span></span>
-<span style="display: flex; align-items: center; gap: 8px; border: 1px solid #E3E3DE; background: #FFFFFF; border-radius: 999px; padding: 4px 12px 4px 4px"><img src="/_blob/457615ed98121fa99d4278456336ae89" alt="Tenhou" style="width: 24px; height: 24px; border-radius: 50%"><b>Tenhou</b> <span style="color: #5B616E">七段 1,520 / 2,800 pt · R2051</span></span>
+<span style="display: flex; align-items: center; gap: 8px; border: 1px solid #E3E3DE; background: #FFFFFF; border-radius: 999px; padding: 4px 12px 4px 4px"><img src="/_blob/457615ed98121fa99d4278456336ae89" alt="Tenhou" style="width: 24px; height: 24px; border-radius: 50%"><b>Tenhou</b> <span style="color: #5B616E">七段 · R2051</span></span>
 </div>
 </div>
 <div style="display: flex; gap: 8px">
@@ -181,12 +181,12 @@ button{font:inherit;cursor:pointer}
 <a href="#" style="font-size: 13px">View all 312 →</a>
 </div>
 </div>
-<p style="margin: 0; font-size: 12px; color: #5B616E">Times are in your time zone (hover for Japan time). Players are listed in finishing order with their result after uma; hover a row for raw scores (games with a full log). Promotions and demotions are never cut off: “Rank changes only” lists every one.</p>
+<p style="margin: 0; font-size: 12px; color: #5B616E">Times are in your time zone (hover for Japan time). Players are listed in finishing order with their result after uma; hover a row for raw scores (games with a full log). Rank is the dan you held when the game was played (as Nodocchi shows it), with the rank-pt change that game caused; no point totals. Promotions and demotions are never cut off: “Rank changes only” lists every one. Tenhou games with a stored log link to tenhou.net/0/ (only for players in that game) so you can choose your viewer.</p>
 <div style="overflow-x: auto">
 <table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 980px">
 <thead>
 <tr style="text-align: left; color: #5B616E; font-size: 12px">
-<th style="padding: 8px; font-weight: 600">Date</th><th style="padding: 8px; font-weight: 600">Platform · Lobby</th><th style="padding: 8px; font-weight: 600">Place</th><th style="padding: 8px; font-weight: 600">Players (final order)</th><th style="padding: 8px; font-weight: 600">Rank after</th><th style="padding: 8px; font-weight: 600; text-align: right">Log</th>
+<th style="padding: 8px; font-weight: 600">Date</th><th style="padding: 8px; font-weight: 600">Platform · Lobby</th><th style="padding: 8px; font-weight: 600">Place</th><th style="padding: 8px; font-weight: 600">Players (final order)</th><th style="padding: 8px; font-weight: 600">Rank · pt change</th><th style="padding: 8px; font-weight: 600; text-align: right">Log</th>
 </tr>
 </thead>
 <tbody>
@@ -208,6 +208,7 @@ button{font:inherit;cursor:pointer}
 </td>
 <td style="padding: 10px 8px; text-align: right; white-space: nowrap; vertical-align: top">
 <sc-if value="{{ g.canView }}" hint-placeholder-val="{{ true }}"><a href="#">Replay</a> · <a href="#">AI review ▾</a></sc-if>
+<sc-if value="{{ g.canTenhou }}" hint-placeholder-val="{{ false }}"><a href="#" title="Opens tenhou.net/0/ — pick your viewer there">Open on Tenhou ↗</a></sc-if>
 <sc-if value="{{ g.noLog }}" hint-placeholder-val="{{ false }}"><a href="Upload.dc.html">Submit log</a></sc-if>
 <sc-if value="{{ g.hidden }}" hint-placeholder-val="{{ false }}"><span style="color: #5B616E">Private</span></sc-if>
 </td>
@@ -282,17 +283,17 @@ class Component extends DCLogic {
         ptStyle: `font-family: 'Space Grotesk'; font-weight: ${name === ME ? 700 : 500}; color: ${pt.startsWith('+') ? '#0A4F49' : '#9A3412'}` })),
       rawTip: raw ? 'Raw scores: ' + table.map(([name], i) => `${name} ${raw[i]}`).join(' · ') : '',
       hasEvent: !!event, event, eventStyle: ev(kind),
-      canView: log === 'view', noLog: log === 'none', hidden: log === 'private',
+      canView: log === 'view', canTenhou: log === 'tenhou', noLog: log === 'none', hidden: log === 'private',
       rowStyle: event ? `border-top: 1px solid #F0F0EC; background: ${kind === 'up' ? '#F2F5FD' : '#FFF6F0'}` : 'border-top: 1px solid #F0F0EC'
     });
     const all = [
-      g('Nov 25, 7:14 AM', 'Nov 25 21:14', MS, 'Mahjong Soul', 'Jade South 4P', 1, [[ME, '+63.3'], ['PlayerB', '+11.2'], ['PlayerC', '−20.1'], ['PlayerD', '−54.4']], ['48,300', '31,200', '19,900', '600'], 'Master 2 · 1,400', '+123', 'Promoted → Master 2', 'up', 'view'),
-      g('Nov 25, 6:31 AM', 'Nov 25 20:31', TH, 'Tenhou', '特上南 4P', 3, [['PlayerE', '+49.0'], ['PlayerF', '+6.0'], [ME, '−12.0'], ['PlayerG', '−43.0']], null, '七段 · 1,240', '±0', '', '', 'none'),
-      g('Nov 25, 5:50 AM', 'Nov 25 19:50', MS, 'Mahjong Soul', 'Throne East 4P', 2, [['PlayerH', '+41.0'], [ME, '+9.8'], ['PlayerI', '−16.3'], ['PlayerJ', '−34.5']], ['41,000', '29,800', '18,700', '10,500'], 'Master 1 · 2,571', '+29', '', '', 'view'),
-      g('Nov 24, 9:02 AM', 'Nov 24 23:02', TH, 'Tenhou', '特上南 4P', 4, [['PlayerK', '+52.0'], ['PlayerL', '+11.0'], ['PlayerM', '−17.0'], [ME, '−46.0']], ['52,000', '31,000', '13,000', '−6,000'], '七段 · 1,240', '−105', 'Demoted → 七段', 'down', 'view'),
-      g('Nov 24, 8:19 AM', 'Nov 24 22:19', TH, 'Tenhou', '特上南 4P', 1, [[ME, '+52.1'], ['PlayerN', '+7.4'], ['PlayerO', '−19.0'], ['PlayerP', '−40.5']], ['42,100', '27,400', '21,000', '9,500'], '八段 · 105', '+75', '', '', 'private'),
-      g('Nov 24, 7:40 AM', 'Nov 24 21:40', MS, 'Mahjong Soul', 'Jade South 4P', 2, [['PlayerQ', '+43.9'], [ME, '+13.6'], ['PlayerR', '−15.7'], ['PlayerS', '−41.8']], ['48,900', '33,600', '19,300', '−1,800'], 'Master 1 · 2,542', '+40', '', '', 'view'),
-      g('Sep 3, 10:12 AM', 'Sep 4 00:12', TH, 'Tenhou', '特上南 4P', 1, [[ME, '+58.4'], ['PlayerT', '+3.1'], ['PlayerU', '−17.5'], ['PlayerV', '−44.0']], ['48,400', '23,100', '22,500', '6,000'], '八段 · 1,600', '+75', 'Promoted → 八段', 'up', 'view')
+      g('Nov 25, 7:14 AM', 'Nov 25 21:14', MS, 'Mahjong Soul', 'Jade South 4P', 1, [[ME, '+63.3'], ['PlayerB', '+11.2'], ['PlayerC', '−20.1'], ['PlayerD', '−54.4']], ['48,300', '31,200', '19,900', '600'], 'Master 1', '+123', 'Promoted → Master 2', 'up', 'view'),
+      g('Nov 25, 6:31 AM', 'Nov 25 20:31', TH, 'Tenhou', '特上南 4P', 3, [['PlayerE', '+49.0'], ['PlayerF', '+6.0'], [ME, '−12.0'], ['PlayerG', '−43.0']], null, '七段', '±0', '', '', 'none'),
+      g('Nov 25, 5:50 AM', 'Nov 25 19:50', MS, 'Mahjong Soul', 'Throne East 4P', 2, [['PlayerH', '+41.0'], [ME, '+9.8'], ['PlayerI', '−16.3'], ['PlayerJ', '−34.5']], ['41,000', '29,800', '18,700', '10,500'], 'Master 1', '+29', '', '', 'view'),
+      g('Nov 24, 9:02 AM', 'Nov 24 23:02', TH, 'Tenhou', '特上南 4P', 4, [['PlayerK', '+52.0'], ['PlayerL', '+11.0'], ['PlayerM', '−17.0'], [ME, '−46.0']], ['52,000', '31,000', '13,000', '−6,000'], '八段', '−105', 'Demoted → 七段', 'down', 'tenhou'),
+      g('Nov 24, 8:19 AM', 'Nov 24 22:19', TH, 'Tenhou', '特上南 4P', 1, [[ME, '+52.1'], ['PlayerN', '+7.4'], ['PlayerO', '−19.0'], ['PlayerP', '−40.5']], ['42,100', '27,400', '21,000', '9,500'], '八段', '+75', '', '', 'private'),
+      g('Nov 24, 7:40 AM', 'Nov 24 21:40', MS, 'Mahjong Soul', 'Jade South 4P', 2, [['PlayerQ', '+43.9'], [ME, '+13.6'], ['PlayerR', '−15.7'], ['PlayerS', '−41.8']], ['48,900', '33,600', '19,300', '−1,800'], 'Master 1', '+40', '', '', 'view'),
+      g('Sep 3, 10:12 AM', 'Sep 4 00:12', TH, 'Tenhou', '特上南 4P', 1, [[ME, '+58.4'], ['PlayerT', '+3.1'], ['PlayerU', '−17.5'], ['PlayerV', '−44.0']], ['48,400', '23,100', '22,500', '6,000'], '七段', '+75', 'Promoted → 八段', 'up', 'tenhou')
     ];
     const eventsOnly = !!this.state.eventsOnly;
     const games = eventsOnly ? all.filter((x) => x.hasEvent) : all.slice(0, 6);
