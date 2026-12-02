@@ -1,15 +1,33 @@
-import type { Dictionary } from "@/app/[lang]/dictionaries";
-
 /**
- * Compact room label for game lists: "4P Joukyuu", "3P Tokujou East", "4P Houou Rapid East" / 「四麻 上級 東速」.
- * South is the standard length, so English spells out only East (and the rapid speed); Japanese keeps 南 too
- * (dictionary flag `showSouth`), since its labels are short anyway: 「四麻 上級 南」.
+ * Tenhou room label as Tenhou itself writes it (D-065).
+ * - Japanese: the client's own code, e.g. 四般南喰赤, 三上東喰赤速 (喰 = kuitan, 赤 = red fives, 速 fast, 光 hikari).
+ * - English: the Tenhou English UI translation's wording (ApplySci, see THANKS.md), with "4P"/"3P" for "4"/"3":
+ *   "4P Ippan Hanchan", "3P Joukyuu Tonpu Fast", "4P Houou Hanchan Akanashi" (no red fives), "… Nashinashi"
+ *   (no red fives, no kuitan). Kuitan off with red fives isn't a real room; it reads "Kuinashi" rather than failing.
  */
-export function roomLabel(r: { players: number; lobby: string; length: string; speed?: string | null }, dict: Dictionary): string {
-  const p = dict.player;
-  const lobby = dict.lobby[r.lobby as keyof Dictionary["lobby"]] ?? r.lobby;
-  const rapid = !!r.speed && r.speed !== "normal";
-  const extra = [rapid ? p.rapid : "", r.length === "east" ? p.east : r.length === "south" && p.showSouth ? p.south : ""].filter(Boolean);
-  const tail = p.roomOrder === "length-first" ? extra.reverse().join("") : extra.join(" ");
-  return [r.players === 4 ? p.fourPShort : p.threePShort, lobby, tail].filter(Boolean).join(" ");
+export interface RoomRule {
+  players: number;
+  lobby: string;
+  length: string;
+  speed?: string | null;
+  aka?: boolean | null;
+  kuitan?: boolean | null;
+}
+
+const LOBBY: Record<string, [ja: string, en: string]> = {
+  ippan: ["般", "Ippan"], joukyuu: ["上", "Joukyuu"], tokujou: ["特", "Tokujou"], houou: ["鳳", "Houou"],
+};
+
+export function roomLabel(r: RoomRule, lang: string): string {
+  const aka = r.aka ?? true;
+  const kuitan = r.kuitan ?? true;
+  const [lobbyJa, lobbyEn] = LOBBY[r.lobby] ?? [r.lobby, r.lobby];
+  const east = r.length === "east";
+  if (lang === "ja") {
+    return `${r.players === 3 ? "三" : "四"}${lobbyJa}${east ? "東" : "南"}${kuitan ? "喰" : ""}${aka ? "赤" : ""}` +
+      `${r.speed === "fast" ? "速" : r.speed === "hikari" ? "光" : ""}`;
+  }
+  const rules = !aka && !kuitan ? "Nashinashi" : !aka ? "Akanashi" : !kuitan ? "Kuinashi" : "";
+  const speed = r.speed === "fast" ? "Fast" : r.speed === "hikari" ? "Hikari" : "";
+  return [`${r.players === 3 ? "3P" : "4P"}`, lobbyEn, east ? "Tonpu" : "Hanchan", rules, speed].filter(Boolean).join(" ");
 }

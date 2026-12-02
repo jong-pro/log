@@ -29,9 +29,9 @@ const pill = {
   not_in_game: "bg-[#FFF4D6] text-[#7A5300]",
 };
 
-function room(s: Submission, dict: Dictionary): string {
+function room(s: Submission, lang: string): string {
   if (!s.players) return "—";
-  return roomLabel({ players: s.players, lobby: s.lobby ?? "", length: s.length ?? "", speed: s.speed }, dict);
+  return roomLabel({ players: s.players, lobby: s.lobby ?? "", length: s.length ?? "", speed: s.speed }, lang);
 }
 
 async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["params"]; dict: Dictionary }) {
@@ -86,7 +86,7 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
                   {rows.map((r) => (
                     <tr key={r.log_id} className="border-t border-[#F0F0EC]">
                       <td className="p-2 whitespace-nowrap text-muted">{r.started_at ? fmtDate(r.started_at) : "—"}</td>
-                      <td className="p-2 whitespace-nowrap">{room(r, dict)}</td>
+                      <td className="p-2 whitespace-nowrap">{room(r, lang)}</td>
                       <td className="max-w-[260px] truncate p-2 font-mono text-xs">{r.log_id}</td>
                       <td className="p-2">
                         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${pill[r.status]}`}

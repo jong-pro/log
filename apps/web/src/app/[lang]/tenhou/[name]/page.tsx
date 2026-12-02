@@ -13,10 +13,6 @@ import { RecentGames, type GameView } from "@/components/recent-games";
 import { roomLabel } from "@/lib/room-label";
 
 
-function room(r: GameRow["games"]["rulesets"], dict: Dictionary): string {
-  return roomLabel(r, dict);
-}
-
 const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
 
 type Search = PageProps<"/[lang]/tenhou/[name]">["searchParams"];
@@ -80,7 +76,7 @@ async function Player({ params, searchParams, dict }: {
     return {
       key: String(g.game_id),
       startedAt: g.games.started_at,
-      room: room(g.games.rulesets, dict),
+      room: roomLabel(g.games.rulesets, lang),
       placement: g.placement,
       players: [...g.games.game_participants]
         .sort((a, b) => a.placement - b.placement)

@@ -27,7 +27,7 @@ export interface GameRow {
     duration_min: number | null;
     has_full_log: boolean;
     sources: string[]; // scb | scc (Tenhou public results: exact start minute) | log
-    rulesets: { players: 3 | 4; length: "east" | "south"; lobby: string; speed: string };
+    rulesets: { players: 3 | 4; length: "east" | "south"; lobby: string; speed: string; aka: boolean; kuitan: boolean };
     game_participants: TablePlayer[];
   };
 }
@@ -139,7 +139,7 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   if (!player) return null;
   const { data: all } = await rest<GameRow[]>(
     `game_participants?player_id=eq.${player.id}` +
-      `&select=game_id,seat,placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score,big_hand,big_hands))` +
+      `&select=game_id,seat,placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed,aka,kuitan),game_participants(placement,name,result_pt,final_score,big_hand,big_hands))` +
       `&order=games(started_at).desc,game_id.desc&limit=${STATS_LIMIT}`,
   );
   const rows = all.filter(
