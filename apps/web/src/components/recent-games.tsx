@@ -47,7 +47,7 @@ export interface RecentGamesText {
   placement: Record<"1" | "2" | "3" | "4", string>;
 }
 
-const placeBadge = [
+export const placeBadge = [
   "bg-place-1 text-white",
   "bg-place-2 text-ink",
   "bg-place-3 text-ink",
@@ -57,7 +57,7 @@ const placeBadge = [
 const iconBox = "inline-flex h-8 w-8 items-center justify-center rounded-lg";
 
 /** Pen and paper: lit when the log can be opened on Tenhou, grey otherwise (D-057). */
-function LogIcon({ log, t }: { log: GameView["log"]; t: RecentGamesText }) {
+export function LogIcon({ log, t }: { log: GameView["log"]; t: RecentGamesText }) {
   const icon = (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -92,7 +92,7 @@ const bigStyle: Record<BigView["cls"], string> = {
  * Best-hand badge; hover, focus or tap shows every big hand. The popover is position: fixed so the table's
  * scroll container doesn't clip it.
  */
-function BigBadge({ big }: { big: BigView }) {
+export function BigBadge({ big }: { big: BigView }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
   const show = () => {
@@ -120,12 +120,12 @@ function BigBadge({ big }: { big: BigView }) {
   );
 }
 
-const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
+export const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
 
 const noSubscribe = () => () => {};
 
 /** Formats in Japan time on the server and first render, then in the viewer's time zone. */
-function useLocalFormat(lang: string) {
+export function useLocalFormat(lang: string) {
   const tz = useSyncExternalStore(
     noSubscribe,
     () => Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -133,6 +133,51 @@ function useLocalFormat(lang: string) {
   );
   return (iso: string, zone = tz) =>
     new Date(iso).toLocaleString(lang, { timeZone: zone, month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+export type Mark = "me" | "follow" | null;
+
+const markCell: Record<Exclude<Mark, null>, string> = { me: "bg-accent-soft", follow: "bg-[#FDF6E7]" };
+
+/** Players in finishing order, 2×2, with ±pt and big-hand badges (D-064). Marked cells get a highlight and a placement-coloured number. */
+export function PlayerGrid({ players, mark, lang, t }: {
+  players: GameView["players"];
+  mark: (name: string) => Mark;
+  lang: string;
+  t: Pick<RecentGamesText, "guest" | "placement">;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+      {players.map((p, i) => {
+        const m = mark(p.name);
+        return (
+          <div key={`${p.name}-${i}`}
+            className={`-mx-1.5 grid grid-cols-[18px_minmax(0,1fr)_52px_84px] items-center gap-1.5 rounded-md px-1.5 py-0.5 whitespace-nowrap ${m ? markCell[m] : ""}`}>
+            {m ? (
+              <span className={`inline-flex h-[18px] w-[18px] items-center justify-center rounded font-display text-[11px] font-bold ${placeBadge[i]}`}
+                aria-label={t.placement[String(i + 1) as "1"]}>
+                {i + 1}
+              </span>
+            ) : (
+              <span className="text-center font-display text-[11px] text-[#A3A7AF]">{i + 1}</span>
+            )}
+            {isTenhouGuest(p.name) ? (
+              <span className="truncate text-muted" title={t.guest}>{p.name}</span>
+            ) : (
+              <Link href={`/${lang}/tenhou/${encodeURIComponent(p.name)}`}
+                className={`truncate text-ink no-underline hover:underline ${m ? "font-bold" : ""}`}>
+                {p.name}
+              </Link>
+            )}
+            <span className={`text-right font-display tabular-nums ${m ? "font-bold" : "font-medium"} ${p.pt >= 0 ? "text-accent-strong" : "text-[#9A3412]"}`}>
+              {signed(p.pt)}
+            </span>
+            {p.big ? <BigBadge big={p.big} /> : <span />}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 type Filter = "all" | "events" | "big";
@@ -195,33 +240,7 @@ export function RecentGames({ recent, events, bigs, me, lang, t }: {
                   </td>
                   <td className="px-4 py-2.5 whitespace-nowrap">{g.room}</td>
                   <td className="px-4 py-2.5" title={raw}>
-                    <div className="grid grid-cols-2 gap-x-6 gap-y-1">
-                      {g.players.map((p, i) => (
-                        <div key={`${p.name}-${i}`}
-                          className={`-mx-1.5 grid grid-cols-[18px_minmax(0,1fr)_52px_84px] items-center gap-1.5 rounded-md px-1.5 py-0.5 whitespace-nowrap ${p.name === me ? "bg-accent-soft" : ""}`}>
-                          {p.name === me ? (
-                            <span className={`inline-flex h-[18px] w-[18px] items-center justify-center rounded font-display text-[11px] font-bold ${placeBadge[i]}`}
-                              aria-label={t.placement[String(i + 1) as "1"]}>
-                              {i + 1}
-                            </span>
-                          ) : (
-                            <span className="text-center font-display text-[11px] text-[#A3A7AF]">{i + 1}</span>
-                          )}
-                          {isTenhouGuest(p.name) ? (
-                            <span className="truncate text-muted" title={t.guest}>{p.name}</span>
-                          ) : (
-                            <Link href={`/${lang}/tenhou/${encodeURIComponent(p.name)}`}
-                              className={`truncate text-ink no-underline hover:underline ${p.name === me ? "font-bold" : ""}`}>
-                              {p.name}
-                            </Link>
-                          )}
-                          <span className={`text-right font-display tabular-nums ${p.name === me ? "font-bold" : "font-medium"} ${p.pt >= 0 ? "text-accent-strong" : "text-[#9A3412]"}`}>
-                            {signed(p.pt)}
-                          </span>
-                          {p.big ? <BigBadge big={p.big} /> : <span />}
-                        </div>
-                      ))}
-                    </div>
+                    <PlayerGrid players={g.players} mark={(n) => (n === me ? "me" : null)} lang={lang} t={t} />
                   </td>
                   <td className="px-4 py-2.5 whitespace-nowrap">
                     <div className="flex items-center gap-2">

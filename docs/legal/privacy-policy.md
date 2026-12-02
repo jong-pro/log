@@ -38,6 +38,7 @@ When you create an account we store:
 - **Your @handle**, your language, and your settings (such as who can open your game logs).
 - **Platform accounts you link** (for example a Tenhou player name), and whether each link is verified.
 - **Logs you submit**: the IDs of games you paste in or that the extension sends, and when.
+- **Players you follow.** Only you can see this list. Followed players aren't told, and there are no follower counts.
 
 ### 3. Verifying a Tenhou account
 To prove a Tenhou name is yours you may enter your **Tenhou ID**. We use it **once** to log in to Tenhou,

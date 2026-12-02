@@ -8,7 +8,8 @@
     "submit": "Submit logs",
     "signIn": "Sign in",
     "language": "Language",
-    "settings": "Settings"
+    "settings": "Settings",
+    "following": "Following"
   },
   "home": {
     "headline": "Your riichi mahjong stats, across every platform.",
@@ -407,5 +408,35 @@
     "dismiss": "Dismiss",
     "strip": "Create an account to claim {name}",
     "notNow": "Not now"
+  },
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "followTip": "Follow {name}",
+    "unfollowTip": "Unfollow {name}",
+    "limit": "You can follow up to 200 players.",
+    "failed": "Couldn't update. Try again.",
+    "title": "Following",
+    "all": "All",
+    "events": "Rank changes",
+    "big": "Big hands",
+    "older": "Show older games",
+    "newest": "Back to newest",
+    "players": "Players (finishing order)",
+    "rank": "Rank · pt change",
+    "emptyTitle": "You're not following anyone yet",
+    "emptyBody": "Open a player's page and tap ☆ in the top-right corner. Their new games will show up here.",
+    "search": "Search",
+    "searchPlaceholder": "Search a player…",
+    "noGames": "No games yet from the players you follow.",
+    "noFiltered": "Nothing matches this filter in the games so far.",
+    "youFollow": "You follow {n} players",
+    "youFollowOne": "You follow 1 player",
+    "sideNote": "Click a name to open their page. Click ★ to unfollow.",
+    "minutesAgo": "{n} min ago",
+    "justNow": "just now",
+    "today": "Today, {time}",
+    "yesterday": "Yesterday, {time}",
+    "fresh": "New games appear as Tenhou's results come in (about every 20 minutes). Reload to update."
   }
 }

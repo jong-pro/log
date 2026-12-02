@@ -12,6 +12,7 @@ import { RoomFilterBar } from "@/components/room-filter";
 import { RecentGames, type GameView } from "@/components/recent-games";
 import { roomLabel } from "@/lib/room-label";
 import { ClaimBanner } from "@/components/claim-banner";
+import { FollowStar } from "@/components/follow-star";
 
 
 const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
@@ -56,12 +57,15 @@ async function Player({ params, searchParams, dict }: {
   // Log links depend on the viewer (visibility D-051/D-057), so they are fetched per request, uncached.
   const shown = [...data.recent, ...data.events, ...data.bigHands];
   const withLog = [...new Set(shown.filter((g) => g.games.has_full_log).map((g) => g.game_id))];
-  const [account, links] = await Promise.all([
+  const [account, links, following] = await Promise.all([
     getAccount(),
     withLog.length
       ? supabaseServer().then((sb) => sb.rpc("tenhou_log_links", { p_player: data.player.id, p_game_ids: withLog }))
         .then((r) => (r.data ?? []) as LogLink[])
       : Promise.resolve([] as LogLink[]),
+    // RLS: only the viewer's own follows are readable (D-068); signed out this is simply empty.
+    supabaseServer().then((sb) => sb.from("player_follows").select("player_id").eq("player_id", data.player.id))
+      .then((r) => (r.data ?? []).length > 0),
   ]);
   const linkByGame = new Map(links.map((l) => [l.game_id, l]));
   const isOwner = !!account?.tenhouAll.some((c) => c.playerId === data.player.id);
@@ -105,6 +109,12 @@ async function Player({ params, searchParams, dict }: {
         <h1 className="font-display text-3xl font-bold">{data.player.display_name}</h1>
         <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-strong">Tenhou</span>
         {data.handle && <Link href={`/${lang}/@${data.handle}`} className="text-sm font-semibold text-muted no-underline hover:text-ink">@{data.handle}</Link>}
+        {!isOwner && (
+          <span className="ml-auto self-center">
+            <FollowStar key={data.player.id} playerId={data.player.id} name={data.player.display_name} initial={following} t={dict.follow}
+              signInHref={account ? undefined : `/${lang}/follow/tenhou/${encodeURIComponent(data.player.display_name)}`} />
+          </span>
+        )}
       </header>
       {!data.verifiedOwner && !isOwner && (
         <ClaimBanner href={`/${lang}/claim/tenhou/${encodeURIComponent(data.player.display_name)}`} playerId={data.player.id}

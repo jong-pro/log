@@ -3,6 +3,7 @@ import { getAccount } from "@/lib/account";
 import { signOut } from "@/lib/actions/auth";
 import { handlePath } from "@/lib/handle";
 import { HandleGate } from "./handle-gate";
+import { FollowingLink } from "./following-link";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
 /** Header sign-in state: @handle (links to /@handle), Settings, Sign out. Reads cookies: render inside <Suspense>. */
@@ -31,4 +32,10 @@ export async function AuthNav({ lang, dict }: { lang: string; dict: Dictionary }
       <button className="rounded-md border border-line-strong px-2.5 py-1.5 text-ink hover:bg-ground">{dict.auth.signOut}</button>
     </form>
   );
+}
+
+/** The header's "Following" link, signed in only (D-068). Reads cookies: render inside <Suspense>. */
+export async function FollowingNav({ lang, dict }: { lang: string; dict: Dictionary }) {
+  const account = await getAccount();
+  return account ? <FollowingLink lang={lang} label={dict.nav.following} /> : null;
 }

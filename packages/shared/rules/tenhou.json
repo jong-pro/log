@@ -22,7 +22,7 @@
     }
   },
   "ranks": [
-    { "id": 0,  "ja": "新人", "en": "Newcomer", "startPt": 0,    "promotePt": 20,   "lastPlace": { "east": 0,    "south": 0 },    "canDemote": false },
+    { "id": 0,  "ja": "新人", "en": "Shinjin", "startPt": 0,    "promotePt": 20,   "lastPlace": { "east": 0,    "south": 0 },    "canDemote": false },
     { "id": 1,  "ja": "９級", "en": "9 kyu",    "startPt": 0,    "promotePt": 20,   "lastPlace": { "east": 0,    "south": 0 },    "canDemote": false },
     { "id": 2,  "ja": "８級", "en": "8 kyu",    "startPt": 0,    "promotePt": 20,   "lastPlace": { "east": 0,    "south": 0 },    "canDemote": false },
     { "id": 3,  "ja": "７級", "en": "7 kyu",    "startPt": 0,    "promotePt": 20,   "lastPlace": { "east": 0,    "south": 0 },    "canDemote": false },

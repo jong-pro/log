@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { supabaseServer } from "./supabase/server";
 
 export interface Account {
@@ -16,8 +17,8 @@ export interface Account {
 
 export interface TenhouClaim { name: string; status: string; playerId: number }
 
-/** The signed-in user with profile and Tenhou claim, or null. Reads cookies: call inside <Suspense>. */
-export async function getAccount(): Promise<Account | null> {
+/** The signed-in user with profile and Tenhou claim, or null (once per request). Reads cookies: call inside <Suspense>. */
+export const getAccount = cache(async function getAccount(): Promise<Account | null> {
   const sb = await supabaseServer();
   const { data } = await sb.auth.getUser();
   const user = data.user;
@@ -41,7 +42,7 @@ export async function getAccount(): Promise<Account | null> {
     tenhou: tenhouAll[0] ?? null,
     tenhouAll,
   };
-}
+});
 
 /** Where a signed-in user lands: unfinished first-login flow, their Tenhou page, or home. */
 export function homeFor(lang: string, account: Account): string {

@@ -17,7 +17,7 @@ Status: **Proposed — direction reviewed by owner 2026-11-25** · Mockups: [des
 - Every stat has a formula tooltip; metrics added later show "data since".
 - Mobile-first: touch targets ≥ 44 px, no horizontal page scroll; wide tables scroll inside a box.
 
-## Following (proposed 2026-12-02, Q-087)
+## Following (approved 2026-12-02, D-068)
 Signed-in users follow individual **players** (platform accounts, not anyRiichi users) with a ★ in the top-right
 corner of the player page. A **Following** nav link opens `/[lang]/following`: a news feed of the followed
 players' games, newest first, one row per game. It reuses the Recent games design (D-064) with the followed

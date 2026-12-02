@@ -535,3 +535,96 @@ func TestMultipleAccountsPerPlatform(t *testing.T) {
 		t.Fatalf("after unlink: %s", got)
 	}
 }
+
+func TestFollowing(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	if err := ing.Poll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	newUsers(t, ing.pool)
+	follow := func(user, name string, on bool) error {
+		return asUser(t, ing.pool, user, func(tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, "select public.follow_player((select id from players where platform_key = $1), $2)", name, on)
+			return err
+		})
+	}
+	feed := func(user, filter string) (games int, followed int) {
+		t.Helper()
+		if err := asUser(t, ing.pool, user, func(tx pgx.Tx) error {
+			return tx.QueryRow(ctx, "select count(*), coalesce(sum(cardinality(followed)), 0) from public.following_feed($1)", filter).Scan(&games, &followed)
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	var aliceGames, both int
+	_ = ing.pool.QueryRow(ctx, `select count(*) from game_participants gp join players p on p.id = gp.player_id where p.platform_key = 'Alice'`).Scan(&aliceGames)
+	_ = ing.pool.QueryRow(ctx, `select count(*) from (select game_id from game_participants gp join players p on p.id = gp.player_id
+		where p.platform_key in ('Alice', 'ボブ') group by game_id having count(*) = 2) x`).Scan(&both)
+	if aliceGames == 0 || both == 0 {
+		t.Fatalf("fixture: alice=%d both=%d", aliceGames, both)
+	}
+	if err := follow(userA, "Alice", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := follow(userA, "Alice", true); err != nil { // idempotent
+		t.Fatal(err)
+	}
+	if g, _ := feed(userA, "all"); g != aliceGames {
+		t.Errorf("feed = %d games, want %d", g, aliceGames)
+	}
+	if g, _ := feed(userB, "all"); g != 0 {
+		t.Errorf("userB sees %d games (follows are private)", g)
+	}
+	// A game with two followed players appears once, listing both.
+	if err := follow(userA, "ボブ", true); err != nil {
+		t.Fatal(err)
+	}
+	var bobGames int
+	_ = ing.pool.QueryRow(ctx, `select count(*) from game_participants gp join players p on p.id = gp.player_id where p.platform_key = 'ボブ'`).Scan(&bobGames)
+	if g, f := feed(userA, "all"); g != aliceGames+bobGames-both || f != aliceGames+bobGames {
+		t.Errorf("feed = %d games / %d followed cells, want %d / %d", g, f, aliceGames+bobGames-both, aliceGames+bobGames)
+	}
+	var listed string
+	_ = asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select string_agg(name, ',') from public.my_follows()").Scan(&listed)
+	})
+	if listed != "Alice,ボブ" {
+		t.Errorf("my_follows = %q", listed)
+	}
+	if g, _ := feed(userA, "big"); g != 0 {
+		t.Errorf("big filter = %d (no big hands in the fixture)", g)
+	}
+	// Only the follower can read their follows.
+	var seen int
+	_ = asUser(t, ing.pool, userB, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select count(*) from public.player_follows").Scan(&seen)
+	})
+	if seen != 0 {
+		t.Errorf("userB reads %d follows", seen)
+	}
+	// Direct writes are refused; the RPC is the only way in.
+	if err := asUser(t, ing.pool, userB, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "insert into public.player_follows (user_id, player_id) select $1, id from players limit 1", userB)
+		return err
+	}); err == nil {
+		t.Error("direct insert should fail")
+	}
+	// Not your own claimed player.
+	if err := asUser(t, ing.pool, userB, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Carol')")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := follow(userB, "Carol", true); err == nil || !strings.Contains(err.Error(), "own player") {
+		t.Errorf("following own player: %v", err)
+	}
+	if err := follow(userA, "Alice", false); err != nil {
+		t.Fatal(err)
+	}
+	if g, _ := feed(userA, "all"); g != bobGames {
+		t.Errorf("after unfollow: %d, want %d", g, bobGames)
+	}
+}

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { AuthNav } from "./auth-nav";
+import { AuthNav, FollowingNav } from "./auth-nav";
 import { LanguageLink } from "./language-link";
 import { getDictionary } from "@/app/[lang]/dictionaries";
 
@@ -21,6 +21,9 @@ export async function SiteHeader({ lang }: { lang: string }) {
         </Link>
         <nav className="ml-auto flex items-center gap-4 text-sm font-medium">
           <span className="hidden text-muted sm:inline">{dict.nav.leaderboards}</span>
+          <Suspense fallback={null}>
+            <FollowingNav lang={lang} dict={dict} />
+          </Suspense>
           <Link href={`/${lang}/submit`} className="hidden text-ink no-underline sm:inline">{dict.nav.submit}</Link>
           <Suspense fallback={<span className="w-[72px]" />}>
             <LanguageLink lang={lang} other={other} label={dict.nav.language} text={other === "ja" ? "日本語" : "English"} />
