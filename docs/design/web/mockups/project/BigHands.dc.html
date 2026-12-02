@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recent games — big-hand badges</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#0F6E66;text-decoration:none}a:hover{text-decoration:underline}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.pc{display:grid;grid-template-columns:14px minmax(0,1fr) 52px 76px;align-items:center;gap:6px;white-space:nowrap}
+.ord{font-size:11px;color:#A3A7AF;font-family:'Space Grotesk';text-align:right}
+.nm{overflow:hidden;text-overflow:ellipsis;color:#15171C}
+.pt{font-family:'Space Grotesk';font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:#0A4F49}.neg{color:#9A3412}
+.me .nm,.me .pt{font-weight:700}
+.bd{justify-self:start;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.01em}
+.bai{background:#FDF0DC;color:#8A4B0B;border:1px solid #F1C98C}
+.san{background:#FCE3D6;color:#9A3412;border:1px solid #F0A882}
+.yak{background:#15171C;color:#F5C451;border:1px solid #15171C}
+td{padding:10px 8px;vertical-align:top}
+th{padding:8px;font-weight:600}
+.badge{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:6px;font-weight:700}
+.logon{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:8px;background:#E3F2EF;color:#0A4F49}
+.logoff{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:8px;background:#F1F1EC;color:#A3A7AF}
+</style>
+</helmet>
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1240px; padding: 28px 32px; display: flex; flex-direction: column; gap: 22px">
+
+<!-- 1. Desktop -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">1 · Player page, Recent games (desktop): players in a 2×2 grid, best big hand per player</b>
+<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-family: 'Space Grotesk'; font-size: 18px">Recent games</h2>
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #D5D5CF; background: #FFFFFF; font-size: 13px">Rank changes only (3)</button>
+</div>
+<table style="width: 100%; border-collapse: collapse; font-size: 13px">
+<thead><tr style="text-align: left; color: #5B616E; font-size: 12px; border-bottom: 1px solid #E3E3DE">
+<th>Date</th><th>Room</th><th>Place</th><th>Players (finishing order)</th><th>Rank · pt change</th><th style="text-align: right">Log</th>
+</tr></thead>
+<tbody>
+
+<tr style="border-bottom: 1px solid #E3E3DE">
+<td style="white-space: nowrap; color: #5B616E">Dec 1, 21:32</td><td>四特南</td>
+<td><span class="badge" style="background:#1E3A8A;color:#fff">1</span></td>
+<td><div class="pg">
+<div class="pc me"><span class="ord">1</span><a class="nm" href="#">KoiPaku</a><span class="pt pos">+58.0</span><span class="bd yak" title="Yakuman: Suuankou (East 3, 32,000 tsumo)">Yakuman</span></div>
+<div class="pc"><span class="ord">2</span><a class="nm" href="#">はるかぜ</a><span class="pt pos">+4.1</span><span></span></div>
+<div class="pc"><span class="ord">3</span><a class="nm" href="#">Ryuu_77</a><span class="pt neg">−17.3</span><span class="bd bai" title="Baiman: 8 han (South 1, ron 16,000)">Baiman</span></div>
+<div class="pc"><span class="ord">4</span><a class="nm" href="#">とまと缶</a><span class="pt neg">−44.8</span><span></span></div>
+</div></td>
+<td style="white-space: nowrap"><b style="font-family:'Space Grotesk'">四段</b> <span style="font-family:'Space Grotesk';font-weight:600;color:#0A4F49">+60</span></td>
+<td style="text-align: right"><span class="logon">✎</span></td>
+</tr>
+
+<tr style="border-bottom: 1px solid #E3E3DE">
+<td style="white-space: nowrap; color: #5B616E">Dec 1, 20:41</td><td>四特南</td>
+<td><span class="badge" style="background:#C4C7CF">3</span></td>
+<td><div class="pg">
+<div class="pc"><span class="ord">1</span><a class="nm" href="#">MahjongMaxwell</a><span class="pt pos">+51.2</span><span class="bd san" title="Sanbaiman: 11 han (East 4, 24,000 tsumo)">Sanbaiman</span></div>
+<div class="pc"><span class="ord">2</span><a class="nm" href="#">ぴんふ太郎</a><span class="pt pos">+7.9</span><span></span></div>
+<div class="pc me"><span class="ord">3</span><a class="nm" href="#">KoiPaku</a><span class="pt neg">−14.6</span><span class="bd bai" title="Baiman: 9 han (South 2, ron 16,000). Also a baiman in East 1">Baiman</span></div>
+<div class="pc"><span class="ord">4</span><a class="nm" href="#">NoName_3f</a><span class="pt neg">−44.5</span><span></span></div>
+</div></td>
+<td style="white-space: nowrap"><b style="font-family:'Space Grotesk'">四段</b> <span style="font-family:'Space Grotesk';font-weight:600;color:#5B616E">±0</span></td>
+<td style="text-align: right"><span class="logon">✎</span></td>
+</tr>
+
+<tr style="border-bottom: 1px solid #E3E3DE">
+<td style="white-space: nowrap; color: #5B616E">Dec 1, 19:58</td><td>三特南</td>
+<td><span class="badge" style="background:#5B8DEF">2</span></td>
+<td><div class="pg">
+<div class="pc"><span class="ord">1</span><a class="nm" href="#">kazoe_dream</a><span class="pt pos">+62.4</span><span class="bd yak" title="Yakuman: kazoe, 13 han (South 3, 36,000 tsumo)">Yakuman</span></div>
+<div class="pc me"><span class="ord">2</span><a class="nm" href="#">KoiPaku</a><span class="pt neg">−3.9</span><span></span></div>
+<div class="pc"><span class="ord">3</span><a class="nm" href="#">三麻の鬼</a><span class="pt neg">−58.5</span><span></span></div>
+<div></div>
+</div></td>
+<td style="white-space: nowrap"><b style="font-family:'Space Grotesk'">四段</b> <span style="font-family:'Space Grotesk';font-weight:600;color:#0A4F49">+15</span></td>
+<td style="text-align: right"><span class="logon">✎</span></td>
+</tr>
+
+<tr>
+<td style="white-space: nowrap; color: #5B616E">Nov 30, 23:10</td><td>四特南</td>
+<td><span class="badge" style="background:#E8590C">4</span></td>
+<td><div class="pg">
+<div class="pc"><span class="ord">1</span><a class="nm" href="#">Tsumogiri</a><span class="pt pos">+49.3</span><span></span></div>
+<div class="pc"><span class="ord">2</span><a class="nm" href="#">はるかぜ</a><span class="pt pos">+9.0</span><span></span></div>
+<div class="pc"><span class="ord">3</span><a class="nm" href="#">Ryuu_77</a><span class="pt neg">−13.2</span><span></span></div>
+<div class="pc me"><span class="ord">4</span><a class="nm" href="#">KoiPaku</a><span class="pt neg">−45.1</span><span></span></div>
+</div></td>
+<td style="white-space: nowrap"><b style="font-family:'Space Grotesk'">四段</b> <span style="font-family:'Space Grotesk';font-weight:600;color:#9A3412">−75</span></td>
+<td style="text-align: right"><span class="logoff" title="No log yet: badges need the game's log">✎</span></td>
+</tr>
+
+</tbody>
+</table>
+</div>
+<span style="font-size: 12px; color: #5B616E; max-width: 1180px">Row 4 has no log, so no badges can be known (it's not “no big hands”). Row 3 is three-player: the 4th cell stays empty. The badge slot is reserved in every cell, so names, ±pt and badges line up in columns across rows.</span>
+</section>
+
+<!-- 2. Badge tiers -->
+<section style="display: grid; grid-template-columns: 560px 1fr; gap: 28px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">2 · Badge tiers (best hand only)</b>
+<div style="background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 16px 18px; display: grid; grid-template-columns: 110px 90px 1fr; gap: 10px 12px; align-items: center; font-size: 13px">
+<span style="color:#5B616E;font-size:12px;font-weight:600">EN</span><span style="color:#5B616E;font-size:12px;font-weight:600">JA</span><span style="color:#5B616E;font-size:12px;font-weight:600">Counts as</span>
+<span class="bd yak">Yakuman</span><span class="bd yak">役満</span><span>Any yakuman (double/triple too) or kazoe yakuman (13+ han)</span>
+<span class="bd san">Sanbaiman</span><span class="bd san">三倍満</span><span>11–12 han</span>
+<span class="bd bai">Baiman</span><span class="bd bai">倍満</span><span>8–10 han</span>
+</div>
+<span style="font-size: 12px; color: #5B616E">Han includes dora, aka and ura. Hover shows what the hand was: yakuman name or han, the round and the points (e.g. “Yakuman: Suuankou, East 3, 32,000 tsumo”). Mangan and haneman get no badge, to keep the list quiet.</span>
+</div>
+
+<!-- 3. Phone -->
+<div style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-family: 'Space Grotesk'; font-size: 18px">3 · Phone: same grid inside the game card</b>
+<div style="width: 360px; background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span class="badge" style="background:#1E3A8A;color:#fff">1</span>
+<span style="color:#5B616E">Dec 1, 21:32 · 四特南</span>
+<span style="flex:1"></span>
+<b style="font-family:'Space Grotesk'">四段</b><span style="font-family:'Space Grotesk';font-weight:600;color:#0A4F49">+60</span>
+</div>
+<div class="pg" style="grid-template-columns: 1fr; gap: 5px">
+<div class="pc me" style="grid-template-columns: 14px minmax(0,1fr) 52px 76px"><span class="ord">1</span><a class="nm" href="#">KoiPaku</a><span class="pt pos">+58.0</span><span class="bd yak">Yakuman</span></div>
+<div class="pc" style="grid-template-columns: 14px minmax(0,1fr) 52px 76px"><span class="ord">2</span><a class="nm" href="#">はるかぜ</a><span class="pt pos">+4.1</span><span></span></div>
+<div class="pc" style="grid-template-columns: 14px minmax(0,1fr) 52px 76px"><span class="ord">3</span><a class="nm" href="#">Ryuu_77</a><span class="pt neg">−17.3</span><span class="bd bai">Baiman</span></div>
+<div class="pc" style="grid-template-columns: 14px minmax(0,1fr) 52px 76px"><span class="ord">4</span><a class="nm" href="#">とまと缶</a><span class="pt neg">−44.8</span><span></span></div>
+</div>
+</div>
+<span style="font-size: 12px; color: #5B616E; max-width: 560px">At phone width 2×2 is too narrow for names plus badges, so it falls back to one column (same aligned cells). Tapping a badge shows the hover text.</span>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1290,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
