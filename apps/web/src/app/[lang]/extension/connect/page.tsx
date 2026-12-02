@@ -8,11 +8,20 @@ import { ConnectButton } from "@/components/extension/connect-button";
 
 type Props = PageProps<"/[lang]/extension/connect">;
 
+/**
+ * Extension IDs allowed to receive a token (EXTENSION_IDS, comma-separated: the Chrome Web Store ID, plus
+ * developers' unpacked IDs). Unset: any well-formed ID (development before the store listing).
+ */
+function allowed(id: string): boolean {
+  const ids = (process.env.EXTENSION_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  return ids.length === 0 || ids.includes(id);
+}
+
 /** Opened by the extension popup with ?ext=<extension id> (docs/design/extension/browser-extension.md). */
 async function Content({ params, searchParams, dict }: { params: Props["params"]; searchParams: Props["searchParams"]; dict: Dictionary }) {
   const [{ lang }, sp] = await Promise.all([params, searchParams]);
   const t = dict.extension;
-  const ext = typeof sp.ext === "string" && /^[a-p]{32}$/.test(sp.ext) ? sp.ext : null;
+  const ext = typeof sp.ext === "string" && /^[a-p]{32}$/.test(sp.ext) && allowed(sp.ext) ? sp.ext : null;
   const account = await getAccount();
   if (!account) redirect(`/${lang}/signin?next=${encodeURIComponent(`/${lang}/extension/connect${ext ? `?ext=${ext}` : ""}`)}`);
   return (
