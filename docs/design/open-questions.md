@@ -16,7 +16,7 @@ Resolve a question when it becomes relevant for implementation; move the answer 
 | Q-024 | Auth | Can two users hold **unverified** claims on the same player? (proposal: yes, until one verifies) | Owner | Open |
 | Q-025 | Auth | How is the Tenhou ID secret verified? Implied by D-022: we use the login info once to prove ownership, then delete it. Mechanism (log in to Tenhou? read account info?) — research needed | Claude | **Resolved → D-053** |
 | Q-030 | Legal | Email C-EGG (support@c-egg.com) for explicit permission? (owner chose to follow rules: no public log links) | Owner | **Resolved → D-032** |
-| Q-031 | Tenhou | Backfill beyond the ~1 year in `list.cgi?old`: yearly `scraw*.zip` currently 404 — where to get history (2009–2025)? Ask Nodocchi's author? | Claude/Owner | Open |
+| Q-031 | Tenhou | Backfill beyond the ~1 year in `list.cgi?old`: yearly `scraw*.zip` currently 404 — where to get history (2009–2025)? Ask Nodocchi's author? **2026-12-02:** re-checked — page lists sizes (2025: 453M …) but every zip URL tried is 404, and `list.cgi?old` holds only the current year. Owner wants 2017-10-25 onward, all lobbies, one year at a time (disk grows ~8–10 GB per year). Options: ask Tenhou for the files; ask Nodocchi's author; otherwise only keep each year from now on. | Owner | Open |
 | Q-032 | Tenhou | `mjlog2json.cgi` returns empty body to curl — what headers does it need? (fallback: convert XML ourselves) | Claude | Open |
 | Q-033 | Tenhou | Response format of `tenhou.net/mjlog.html` for premium users (owner setting up paid account, D-038). | Owner | In progress |
 | Q-034 | Tenhou | Should `sca` (個室) / `scf` (大会) results be ingested and shown (filterable), or only ranked `scb`/`scc`? | Owner | **Resolved → D-033** |

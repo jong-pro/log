@@ -10,6 +10,7 @@
 - File URL: `https://tenhou.net/sc/raw/dat/` + file. gzip, `last-modified`, no CORS.
 - Recent `scb`/`scc` are **hourly** (`scc2026112412.html.gz`, HH = JST); `sca`/`scf` daily. Archived files are daily for all types.
 - Yearly zips `scraw2006.zip`…`scraw2025.zip` are linked but currently **404** (maybe only served after year end / elsewhere) [V/I]. → backfill beyond ~1 year is an open question (Q-031).
+- Re-checked 2026-12-02 [V]: the page ("過去ログ") lists the zips with sizes — 2025 453M, 2024 461M, 2023 451M, 2022 488M, 2021 489M, 2020 600M, 2019 498M … — but `sc/raw/scraw2025.zip` and `scraw2017.zip` (HEAD and ranged GET) and `sc/raw/dat/scraw2025.zip` all return 404. `list.cgi?old` lists only the current year (`2026/…`), so nothing before 2026-01-01 is reachable today.
 
 ### File types [V]
 | Prefix | Content | Since | Log links? |
