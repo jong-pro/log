@@ -8,7 +8,9 @@ import (
 	"github.com/joshk0/anyriichi/worker/internal/rules"
 )
 
-const replayBatch = 500
+// Small enough that one batch holds the write lock only briefly (a submitted log waits for at most one
+// batch) and its update stays well under the statement timeout on a large game_participants.
+const replayBatch = 100
 
 // ReplayRanks replays dan/pt for every queued player (rules.ReplayTenhou) and writes the results
 // to game_participants, in batches until the queue is empty. Returns the number of players.

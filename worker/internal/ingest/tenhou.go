@@ -15,7 +15,6 @@ import (
 	"net/http"
 	"sort"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -70,12 +69,13 @@ type Tenhou struct {
 
 	// writeMu serialises transactions that write game_participants and the rank replay queue
 	// (results files, full logs, rank replay): run concurrently they lock rows in opposite orders
-	// and deadlock in Postgres.
-	writeMu sync.Mutex
+	// and deadlock in Postgres. Full logs take it with priority so a submission never waits behind
+	// a backlog of results files and replay batches.
+	writeMu *prioLock
 }
 
 func NewTenhou(pool *pgxpool.Pool, client *tenhou.Client, log *slog.Logger, cfg TenhouConfig) *Tenhou {
-	return &Tenhou{pool: pool, q: db.New(pool), client: client, log: log.With("component", "tenhou"), cfg: cfg, now: time.Now}
+	return &Tenhou{pool: pool, q: db.New(pool), client: client, log: log.With("component", "tenhou"), cfg: cfg, now: time.Now, writeMu: newPrioLock()}
 }
 
 type pollState struct {
@@ -502,7 +502,7 @@ func (t *Tenhou) storeLog(ctx context.Context, logID string, l *tenhou.Log, raw 
 	_, _ = zw.Write(raw)
 	_ = zw.Close()
 
-	t.writeMu.Lock()
+	t.writeMu.LockHigh()
 	defer t.writeMu.Unlock()
 	tx, err := t.pool.Begin(ctx)
 	if err != nil {

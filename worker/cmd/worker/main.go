@@ -100,7 +100,7 @@ func main() {
 			MinArchiveInterval: 20 * time.Hour,
 		})
 		// One full-log fetch at a time: tenhou.net allows a single session (the client also serialises).
-		q.Register(queue.Kind{Name: ingest.JobFetchTenhouLog, Concurrency: 1, Timeout: 2 * time.Minute, Handler: th.FetchLog})
+		q.Register(queue.Kind{Name: ingest.JobFetchTenhouLog, Concurrency: 1, Timeout: 4 * time.Minute, Handler: th.FetchLog})
 		// Tenhou ID verification (D-053): one login per request; the ID is erased afterwards.
 		verifier := ingest.NewTenhouIDVerifier(pool, tenhou.NewLoginClient(cfg.UserAgent), log)
 		q.Register(queue.Kind{Name: ingest.JobVerifyTenhouID, Concurrency: 1, Timeout: 30 * time.Second, Handler: verifier.Handle})
