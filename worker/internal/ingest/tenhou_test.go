@@ -500,3 +500,43 @@ func TestReplayBacklog(t *testing.T) {
 		t.Fatalf("replayed %d, want %d (err %v)", n, parked, err)
 	}
 }
+
+func TestPlayerPageViews(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	hour := time.Date(2026, 11, 26, 3, 0, 0, 0, tenhou.JST)
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, false); err != nil {
+		t.Fatal(err)
+	}
+	view := func() {
+		t.Helper()
+		if _, err := ing.pool.Exec(ctx, `set role anon; select public.record_player_view((select id from players where platform_key = 'Dave')); reset role`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	view()
+	view()
+	var views int
+	var watched bool
+	_ = ing.pool.QueryRow(ctx, `select v.views, q.watched from private.player_page_views v
+		join private.rank_replay_queue q using (player_id) join players p on p.id = v.player_id where p.platform_key = 'Dave'`).Scan(&views, &watched)
+	if views != 2 || !watched {
+		t.Errorf("views=%d watched=%v, want 2 true", views, watched)
+	}
+	// Re-queued later (a new game), a recently viewed player stays watched.
+	if _, err := ing.pool.Exec(ctx, "delete from private.rank_replay_queue"); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, false); err != nil {
+		t.Fatal(err)
+	}
+	_ = ing.pool.QueryRow(ctx, `select q.watched from private.rank_replay_queue q join players p on p.id = q.player_id where p.platform_key = 'Dave'`).Scan(&watched)
+	if !watched {
+		t.Error("viewed player should be queued as watched")
+	}
+	// anon can't read the counters.
+	if _, err := ing.pool.Exec(ctx, "set role anon; select * from private.player_page_views; reset role"); err == nil {
+		t.Error("anon read page views")
+	}
+	_, _ = ing.pool.Exec(ctx, "reset role")
+}

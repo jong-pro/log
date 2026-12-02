@@ -4,6 +4,8 @@ import { locales } from "@/lib/i18n";
 import { getDictionary } from "./dictionaries";
 import { SiteHeader } from "@/components/site-header";
 import { themeScript } from "@/lib/theme";
+import { SiteAnalytics } from "@/components/site-analytics";
+import { SiteFooter } from "@/components/site-footer";
 import "../globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -30,6 +32,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body className="min-h-full bg-ground font-sans text-ink">
         <SiteHeader lang={lang} />
         {children}
+        <SiteFooter lang={lang} />
+        <SiteAnalytics />
       </body>
     </html>
   );

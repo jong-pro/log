@@ -13,6 +13,7 @@ import { RecentGames, type GameView } from "@/components/recent-games";
 import { roomLabel } from "@/lib/room-label";
 import { ClaimBanner } from "@/components/claim-banner";
 import { FollowStar } from "@/components/follow-star";
+import { countPlayerView } from "@/lib/page-views";
 
 
 const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
@@ -67,6 +68,7 @@ async function Player({ params, searchParams, dict }: {
     supabaseServer().then((sb) => sb.from("player_follows").select("player_id").eq("player_id", data.player.id))
       .then((r) => (r.data ?? []).length > 0),
   ]);
+  await countPlayerView(data.player.id);
   const linkByGame = new Map(links.map((l) => [l.game_id, l]));
   const isOwner = !!account?.tenhouAll.some((c) => c.playerId === data.player.id);
   const logOf = (g: GameRow): GameView["log"] => {

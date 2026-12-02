@@ -1,13 +1,13 @@
 # anyRiichi privacy policy — DRAFT
 
-Status: **Draft — awaiting owner approval** (will become `/en/privacy` and `/ja/privacy`; Chrome Web Store
-listing links to it). Placeholders: `[CONTACT EMAIL]`, `[EFFECTIVE DATE]`.
+Status: **Published 2026-12-02** at `/en/privacy` and `/ja/privacy` (source of truth for the text:
+`apps/web/src/lib/privacy-content.ts`; keep this copy in sync). The Chrome Web Store listing links to it.
 
 ---
 
 ## Privacy policy
 
-*Effective [EFFECTIVE DATE]*
+*Effective December 2, 2026*
 
 anyRiichi (anyriichi.com) shows riichi mahjong statistics for players on online platforms such as Tenhou. This
 policy explains what we collect, why, and what you can do about it. It covers the website and the anyRiichi
@@ -19,7 +19,7 @@ browser extension.
 - If you make an account, we store your email address, your @handle and the platform accounts you link.
 - The browser extension sends us **only the IDs of your own finished ranked games**. It never reads anything
   outside tenhou.net and never sees your browsing history.
-- We don't sell data, show ads, or use analytics or tracking tools.
+- We don't sell data or show ads. We count page views without cookies and without storing anything about you (section 6).
 
 ### 1. Public game data (everyone, account or not)
 Tenhou publishes the results of ranked games: player names, rooms, placements and scores. We collect these
@@ -52,7 +52,7 @@ names, scores). From that list it sends to anyRiichi **only the IDs of finished 
 name linked to your account**. Games by other names stay in your browser.
 
 The extension stores in your browser (Chrome's extension storage): a sign-in token for your anyRiichi
-account, your linked names, and which games it has already handled. The token is stored by us only as a
+account, your linked names, and which games it has already handled. We store the token only as a
 one-way hash; you can revoke it from the extension's popup or from Settings, and uninstalling the extension
 deletes everything it stored.
 
@@ -64,17 +64,23 @@ For games we have a full log for, you choose in Settings who can open the replay
 (anyone viewing your page, once your account is verified) or **Private** (only you). Your statistics stay
 public either way.
 
-### 6. Cookies and browser storage
+### 6. Cookies, browser storage and page views
 We use only what the site needs to work:
 - a **sign-in cookie** that keeps you logged in;
-- a short-lived cookie (24 hours) that remembers which player you clicked "Claim" on while you sign up;
+- short-lived cookies (24 hours) that remember which player you clicked "Claim" or ☆ on while you sign in or sign up;
+- a cookie that remembers your light/dark theme choice, if you make one;
 - your browser's local storage, for small conveniences such as a banner you closed.
 
-No advertising or analytics cookies.
+No advertising or tracking cookies.
+
+**Page views.** We count visits in two cookieless ways: Vercel Web Analytics (aggregate page views, referrers,
+country and device type; it doesn't use cookies or identify individual visitors), and our own counter of how often each
+player page is viewed per day (only the player and the count are stored, nothing about the visitor). We use
+these to see which parts of the site are used and to update rank estimates for viewed players sooner.
 
 ### 7. Who processes data for us
-- **Supabase** (database and authentication; servers in the United States, us-east-1)
-- **Vercel** (website hosting)
+- **Supabase** (database and authentication; servers in the United States)
+- **Vercel** (website hosting and cookieless page-view analytics)
 - **Google Cloud** (the server that collects public game results and fetches game logs)
 - **Google** and **Discord**, only if you choose to sign in with them
 
@@ -91,7 +97,7 @@ as part of the site's records. Tenhou IDs used for verification are erased immed
 - **Change** your @handle, log visibility and language in Settings.
 - **Revoke** the extension's access from its popup or Settings.
 - **Delete your account**, get a copy of your data, or ask us to hide a player page: email
-  **[CONTACT EMAIL]**. We'll act within 30 days.
+  **privacy@anyriichi.com**. We'll act within 30 days.
 
 ### 10. Children
 anyRiichi isn't directed at children under 13, and we don't knowingly collect their personal data.
@@ -101,4 +107,4 @@ If we change this policy we'll update the date above, and for significant change
 on the site.
 
 ### 12. Contact
-[CONTACT EMAIL]
+privacy@anyriichi.com
