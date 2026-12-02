@@ -51,6 +51,7 @@
     "fourPShort": "4P",
     "threePShort": "3P",
     "rapid": "Rapid",
+    "showSouth": false,
     "roomOrder": "speed-first",
     "fourP": "4-player",
     "threeP": "3-player",
