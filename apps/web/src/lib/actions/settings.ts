@@ -20,12 +20,13 @@ export async function saveVisibility(form: FormData): Promise<void> {
   redirect(`/${lang}/settings?saved=privacy#privacy`);
 }
 
-/** Removes the user's Tenhou link (any status). Stats stay public (D-030). */
+/** Removes one of the user's Tenhou links (any status). Stats stay public (D-030). */
 export async function unlinkTenhou(form: FormData): Promise<void> {
   const lang = langOf(form);
   const sb = await supabaseServer();
   const { data } = await sb.auth.getUser();
   if (!data.user) redirect(`/${lang}/signin?next=/${lang}/settings`);
-  await sb.rpc("unlink_player", { p_platform: "tenhou" });
+  const player = Number(form.get("player"));
+  if (Number.isSafeInteger(player) && player > 0) await sb.rpc("unlink_player", { p_player: player });
   redirect(`/${lang}/settings`);
 }

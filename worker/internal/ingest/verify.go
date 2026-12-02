@@ -104,7 +104,7 @@ func (v *TenhouIDVerifier) Handle(ctx context.Context, job queue.Job) error {
 		err = qtx.RevokeOtherVerifiedClaims(ctx, db.RevokeOtherVerifiedClaimsParams{PlayerID: playerID, UserID: req.UserID})
 	}
 	if err == nil {
-		err = qtx.DeleteUserPlatformClaim(ctx, db.DeleteUserPlatformClaimParams{UserID: req.UserID, Platform: "tenhou"})
+		err = qtx.DeleteUserPlayerClaim(ctx, db.DeleteUserPlayerClaimParams{UserID: req.UserID, PlayerID: playerID})
 	}
 	if err == nil {
 		m := "id_secret"

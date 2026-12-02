@@ -12,6 +12,7 @@ import { HANDLE_CHANGE_DAYS, handlePath } from "@/lib/handle";
 import { HandleField } from "@/components/handle-field";
 import { signOut } from "@/lib/actions/auth";
 import { TenhouLink } from "@/components/welcome/tenhou-link";
+import { getClaimIntent } from "@/lib/claim-intent-server";
 import { Notice, primaryButton, secondaryButton } from "@/components/auth/ui";
 
 interface TenhouLinkRow {
@@ -39,19 +40,19 @@ async function Content({ params, searchParams, dict }: {
   const account = await getAccount();
   if (!account) redirect(`/${lang}/signin?next=/${lang}/settings`);
   const sb = await supabaseServer();
-  const [{ data }, { data: extData }] = await Promise.all([sb.rpc("my_tenhou_link"), sb.rpc("my_extension_tokens")]);
+  const intent = await getClaimIntent(account);
+  const [{ data }, { data: extData }] = await Promise.all([sb.rpc("my_tenhou_links"), sb.rpc("my_extension_tokens")]);
   const extTokens = (extData ?? []) as { id: number; label: string | null; created_at: string; last_used_at: string | null }[];
   const fmtDate = (d: string) => new Date(d).toLocaleString(lang, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-  const link = ((data ?? []) as TenhouLinkRow[])[0] ?? null;
+  const links = (data ?? []) as TenhouLinkRow[];
   const vis = account.profile?.log_visibility ?? "public";
   const rankLang = lang === "ja" ? "ja" : "en";
-  const verified = link?.status === "verified";
-  const ranks = [link?.rank4, link?.rank3].filter((r): r is number => r !== null && r !== undefined)
-    .map((r) => tenhouRankName(r, rankLang));
-  const details = link
-    ? [...ranks, link.rating !== null ? `R${Math.round(Number(link.rating))}` : null,
-      t.summary.replace("{games}", String(link.games)).replace("{logs}", String(link.logs))].filter(Boolean).join(" · ")
-    : "";
+  const detailsOf = (link: TenhouLinkRow) => {
+    const ranks = [link.rank4, link.rank3].filter((r): r is number => r !== null && r !== undefined)
+      .map((r) => tenhouRankName(r, rankLang));
+    return [...ranks, link.rating !== null ? `R${Math.round(Number(link.rating))}` : null,
+      t.summary.replace("{games}", String(link.games)).replace("{logs}", String(link.logs))].filter(Boolean).join(" · ");
+  };
   const provider = t.providers[account.provider as keyof Dictionary["settings"]["providers"]] ?? account.provider ?? "—";
 
   const handle = account.profile?.handle ?? null;
@@ -80,59 +81,69 @@ async function Content({ params, searchParams, dict }: {
           <p className="m-0 mt-1 text-sm text-muted">{t.accountsIntro}</p>
         </div>
 
-        {link ? (
-          <div className="flex flex-col gap-3 rounded-[10px] border border-line p-3.5">
-            <div className="flex flex-wrap items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/platforms/tenhou.png" alt="Tenhou" className="h-9 w-9 rounded-lg" />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <b className="text-[15px]">
-                  Tenhou · <Link href={`/${lang}/tenhou/${encodeURIComponent(link.name)}`} className="text-ink">{link.name}</Link>
-                </b>
-                <span className="text-[13px] text-muted">{details}</span>
+        {links.map((link) => (
+            <div key={link.player_id} className="flex flex-col gap-3 rounded-[10px] border border-line p-3.5">
+              <div className="flex flex-wrap items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/platforms/tenhou.png" alt="Tenhou" className="h-9 w-9 rounded-lg" />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <b className="text-[15px]">
+                    Tenhou · <Link href={`/${lang}/tenhou/${encodeURIComponent(link.name)}`} className="text-ink">{link.name}</Link>
+                  </b>
+                  <span className="text-[13px] text-muted">{detailsOf(link)}</span>
+                </div>
+                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${link.status === "verified" ? "bg-accent-soft text-accent-strong" : "bg-[#FFF4D6] text-[#7A5300]"}`}>
+                  {link.status === "verified" ? t.verified : t.verifying}
+                </span>
+                <details className="relative">
+                  <summary className={`${secondaryButton} cursor-pointer list-none`}>{t.unlink}</summary>
+                  <form action={unlinkTenhou} className="absolute right-0 z-10 mt-2 flex w-[280px] flex-col gap-2.5 rounded-lg border border-line bg-card p-3.5 text-sm shadow-md">
+                    <input type="hidden" name="lang" value={lang} />
+                      <input type="hidden" name="player" value={link.player_id} />
+                    <p className="m-0">{t.unlinkConfirm.replace("{name}", link.name)}</p>
+                    <button className="self-start rounded-md bg-[#B42318] px-3 py-1.5 font-semibold text-white">{t.unlinkYes}</button>
+                  </form>
+                </details>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${verified ? "bg-accent-soft text-accent-strong" : "bg-[#FFF4D6] text-[#7A5300]"}`}>
-                {verified ? t.verified : t.verifying}
-              </span>
-              <details className="relative">
-                <summary className={`${secondaryButton} cursor-pointer list-none`}>{t.unlink}</summary>
-                <form action={unlinkTenhou} className="absolute right-0 z-10 mt-2 flex w-[280px] flex-col gap-2.5 rounded-lg border border-line bg-card p-3.5 text-sm shadow-md">
-                  <input type="hidden" name="lang" value={lang} />
-                  <p className="m-0">{t.unlinkConfirm.replace("{name}", link.name)}</p>
-                  <button className="self-start rounded-md bg-[#B42318] px-3 py-1.5 font-semibold text-white">{t.unlinkYes}</button>
-                </form>
-              </details>
-            </div>
 
-            {!verified && (
-              <div className="grid gap-3 md:grid-cols-3">
-                <div className="flex flex-col gap-1.5 rounded-lg bg-ground p-3">
-                  <b className="text-sm">{t.logsTitle}</b>
-                  <div className="h-2 overflow-hidden rounded bg-[#E5E5E0]">
-                    <div className="h-full bg-accent" style={{ width: `${Math.min(100, (100 * link.logs) / NEEDED_LOGS)}%` }} />
-                  </div>
-                  <span className="text-xs text-muted">{t.logsProgress.replace("{n}", String(Math.min(link.logs, NEEDED_LOGS)))}</span>
-                  <Link href={`/${lang}/submit`} className="text-[13px] font-semibold">{t.submitMore}</Link>
-                </div>
-                <div className="flex flex-col gap-1.5 rounded-lg bg-ground p-3">
-                  <b className="text-sm">{t.idTitle}</b>
-                  <span className="text-xs text-muted">{t.idCaption}</span>
-                  <details>
-                    <summary className="cursor-pointer text-[13px] font-semibold text-accent">{t.idCta}</summary>
-                    <div className="mt-2">
-                      <TenhouLink lang={lang} t={dict.welcome} current={{ name: link.name, status: link.status }} />
+              {link.status !== "verified" && (
+                <div className="grid gap-3 md:grid-cols-3">
+                  <div className="flex flex-col gap-1.5 rounded-lg bg-ground p-3">
+                    <b className="text-sm">{t.logsTitle}</b>
+                    <div className="h-2 overflow-hidden rounded bg-[#E5E5E0]">
+                      <div className="h-full bg-accent" style={{ width: `${Math.min(100, (100 * link.logs) / NEEDED_LOGS)}%` }} />
                     </div>
-                  </details>
+                    <span className="text-xs text-muted">{t.logsProgress.replace("{n}", String(Math.min(link.logs, NEEDED_LOGS)))}</span>
+                    <Link href={`/${lang}/submit`} className="text-[13px] font-semibold">{t.submitMore}</Link>
+                  </div>
+                  <div className="flex flex-col gap-1.5 rounded-lg bg-ground p-3">
+                    <b className="text-sm">{t.idTitle}</b>
+                    <span className="text-xs text-muted">{t.idCaption}</span>
+                    <details>
+                      <summary className="cursor-pointer text-[13px] font-semibold text-accent">{t.idCta}</summary>
+                      <div className="mt-2">
+                        <TenhouLink lang={lang} t={dict.welcome} current={{ name: link.name, status: link.status }} />
+                      </div>
+                    </details>
+                  </div>
+                  <div className="flex flex-col gap-1.5 rounded-lg bg-ground p-3">
+                    <b className="text-sm">{t.reviewTitle}</b>
+                    <span className="text-xs text-muted">{t.reviewText}</span>
+                  </div>
                 </div>
-                <div className="flex flex-col gap-1.5 rounded-lg bg-ground p-3">
-                  <b className="text-sm">{t.reviewTitle}</b>
-                  <span className="text-xs text-muted">{t.reviewText}</span>
-                </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+        ))}
+        {links.length === 0 ? (
+          <TenhouLink lang={lang} t={dict.welcome} current={null} intent={intent?.name} />
         ) : (
-          <TenhouLink lang={lang} t={dict.welcome} current={null} />
+          <details open={!!intent} className="rounded-[10px] border border-dashed border-line-strong p-3.5">
+            <summary className="cursor-pointer text-sm font-semibold text-accent">{t.addAnother}</summary>
+            <p className="m-0 mt-1.5 text-xs text-muted">{t.addAnotherHint}</p>
+            <div className="mt-3">
+              <TenhouLink lang={lang} t={dict.welcome} current={null} intent={intent?.name} />
+            </div>
+          </details>
         )}
 
         <div className="flex items-center gap-2.5 rounded-[10px] border border-dashed border-line-strong p-3.5 text-muted">
@@ -163,7 +174,7 @@ async function Content({ params, searchParams, dict }: {
               </label>
             ))}
           </fieldset>
-          {vis === "public" && link && !verified && <p className="m-0 text-xs text-muted">{t.publicNeedsVerified}</p>}
+          {vis === "public" && links.some((l) => l.status !== "verified") && <p className="m-0 text-xs text-muted">{t.publicNeedsVerified}</p>}
           <div className="flex items-center gap-3">
             <button className={primaryButton}>{t.save}</button>
             {sp.saved === "privacy" && <Notice tone="ok">{t.saved}</Notice>}

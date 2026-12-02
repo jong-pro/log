@@ -69,13 +69,20 @@ export function isOver(e: Entry, now: number): boolean {
   return start !== null && now - start >= OVER_AFTER_MS;
 }
 
-/** Splits new games that are over into the user's own and ones played by another account in this browser. */
-export function classify(entries: Entry[], handled: ReadonlySet<string>, name: string, now = Date.now()): { mine: Entry[]; others: Entry[] } {
+/**
+ * Splits new games that are over into the user's own (played by any of their linked names: alts are allowed,
+ * D-066) and ones played by an account in this browser that isn't linked.
+ */
+export function classify(entries: Entry[], handled: ReadonlySet<string>, names: string | readonly string[], now = Date.now()): { mine: Entry[]; others: Entry[] } {
   const fresh = entries.filter((e) => !handled.has(e.log) && isRankedPublic(e) && isOver(e, now));
-  return {
-    mine: fresh.filter((e) => e.uname.includes(name)),
-    others: fresh.filter((e) => !e.uname.includes(name)),
-  };
+  const mine = (e: Entry) => myName(e, names) !== null;
+  return { mine: fresh.filter(mine), others: fresh.filter((e) => !mine(e)) };
+}
+
+/** Which of the user's linked names played this game, or null. */
+export function myName(e: Entry, names: string | readonly string[]): string | null {
+  const list = typeof names === "string" ? [names] : names;
+  return e.uname.find((n) => n !== "" && list.includes(n)) ?? null;
 }
 
 /** The player's placement (by ±pt, which includes uma) and ±pt in a game, or null if absent. */

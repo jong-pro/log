@@ -3,6 +3,7 @@ package ingest
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
@@ -136,9 +137,9 @@ func TestLogCountVerificationAndUnlink(t *testing.T) {
 	var logs, games int64
 	var status string
 	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
-		return tx.QueryRow(ctx, "select status, logs, games from public.my_tenhou_link()").Scan(&status, &logs, &games)
+		return tx.QueryRow(ctx, "select status, logs, games from public.my_tenhou_links()").Scan(&status, &logs, &games)
 	}); err != nil || status != "unverified" || logs != 1 || games < 1 {
-		t.Fatalf("my_tenhou_link: status=%s logs=%d games=%d err=%v", status, logs, games, err)
+		t.Fatalf("my_tenhou_links: status=%s logs=%d games=%d err=%v", status, logs, games, err)
 	}
 	// With a threshold of 1, A (the earlier claim, with the log) is verified; B is not.
 	var n int
@@ -148,7 +149,7 @@ func TestLogCountVerificationAndUnlink(t *testing.T) {
 	}
 	// B has no logs of Alice, so unlinking A doesn't verify B.
 	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, "select public.unlink_player('tenhou')")
+		_, err := tx.Exec(ctx, "select public.unlink_player((select id from players where platform_key = 'Alice'))")
 		return err
 	}); err != nil {
 		t.Fatal(err)
@@ -245,7 +246,7 @@ func TestSubmissionRules(t *testing.T) {
 			if err := tx.QueryRow(ctx, "select status from public.my_log_submissions()").Scan(&status); err != nil {
 				return err
 			}
-			return tx.QueryRow(ctx, "select logs from public.my_tenhou_link()").Scan(&logs)
+			return tx.QueryRow(ctx, "select logs from public.my_tenhou_links()").Scan(&logs)
 		})
 		return status, logs
 	}
@@ -457,5 +458,80 @@ func TestResubmitNotFoundRequeues(t *testing.T) {
 		return tx.QueryRow(ctx, "select status from public.submit_logs($1)", []string{id}).Scan(&status)
 	}); err != nil || status != "duplicate" {
 		t.Fatalf("second resubmit (now queued): status=%q err=%v", status, err)
+	}
+}
+
+// Several accounts per platform (D-066): claims add up, each is listed and unlinked on its own, and the
+// extension sees every linked name, verified main account first.
+func TestMultipleAccountsPerPlatform(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	if err := ing.Poll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	newUsers(t, ing.pool)
+	claim := func(name string) {
+		t.Helper()
+		if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, "select public.claim_player('tenhou', $1)", name)
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	claim("Alice")
+	claim("ボブ")
+	claim("ボブ") // claiming again keeps the one claim
+	// Verify ボブ (as the ID flow would): it becomes the main account even though Alice was claimed first.
+	if _, err := ing.pool.Exec(ctx, `update player_claims set status = 'verified' where user_id = $1
+		and player_id = (select id from players where platform_key = 'ボブ')`, userA); err != nil {
+		t.Fatal(err)
+	}
+	claim("Carol") // still allowed with a verified account on the platform
+	names := func() (out []string) {
+		t.Helper()
+		if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+			rows, err := tx.Query(ctx, "select name from public.my_tenhou_links()")
+			if err != nil {
+				return err
+			}
+			defer rows.Close()
+			for rows.Next() {
+				var n string
+				if err := rows.Scan(&n); err != nil {
+					return err
+				}
+				out = append(out, n)
+			}
+			return rows.Err()
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	if got := strings.Join(names(), ","); got != "ボブ,Alice,Carol" {
+		t.Fatalf("links: %s", got)
+	}
+	var tok string
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select public.create_extension_token('test')").Scan(&tok)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var main string
+	var all []string
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, "select name, names from public.ext_whoami($1)", tok).Scan(&main, &all)
+	}); err != nil || main != "ボブ" || strings.Join(all, ",") != "ボブ,Alice,Carol" {
+		t.Fatalf("ext_whoami: %s %v %v", main, all, err)
+	}
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select public.unlink_player((select id from players where platform_key = 'Alice'))")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(names(), ","); got != "ボブ,Carol" {
+		t.Fatalf("after unlink: %s", got)
 	}
 }

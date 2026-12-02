@@ -8,8 +8,13 @@ export interface Account {
   profile: { log_visibility: "public" | "private"; onboarded_at: string | null; handle: string | null; handle_changed_at: string | null } | null;
   /** Suggested handle source for the first-login step: provider name or email local part. */
   nameHint: string | null;
-  tenhou: { name: string; status: string; playerId: number } | null;
+  /** Main Tenhou account: first verified claim, else the earliest (header, home page). */
+  tenhou: TenhouClaim | null;
+  /** Every Tenhou claim, main first (D-066: alts allowed). */
+  tenhouAll: TenhouClaim[];
 }
+
+export interface TenhouClaim { name: string; status: string; playerId: number }
 
 /** The signed-in user with profile and Tenhou claim, or null. Reads cookies: call inside <Suspense>. */
 export async function getAccount(): Promise<Account | null> {
@@ -19,16 +24,22 @@ export async function getAccount(): Promise<Account | null> {
   if (!user) return null;
   const [{ data: profile }, { data: claims }] = await Promise.all([
     sb.from("profiles").select("log_visibility,onboarded_at,handle,handle_changed_at").eq("user_id", user.id).maybeSingle(),
-    sb.from("player_claims").select("status,player_id,players(display_name)").eq("platform", "tenhou").limit(1),
+    sb.from("player_claims").select("id,status,player_id,opened_at,players(display_name)").eq("platform", "tenhou")
+      .eq("user_id", user.id).not("status", "in", "(revoked,rejected)").order("opened_at").order("id"),
   ]);
-  const claim = (claims?.[0] ?? null) as { status: string; player_id: number; players: { display_name: string } | null } | null;
+  const rows = (claims ?? []) as unknown as { status: string; player_id: number; players: { display_name: string } | null }[];
+  const tenhouAll: TenhouClaim[] = rows
+    .filter((c) => c.players)
+    .map((c) => ({ name: c.players!.display_name, status: c.status, playerId: c.player_id }))
+    .sort((a, b) => Number(b.status === "verified") - Number(a.status === "verified")); // stable: earliest first within
   return {
     userId: user.id,
     email: user.email ?? null,
     provider: (user.app_metadata?.provider as string | undefined) ?? null,
     nameHint: (user.user_metadata?.user_name ?? user.user_metadata?.preferred_username ?? user.user_metadata?.name ?? user.email?.split("@")[0] ?? null) as string | null,
     profile: (profile as Account["profile"]) ?? null,
-    tenhou: claim?.players ? { name: claim.players.display_name, status: claim.status, playerId: claim.player_id } : null,
+    tenhou: tenhouAll[0] ?? null,
+    tenhouAll,
   };
 }
 
@@ -41,4 +52,4 @@ export function homeFor(lang: string, account: Account): string {
 }
 
 /** A Tenhou name is linked (any open claim): required to submit logs (D-060). */
-export const hasLinkedTenhou = (a: Account) => !!a.tenhou && !["revoked", "rejected"].includes(a.tenhou.status);
+export const hasLinkedTenhou = (a: Account) => a.tenhouAll.length > 0;

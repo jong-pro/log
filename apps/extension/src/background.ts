@@ -2,7 +2,7 @@
  * Background service worker: holds the scoped anyRiichi token, decides which games are new, submits them and
  * tells the content script which toasts to show (docs/design/extension/browser-extension.md).
  */
-import { classify, resultOf, roomLabel, type Entry } from "./tenhou";
+import { classify, myName, resultOf, roomLabel, type Entry } from "./tenhou";
 import { fill, lang, t } from "./i18n";
 import type { Toast } from "./toast";
 import type { ConnectMessage, Message, ScanReply, Status } from "./protocol";
@@ -13,7 +13,9 @@ const HANDLED_CAP = 1000;
 
 interface State {
   token?: string;
-  name?: string;
+  name?: string; // main linked Tenhou name
+  names?: string[]; // every linked Tenhou name, main first (D-066)
+  namesAt?: number; // when names were last fetched
   handled?: string[]; // log ids already submitted or deliberately skipped
   offlineNotified?: string[]; // log ids we've told the user about while not connected
   backlog?: boolean; // next submission is the first after connecting
@@ -66,7 +68,16 @@ async function handleScan(entries: Entry[]): Promise<ScanReply> {
     return { toasts: [{ title: t.offlineTitle, body: t.offlineBody, tone: "ok", href: connectPage() }] };
   }
 
-  const { mine, others } = classify(entries, handled, s.name);
+  let names = s.names?.length ? s.names : [s.name];
+  let { mine, others } = classify(entries, handled, names);
+  // A game by a name we don't know may be a newly linked alt: refresh the names (at most once a minute).
+  if (others.length && Date.now() - (s.namesAt ?? 0) > 60_000) {
+    const me = await fetchMe(s.token);
+    if (me && me !== "revoked" && me.names.length) {
+      names = me.names;
+      ({ mine, others } = classify(entries, handled, names));
+    }
+  }
   const toasts: Toast[] = [];
   if (others.length) {
     for (const e of others) handled.add(e.log);
@@ -82,7 +93,7 @@ async function handleScan(entries: Entry[]): Promise<ScanReply> {
     return { toasts }; // offline: retry on the next scan
   }
   if (res.status === 401) {
-    await chrome.storage.local.remove(["token", "name"]);
+    await chrome.storage.local.remove(["token", "name", "names"]);
     return { toasts: [...toasts, { title: t.offlineTitle, body: t.offlineBody, tone: "ok", href: connectPage() }] };
   }
   if (res.status === 409) {
@@ -101,33 +112,41 @@ async function handleScan(entries: Entry[]): Promise<ScanReply> {
   });
   if (accepted.length === 1) {
     const e = mine.find((x) => x.log === accepted[0])!;
-    toasts.push({ title: t.submittedOne, body: gameBody(e, s.name), tone: "ok", href: playerPage(s.name) });
+    const who = myName(e, names) ?? s.name;
+    toasts.push({ title: t.submittedOne, body: gameBody(e, who), tone: "ok", href: playerPage(who) });
   } else if (accepted.length > 1) {
     toasts.push({ title: fill(t.submittedMany, { n: accepted.length }), body: t.backlogBody, tone: "ok", href: playerPage(s.name) });
   }
   return { toasts };
 }
 
+interface Me { name: string | null; names: string[]; submitted: number; lastSubmitted: string | null }
+
+/** Fetches and stores the account (linked names, counts); null when offline, "revoked" clears the token. */
+async function fetchMe(token: string): Promise<Me | null | "revoked"> {
+  try {
+    const res = await api("/api/ext/me", token);
+    if (res.status === 401) {
+      await chrome.storage.local.remove(["token", "name", "names"]);
+      return "revoked";
+    }
+    if (!res.ok) return null;
+    const raw = (await res.json()) as { name: string | null; names?: string[]; submitted: number; lastSubmitted: string | null };
+    const me: Me = { ...raw, names: raw.names ?? (raw.name ? [raw.name] : []) };
+    await save({ name: me.name ?? undefined, names: me.names, namesAt: Date.now(), submitted: me.submitted, lastSubmitted: me.lastSubmitted ?? undefined });
+    return me;
+  } catch {
+    return null; // offline
+  }
+}
+
 async function status(): Promise<Status> {
   const s = await load();
   let { name, submitted, lastSubmitted } = s;
   if (s.token) {
-    try {
-      const res = await api("/api/ext/me", s.token);
-      if (res.status === 401) {
-        await chrome.storage.local.remove(["token", "name"]);
-        return status();
-      }
-      if (res.ok) {
-        const me = (await res.json()) as { name: string | null; submitted: number; lastSubmitted: string | null };
-        name = me.name ?? undefined;
-        submitted = me.submitted;
-        lastSubmitted = me.lastSubmitted ?? undefined;
-        await save({ name, submitted, lastSubmitted });
-      }
-    } catch {
-      // offline: show what we have
-    }
+    const me = await fetchMe(s.token);
+    if (me === "revoked") return status();
+    if (me) ({ name, submitted, lastSubmitted } = { name: me.name ?? undefined, submitted: me.submitted, lastSubmitted: me.lastSubmitted ?? undefined });
   }
   return {
     connected: !!s.token, name: name ?? null, submitted: submitted ?? 0, lastSubmitted: lastSubmitted ?? null,
@@ -143,7 +162,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     serial(async () => {
       const s = await load();
       if (s.token) await api("/api/ext/disconnect", s.token, {}).catch(() => undefined);
-      await chrome.storage.local.remove(["token", "name", "backlog"]);
+      await chrome.storage.local.remove(["token", "name", "names", "backlog"]);
     }).then(() => reply({ ok: true }), () => reply({ ok: false }));
   } else return false;
   return true; // async reply

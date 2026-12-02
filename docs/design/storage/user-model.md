@@ -35,7 +35,7 @@ player_claims(
   status text check (status in ('unverified','pending','verified','rejected','revoked')),
   method text null,                  -- 'log_count' | 'id_secret' | 'manual' | 'extension' | 'signature'
   opened_at timestamptz, verified_at timestamptz,
-  unique(user_id, platform))         -- one account per platform (D-009)
+  unique(user_id, player_id))        -- several accounts per platform, once each (D-066; was one per platform, D-009)
 -- partial unique index: one verified claim per player
 create unique index on player_claims(player_id) where status = 'verified';
 

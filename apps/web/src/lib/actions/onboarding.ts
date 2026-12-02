@@ -6,6 +6,7 @@ import { parseLogRefs } from "@anyriichi/shared";
 import { hasLocale } from "@/lib/i18n";
 import { supabaseServer } from "@/lib/supabase/server";
 import { searchTenhouPlayers, type PlayerSummary } from "@/lib/tenhou-data";
+import { clearClaimIntent } from "@/lib/claim-intent-server";
 
 const TENHOU_ID = /^ID[0-9A-Za-z]{8}-[0-9A-Za-z]{8}$/;
 
@@ -29,6 +30,7 @@ export async function tenhouIdVerificationStatus(
   const sb = await supabaseServer();
   const { data } = await sb.rpc("tenhou_id_verification_status", { p_request: requestId });
   const row = (data as { status: "queued" | "verified" | "failed"; error: string | null; player_name: string | null }[] | null)?.[0];
+  if (row?.status === "verified") await clearClaimIntent(); // an account is linked: the claim intent is done (D-066)
   return row ? { status: row.status, error: row.error, name: row.player_name } : null;
 }
 
@@ -38,7 +40,8 @@ export async function claimTenhouName(name: string): Promise<{ error?: string }>
   if (isTenhouGuest(n)) return { error: "guestName" };
   const sb = await supabaseServer();
   const { error } = await sb.rpc("claim_player", { p_platform: "tenhou", p_name: n });
-  if (error) return { error: error.message.includes("already verified") ? "alreadyVerified" : "generic" };
+  if (error) return { error: "generic" };
+  await clearClaimIntent();
   return {};
 }
 

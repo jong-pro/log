@@ -1,6 +1,6 @@
 # Authentication & platform account linking
 
-Status: **Accepted — implemented 2026-11-30** (D-003, D-009, D-010, D-011, D-051–D-054) · Related: [user model](../storage/user-model.md), [log privacy](log-submission-and-privacy.md)
+Status: **Accepted — implemented 2026-11-30** (D-003, D-009/D-066, D-010, D-011, D-051–D-054) · Related: [user model](../storage/user-model.md), [log privacy](log-submission-and-privacy.md)
 
 ## Provider — Supabase Auth
 - Free to 50k MAU. Integrated with Postgres RLS (`auth.uid()`).
@@ -17,7 +17,7 @@ Status: **Accepted — implemented 2026-11-30** (D-003, D-009, D-010, D-011, D-0
 **Not in v1:** 2FA, X/LINE/Apple, linking/switching between sign-in methods (Q-020, Q-021).
 
 ## Linking platform accounts
-- A user may link **at most one account per platform** (D-009).
+- A user may link **several accounts per platform** (alts, D-066, amending D-009); each is verified on its own and a verified player belongs to one user. The main account is the first verified claim, else the earliest.
 - Linking creates a `player_claim` with status `unverified → pending → verified` (or `rejected`).
 - Unverified claims still show stats on the user's page; privileged actions (privacy settings applied to that player, profile hiding — Q-010) require `verified`.
 

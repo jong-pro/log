@@ -11,6 +11,7 @@ import { isTenhouGuest } from "@/lib/tenhou-guest";
 import { RoomFilterBar } from "@/components/room-filter";
 import { RecentGames, type GameView } from "@/components/recent-games";
 import { roomLabel } from "@/lib/room-label";
+import { ClaimBanner } from "@/components/claim-banner";
 
 
 const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
@@ -63,7 +64,7 @@ async function Player({ params, searchParams, dict }: {
       : Promise.resolve([] as LogLink[]),
   ]);
   const linkByGame = new Map(links.map((l) => [l.game_id, l]));
-  const isOwner = account?.tenhou?.playerId === data.player.id;
+  const isOwner = !!account?.tenhouAll.some((c) => c.playerId === data.player.id);
   const logOf = (g: GameRow): GameView["log"] => {
     const l = linkByGame.get(g.game_id);
     if (l) return { kind: "view", href: tenhouLogUrl(l) };
@@ -105,6 +106,10 @@ async function Player({ params, searchParams, dict }: {
         <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-strong">Tenhou</span>
         {data.handle && <Link href={`/${lang}/@${data.handle}`} className="text-sm font-semibold text-muted no-underline hover:text-ink">@{data.handle}</Link>}
       </header>
+      {!data.verifiedOwner && !isOwner && (
+        <ClaimBanner href={`/${lang}/claim/tenhou/${encodeURIComponent(data.player.display_name)}`} playerId={data.player.id}
+          t={{ ...dict.claim, cta: dict.claim.cta.replace("{name}", data.player.display_name) }} />
+      )}
 
       <RoomFilterBar
         base={`/${lang}/tenhou/${encodeURIComponent(decoded)}`}

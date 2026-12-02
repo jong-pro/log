@@ -19,8 +19,9 @@ RETURNING id;
 UPDATE public.player_claims SET status = 'revoked'
 WHERE player_id = sqlc.arg(player_id) AND status = 'verified' AND user_id <> sqlc.arg(user_id);
 
--- name: DeleteUserPlatformClaim :exec
-DELETE FROM public.player_claims WHERE user_id = $1 AND platform = $2;
+-- name: DeleteUserPlayerClaim :exec
+-- Replaced by the verified claim; the user's other accounts on the platform stay (D-066).
+DELETE FROM public.player_claims WHERE user_id = $1 AND player_id = $2;
 
 -- name: InsertVerifiedClaim :exec
 INSERT INTO public.player_claims (user_id, player_id, platform, status, method, verified_at)

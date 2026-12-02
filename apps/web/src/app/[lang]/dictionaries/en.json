@@ -99,7 +99,7 @@
   "welcome": {
     "progress": "Welcome to anyRiichi · Step {n} of 4",
     "linkTitle": "Link your accounts",
-    "linkIntro": "One account per platform. You can do this later in Settings.",
+    "linkIntro": "Start with your main account; you can add alts later in Settings.",
     "tenhou": "Tenhou",
     "recommended": "Recommended",
     "idIntro": "Enter your Tenhou ID to link and verify your account instantly.",
@@ -124,7 +124,6 @@
       "no_account": "That ID has no account name yet — play a game with it first.",
       "unavailable": "We couldn't reach Tenhou. Try again in a minute.",
       "tooMany": "Too many attempts. Try again in an hour.",
-      "alreadyVerified": "You already have a verified Tenhou account. Unlink it in Settings first.",
       "signedOut": "Your session expired. Sign in again.",
       "generic": "Something went wrong. Please try again.",
       "already_logged_in": "You're logged in to Tenhou right now. Log out of Tenhou (close the game tab), then press Verify again.",
@@ -167,7 +166,14 @@
     "goToPage": "Go to my page",
     "linkFirst": "Choose your Tenhou name before submitting logs. We only accept games you played in.",
     "linkFirstCta": "Choose your name",
-    "logsLocked": "Locked until you choose your Tenhou name"
+    "logsLocked": "Locked until you choose your Tenhou name",
+    "intentTitle": "Claim {name}",
+    "intentIntro": "The Tenhou player you came for.",
+    "claimUnverified": "Claim without verifying for now",
+    "claimUnverifiedNote": "Unverified claims are verified later by submitting 25 of your logs, or with your Tenhou ID in Settings.",
+    "notYou": "Not you? Search for a different name",
+    "or": "or",
+    "idOtherName": "This ID belongs to {name}, not {intent}: {name} is linked and verified."
   },
   "stats": {
     "title": "Detailed stats",
@@ -312,11 +318,13 @@
       "profile": "Profile"
     },
     "accountsTitle": "Linked platform accounts",
-    "accountsIntro": "One account per platform. Your stats page combines them.",
+    "accountsIntro": "Link your main account and any alts. Your stats page combines them.",
     "verified": "Verified",
     "verifying": "Verifying",
     "summary": "{games} ranked games · {logs} full logs submitted",
     "unlink": "Unlink",
+    "addAnother": "+ Add another Tenhou account",
+    "addAnotherHint": "Alts are fine on Tenhou: link each one here to collect its games under your profile. Each account is verified on its own.",
     "unlinkConfirm": "Unlink {name}? Your stats stay public; only the link to your account is removed.",
     "unlinkYes": "Yes, unlink",
     "cancel": "Cancel",
@@ -338,7 +346,7 @@
     "publicDesc": "Anyone viewing your page can replay your games and see per-game detail.",
     "private": "Private",
     "privateDesc": "Only you. Everyone else sees aggregated stats only.",
-    "publicNeedsVerified": "Public takes effect once your Tenhou account is verified; until then only you see your logs.",
+    "publicNeedsVerified": "Public takes effect for each Tenhou account once it is verified; until then only you see its logs.",
     "save": "Save",
     "saved": "Saved.",
     "signinTitle": "Sign-in",
@@ -391,5 +399,13 @@
     "avgPlace": "avg place {n}",
     "notLinked": "Not linked",
     "link": "Link"
+  },
+  "claim": {
+    "title": "Is this you?",
+    "body": "Register an anyRiichi account to claim this Tenhou user ID and unlock additional features.",
+    "cta": "Claim {name}",
+    "dismiss": "Dismiss",
+    "strip": "Create an account to claim {name}",
+    "notNow": "Not now"
   }
 }

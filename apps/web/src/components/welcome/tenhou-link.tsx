@@ -9,17 +9,28 @@ import {
   tenhouIdVerificationStatus,
 } from "@/lib/actions/onboarding";
 import type { PlayerSummary } from "@/lib/tenhou-data";
-import { Notice, inputClass, primaryButton } from "@/components/auth/ui";
+import { Notice, inputClass, primaryButton, secondaryButton } from "@/components/auth/ui";
+import { clearClaimIntentCookie } from "@/lib/claim-intent";
 
 type T = Dictionary["welcome"];
 
-export function TenhouLink({ lang, t, current }: {
+export function TenhouLink({ lang, t, current, intent }: {
   lang: string;
   t: T;
   current: { name: string; status: string } | null;
+  /** Player the user came to claim (D-066): the card opens on it. */
+  intent?: string | null;
 }) {
   const [mode, setMode] = useState<"id" | "search">("id");
   const [linked, setLinked] = useState(current);
+  const [target, setTarget] = useState(intent ?? null);
+  if (target && linked?.name !== target) {
+    return (
+      <IntentCard t={t} name={target}
+        onLinked={(name, status) => { setLinked({ name, status }); setTarget(null); }}
+        onNotYou={() => { clearClaimIntentCookie(); setTarget(null); }} />
+    );
+  }
   return (
     <div className="flex flex-col gap-2.5 rounded-[10px] border border-accent bg-[#F3FAF8] p-3.5">
       <div className="flex items-center gap-2.5">
@@ -42,7 +53,58 @@ export function TenhouLink({ lang, t, current }: {
   );
 }
 
-function IdForm({ t, onVerified, onSearch }: { t: T; onVerified: (name: string) => void; onSearch: () => void }) {
+/** The link card when the user came to claim a specific player: verify with the ID, or claim it unverified. */
+function IntentCard({ t, name, onLinked, onNotYou }: {
+  t: T;
+  name: string;
+  onLinked: (name: string, status: string) => void;
+  onNotYou: () => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [other, setOther] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5 rounded-[10px] border border-accent bg-[#F3FAF8] p-3.5">
+        <div className="flex items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/platforms/tenhou.png" alt="" className="h-8 w-8 rounded-lg" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <b className="truncate text-[15px]">{t.intentTitle.replace("{name}", name)}</b>
+            <span className="text-xs text-muted">{t.intentIntro}</span>
+          </span>
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-strong">{t.recommended}</span>
+        </div>
+        <IdForm t={t} hideSearch
+          onVerified={(n) => { if (n !== name) setOther(n); else onLinked(n, "verified"); }}
+          onSearch={onNotYou} />
+        {other ? (
+          <Notice tone="warn">
+            {t.idOtherName.replaceAll("{name}", other).replace("{intent}", name)}{" "}
+            <button type="button" className="font-semibold underline" onClick={() => onLinked(other, "verified")}>{t.continue}</button>
+          </Notice>
+        ) : null}
+        <div className="flex items-center gap-2 text-xs text-muted">
+          <span className="h-px flex-1 bg-[#DCEBE8]" />{t.or}<span className="h-px flex-1 bg-[#DCEBE8]" />
+        </div>
+        <button type="button" disabled={pending} className={secondaryButton}
+          onClick={() => start(async () => {
+            setError(null);
+            const r = await claimTenhouName(name);
+            if (r.error) setError(r.error);
+            else onLinked(name, "unverified");
+          })}>
+          {t.claimUnverified}
+        </button>
+        {error ? <Notice tone="error">{t.idErrors[error as keyof T["idErrors"]] ?? t.idErrors.generic}</Notice> : null}
+        <span className="text-xs text-muted">{t.claimUnverifiedNote}</span>
+      </div>
+      <button type="button" onClick={onNotYou} className="self-start border-0 bg-transparent p-0 text-[13px] text-muted underline">{t.notYou}</button>
+    </div>
+  );
+}
+
+function IdForm({ t, onVerified, onSearch, hideSearch }: { t: T; onVerified: (name: string) => void; onSearch: () => void; hideSearch?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [pending, start] = useTransition();
@@ -91,7 +153,7 @@ function IdForm({ t, onVerified, onSearch }: { t: T; onVerified: (name: string) 
       {waiting ? <Notice tone="info">{t.verifying}</Notice> : null}
       {error ? <Notice tone="error">{t.idErrors[error as keyof T["idErrors"]] ?? t.idErrors.generic}</Notice> : null}
       <span className="text-xs text-muted">{t.idNote}</span>
-      <button type="button" onClick={onSearch} className="self-start text-xs text-muted underline">{t.searchInstead}</button>
+      {hideSearch ? null : <button type="button" onClick={onSearch} className="self-start text-xs text-muted underline">{t.searchInstead}</button>}
     </form>
   );
 }

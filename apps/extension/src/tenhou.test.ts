@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classify, FAST_MAX_MS, FAST_MS, isFinished, isOver, pollDelay, startHour, readSlots, resultOf, roomLabel, SLOW_MS, type Entry } from "./tenhou";
+import { classify, myName, FAST_MAX_MS, FAST_MS, isFinished, isOver, pollDelay, startHour, readSlots, resultOf, roomLabel, SLOW_MS, type Entry } from "./tenhou";
 
 // Synthetic entries in the client's format (no real logs or players).
 const slot = (log: string, uname: string[], sc: string, lobby = 0) => JSON.stringify({ type: 1, lobby, log, oya: 0, uname, sc });
@@ -74,5 +74,15 @@ describe("tenhou local game list", () => {
     expect(classify([e], new Set(), "Alice", Date.UTC(2026, 11, 2, 1)).mine).toEqual([e]);
     // and fast polling stops for it at the same point
     expect(pollDelay([e], new Set(), new Map([[e.log, Date.UTC(2026, 11, 1, 23)]]), Date.UTC(2026, 11, 2, 0, 1))).toBe(SLOW_MS);
+  });
+  it("counts games by any linked name as mine (alts, D-066)", () => {
+    const at = (log: string, uname: string[]): Entry => ({ log, lobby: 0, uname, sc: [250, 50, 250, 10, 250, -20, 250, -40] });
+    const main = at("2026110704gm-0009-0000-0000aaaa", ["Alice", "B", "C", "D"]);
+    const alt = at("2026110705gm-0009-0000-0000bbbb", ["X", "Alice2", "C", "D"]);
+    const other = at("2026110706gm-0009-0000-0000cccc", ["X", "Y", "C", "D"]);
+    const { mine, others } = classify([main, alt, other], new Set(), ["Alice", "Alice2"], Date.UTC(2026, 11, 2));
+    expect(mine).toEqual([main, alt]);
+    expect(others).toEqual([other]);
+    expect(myName(alt, ["Alice", "Alice2"])).toBe("Alice2");
   });
 });

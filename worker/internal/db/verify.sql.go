@@ -11,17 +11,18 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const deleteUserPlatformClaim = `-- name: DeleteUserPlatformClaim :exec
-DELETE FROM public.player_claims WHERE user_id = $1 AND platform = $2
+const deleteUserPlayerClaim = `-- name: DeleteUserPlayerClaim :exec
+DELETE FROM public.player_claims WHERE user_id = $1 AND player_id = $2
 `
 
-type DeleteUserPlatformClaimParams struct {
+type DeleteUserPlayerClaimParams struct {
 	UserID   pgtype.UUID `json:"user_id"`
-	Platform string      `json:"platform"`
+	PlayerID int64       `json:"player_id"`
 }
 
-func (q *Queries) DeleteUserPlatformClaim(ctx context.Context, arg DeleteUserPlatformClaimParams) error {
-	_, err := q.db.Exec(ctx, deleteUserPlatformClaim, arg.UserID, arg.Platform)
+// Replaced by the verified claim; the user's other accounts on the platform stay (D-066).
+func (q *Queries) DeleteUserPlayerClaim(ctx context.Context, arg DeleteUserPlayerClaimParams) error {
+	_, err := q.db.Exec(ctx, deleteUserPlayerClaim, arg.UserID, arg.PlayerID)
 	return err
 }
 

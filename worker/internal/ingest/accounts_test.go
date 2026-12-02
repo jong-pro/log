@@ -85,7 +85,7 @@ func TestClaimAndSubmit(t *testing.T) {
 		if _, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Alice')"); err != nil {
 			return err
 		}
-		_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Alice2')") // replaces the unverified claim
+		_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Alice2')") // an alt: claims add up (D-066)
 		return err
 	})
 	if err != nil {
@@ -98,10 +98,10 @@ func TestClaimAndSubmit(t *testing.T) {
 		t.Error("claiming Tenhou's guest name NoName should fail")
 	}
 	var claims int
-	var name, status string
-	_ = pool.QueryRow(ctx, `select count(*) over (), p.platform_key, c.status from player_claims c join players p on p.id = c.player_id`).Scan(&claims, &name, &status)
-	if claims != 1 || name != "Alice2" || status != "unverified" {
-		t.Errorf("claims=%d name=%s status=%s", claims, name, status)
+	var names string
+	_ = pool.QueryRow(ctx, `select count(*), string_agg(p.platform_key || ':' || c.status, ',' order by c.id) from player_claims c join players p on p.id = c.player_id`).Scan(&claims, &names)
+	if claims != 2 || names != "Alice:unverified,Alice2:unverified" {
+		t.Errorf("claims=%d %s", claims, names)
 	}
 
 	var got []string

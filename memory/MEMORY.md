@@ -7,3 +7,4 @@
 - [Republish canvas always](republish-canvas-always.md) — pre-authorized: republish the design canvas immediately on any mockup change
 - [Git workflow pre-prototype](git-workflow-pre-prototype.md) — push batched work straight to main until a prototype exists; PRs after
 - [Credit in THANKS.md](credit-in-thanks.md) — every reused project/site gets a THANKS.md entry in the same change
+- [No backward compat before beta](no-backward-compat-pre-beta.md) — until public beta, drop old formats/fallbacks; only DB consistency matters

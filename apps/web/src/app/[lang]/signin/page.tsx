@@ -4,6 +4,8 @@ import { getDictionary, type Dictionary } from "../dictionaries";
 import { getAccount, homeFor } from "@/lib/account";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { NarrowPage } from "@/components/auth/ui";
+import { ClaimStrip } from "@/components/claim-strip";
+import { getClaimIntent } from "@/lib/claim-intent-server";
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
@@ -17,7 +19,10 @@ async function SignIn({ params, searchParams, dict }: {
   if (account) redirect(homeFor(lang, account));
   const sp = await searchParams;
   const mode = one(sp.mode);
+  const intent = await getClaimIntent(null);
   return (
+    <>
+    {intent && <ClaimStrip text={dict.claim.strip.replace("{name}", intent.name)} notNow={dict.claim.notNow} />}
     <SignInForm
       lang={lang}
       next={one(sp.next)}
@@ -25,6 +30,7 @@ async function SignIn({ params, searchParams, dict }: {
       initialError={one(sp.error) || null}
       t={dict.auth}
     />
+    </>
   );
 }
 
