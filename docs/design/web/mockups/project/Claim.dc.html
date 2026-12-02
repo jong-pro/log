@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claim this player — sign-up intent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#0F6E66}
+button,input{font:inherit}
+.cap{font-family:'Space Grotesk';font-size:18px;font-weight:700}
+.note{font-size:12px;color:#5B616E;line-height:1.5}
+.card{background:#FFFFFF;border:1px solid #E3E3DE;border-radius:12px}
+.btn{height:40px;padding:0 16px;border:0;border-radius:8px;background:#0F6E66;color:#FFFFFF;font-size:14px;font-weight:600}
+.btn2{height:40px;padding:0 14px;border:1px solid #D5D5CF;border-radius:8px;background:#FFFFFF;color:#15171C;font-size:14px}
+</style>
+</helmet>
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1260px; padding: 28px 32px; display: grid; grid-template-columns: 640px 520px; gap: 28px; align-items: start">
+
+<!-- 1. Player page banner -->
+<section style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px">
+<b class="cap">1 · Player page, unclaimed player: “Is this you?” banner under the name</b>
+<div class="card" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; gap: 12px">
+<span style="font-family: 'Space Grotesk'; font-size: 30px; font-weight: 700">羅波港真修</span>
+<span style="border-radius: 999px; background: #E3F2EF; color: #0A4F49; font-size: 12px; font-weight: 600; padding: 4px 10px">Tenhou</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid #BFE0DA; background: #F3FAF8; border-radius: 10px">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #E3F2EF; color: #0A4F49; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px">?</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<b style="font-size: 15px">Is this you?</b>
+<span style="font-size: 13px; color: #5B616E">Register an anyRiichi account to claim this Tenhou user ID and unlock additional features.</span>
+</div>
+<button type="button" class="btn">Claim 羅波港真修</button>
+<button type="button" aria-label="Dismiss" style="border: 0; background: transparent; color: #A3A7AF; font-size: 18px; padding: 4px">×</button>
+</div>
+<div style="height: 70px; border: 1px dashed #E3E3DE; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #A3A7AF; font-size: 13px">(room filter, mode cards, stats, recent games — unchanged)</div>
+</div>
+<div class="note" style="max-width: 1180px">
+<b>Shown when</b> the player has no <b>verified</b> owner (an unverified claim by someone else doesn't hide it: verifying with the Tenhou ID wins over it) and the viewer hasn't linked a Tenhou account. Hidden for the player's own claimant and for viewers already linked to another Tenhou name (one account per platform, D-009). × hides it for this browser.
+<br><b>Click:</b> signed out → sign-up, with the intent remembered; signed in without a Tenhou link → straight to the link step below.
+<br>JA: 「これはあなたですか？ anyRiichi に登録してこの天鳳IDを自分のアカウントとして登録すると、追加機能が使えるようになります。」 ボタン 「羅波港真修 を登録する」
+</div>
+</section>
+
+<!-- 2. Sign-up with intent -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b class="cap">2 · Sign-up remembers who you came to claim</b>
+<div class="card" style="width: 440px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #F3FAF8; border: 1px solid #BFE0DA; font-size: 13px">
+<img src="/_blob/457615ed98121fa99d4278456336ae89" alt="" style="width: 22px; height: 22px; border-radius: 5px">
+<span style="flex: 1">Create an account to claim <b>羅波港真修</b></span>
+<a href="#" style="font-size: 12px; color: #5B616E">Not now</a>
+</div>
+<h2 style="margin: 0; font-family: 'Space Grotesk'; font-size: 20px">Create your account</h2>
+<button type="button" class="btn2" style="height: 44px">Continue with Google</button>
+<div style="display: flex; align-items: center; gap: 10px; color: #A3A7AF; font-size: 12px"><span style="flex: 1; height: 1px; background: #E3E3DE"></span>or<span style="flex: 1; height: 1px; background: #E3E3DE"></span></div>
+<input type="email" placeholder="Email" style="height: 44px; padding: 0 12px; border: 1px solid #D5D5CF; border-radius: 8px">
+<input type="password" placeholder="Password" style="height: 44px; padding: 0 12px; border: 1px solid #D5D5CF; border-radius: 8px">
+<button type="button" class="btn" style="height: 44px">Create account</button>
+</div>
+<div class="note" style="max-width: 600px">The rest of sign-up is unchanged: email confirmation or Google, then step 1 (@handle). Intent is a small first-party cookie (<code>ar_claim</code>: platform + name, 24 h, SameSite=Lax), so it survives the Google round trip and the email-confirmation link opened in the same browser. Opened on another device, it's simply gone and the normal flow applies. “Not now” clears it.</div>
+</section>
+
+<!-- 3. Link step with intent -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b class="cap">3 · Step 2 (link accounts) opens on that player</b>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 440px">
+<span style="font-size: 12px; font-weight: 600; color: #5B616E">Welcome to anyRiichi · Step 2 of 4</span>
+<div style="display: flex; gap: 6px"><span style="flex: 1; height: 4px; border-radius: 2px; background: #0F6E66"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #0F6E66"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #DCEBE8"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #DCEBE8"></span></div>
+</div>
+<div class="card" style="width: 440px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h2 style="margin: 0 0 4px; font-family: 'Space Grotesk'; font-size: 20px">Claim 羅波港真修</h2>
+<p style="margin: 0; font-size: 14px; color: #5B616E">The Tenhou player you came for.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #0F6E66; background: #F3FAF8; border-radius: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<img src="/_blob/457615ed98121fa99d4278456336ae89" alt="" style="width: 32px; height: 32px; border-radius: 8px">
+<span style="flex: 1"><b style="font-size: 15px">羅波港真修</b><br><span style="font-size: 12px; color: #5B616E">Tenhou · 四麻 四段 · 1,284 games</span></span>
+<span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #E3F2EF; color: #0A4F49">Recommended</span>
+</div>
+<span style="font-size: 13px">Enter your Tenhou ID to <b>verify</b> it's yours instantly.</span>
+<div style="display: flex; gap: 8px">
+<input type="text" placeholder="ID0123ABCD-xxxxxxxx" aria-label="Tenhou ID" style="flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #D5D5CF; border-radius: 8px; font-family: ui-monospace, monospace">
+<button type="button" class="btn" style="height: 44px">Verify</button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5B616E">
+<span style="flex: 1; height: 1px; background: #DCEBE8"></span>or<span style="flex: 1; height: 1px; background: #DCEBE8"></span>
+</div>
+<button type="button" class="btn2">Claim without verifying for now</button>
+<span class="note">Unverified claims are verified later by submitting 25 of your logs (or with the ID in Settings).</span>
+</div>
+<a href="#" style="font-size: 13px; color: #5B616E">Not you? Search for a different name</a>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<a href="#" style="font-size: 13px">Skip for now</a>
+<button type="button" class="btn">Continue</button>
+</div>
+</div>
+<div class="note" style="max-width: 500px">If the Tenhou ID turns out to belong to a different name, that name is linked and verified (the ID is the proof) with a notice: “This ID belongs to <b>X</b>, not 羅波港真修.” “Not you?” clears the intent and shows the normal ID-first / search card. The cookie is cleared once any Tenhou account is linked or the step is skipped. Signed-in users who click the banner land here directly.</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1260,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

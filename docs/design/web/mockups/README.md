@@ -19,6 +19,7 @@ the artifact link won't follow, so re-create the canvas from these files.
 | `project/Onboarding2.dc.html` | First login 2/3: log privacy (Public default) — proposed |
 | `project/Onboarding3.dc.html` | First login 3/3: submit your first log (reuses the submission design) — proposed |
 | `project/BigHands.dc.html` | Recent games: 2×2 player grid with Baiman / Sanbaiman / Yakuman badges — proposed |
+| `project/Claim.dc.html` | “Is this you?” banner on unclaimed player pages; claim intent carried through sign-up — proposed |
 | `assets/` | Uploaded image assets (platform icons) referenced by the artboards |
 
 ### Asset map
