@@ -38,6 +38,8 @@ type GameParticipant struct {
 	EstPtMin     pgtype.Int4    `json:"est_pt_min"`
 	EstPtMax     pgtype.Int4    `json:"est_pt_max"`
 	RankEvent    *string        `json:"rank_event"`
+	BigHand      pgtype.Int2    `json:"big_hand"`
+	BigHands     []byte         `json:"big_hands"`
 }
 
 type LogSubmission struct {

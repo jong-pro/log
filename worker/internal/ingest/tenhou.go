@@ -546,6 +546,9 @@ func (t *Tenhou) storeLog(ctx context.Context, logID string, l *tenhou.Log, raw 
 	if batchErr != nil {
 		return 0, batchErr
 	}
+	if err := qtx.SetBigHands(ctx, bigHandParams(gameID, l)); err != nil {
+		return 0, fmt.Errorf("big hands: %w", err)
+	}
 	if err := qtx.MarkTenhouLog(ctx, db.MarkTenhouLogParams{LogID: logID, Status: "stored", RawGz: gz.Bytes(),
 		GameID: pgtype.Int8{Int64: gameID, Valid: true}}); err != nil {
 		return 0, err

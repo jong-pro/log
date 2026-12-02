@@ -278,6 +278,8 @@
   "games": {
     "players": "Players (final order)",
     "rankAfter": "Rank · pt change",
+    "bigOnly": "Big hands only",
+    "noBig": "No baiman or better in the games we have. Big hands are known only for games with a log.",
     "eventsOnly": "Rank changes only",
     "rawScores": "Raw scores",
     "jst": "Japan time",

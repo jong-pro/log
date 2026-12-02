@@ -11,7 +11,7 @@ import (
 const shared = "../../../packages/shared"
 
 func TestDataMatchesShared(t *testing.T) {
-	for _, f := range []string{"tenhou.json", "majsoul.json"} {
+	for _, f := range []string{"tenhou.json", "majsoul.json", "yaku.json"} {
 		want, err := os.ReadFile(filepath.Join(shared, "rules", f))
 		if err != nil {
 			t.Fatal(err)

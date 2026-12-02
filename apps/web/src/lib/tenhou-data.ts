@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import type { BigHand, BigHandClass } from "@anyriichi/shared";
 import { rest } from "./supabase-rest";
 
 export interface PlayerSummary {
@@ -36,6 +37,8 @@ export interface TablePlayer {
   name: string;
   result_pt: number;
   final_score: number | null;
+  big_hand: BigHandClass | null; // best hand from the log (D-064)
+  big_hands: BigHand[] | null;
 }
 
 export interface ModeStats {
@@ -102,6 +105,7 @@ export interface TenhouPlayer {
   latestRank: GameRow[]; // newest game per mode with a replayed rank (unfiltered: rank is per mode, not per room)
   recent: GameRow[];
   events: GameRow[]; // every promotion/demotion among the sampled games, newest first
+  bigHands: GameRow[]; // sampled games where this player had a baiman or better (D-064), newest first
   modes: ModeStats[];
   stats: DetailedStats[];
   sampled: number; // games used for stats (capped)
@@ -135,7 +139,7 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   if (!player) return null;
   const { data: all } = await rest<GameRow[]>(
     `game_participants?player_id=eq.${player.id}` +
-      `&select=game_id,seat,placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score))` +
+      `&select=game_id,seat,placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed),game_participants(placement,name,result_pt,final_score,big_hand,big_hands))` +
       `&order=games(started_at).desc,game_id.desc&limit=${STATS_LIMIT}`,
   );
   const rows = all.filter(
@@ -170,6 +174,7 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
     latestRank,
     recent: rows.slice(0, 50),
     events: rows.filter((r) => r.rank_event && isConfirmed(r)),
+    bigHands: rows.filter((r) => r.games.game_participants.some((p) => p.placement === r.placement && p.big_hand)),
     modes: [...modes.values()].sort((a, b) => b.games - a.games),
     stats,
     sampled: all.length,

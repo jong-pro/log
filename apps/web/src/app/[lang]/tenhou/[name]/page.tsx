@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { tenhouRankName } from "@anyriichi/shared";
+import { bigHandLabel, describeBigHand, tenhouRankName } from "@anyriichi/shared";
 import { getDictionary, type Dictionary } from "../../dictionaries";
 import { danAtGame, getTenhouPlayer, isConfirmed, tenhouLogUrl, type GameRow, type LogLink } from "@/lib/tenhou-data";
 import { getAccount } from "@/lib/account";
@@ -59,7 +59,7 @@ async function Player({ params, searchParams, dict }: {
   };
   const rankName = (r: number) => tenhouRankName(r, lang === "ja" ? "ja" : "en");
   // Log links depend on the viewer (visibility D-051/D-057), so they are fetched per request, uncached.
-  const shown = [...data.recent, ...data.events];
+  const shown = [...data.recent, ...data.events, ...data.bigHands];
   const withLog = [...new Set(shown.filter((g) => g.games.has_full_log).map((g) => g.game_id))];
   const [account, links] = await Promise.all([
     getAccount(),
@@ -76,6 +76,7 @@ async function Player({ params, searchParams, dict }: {
     if (g.games.has_full_log) return { kind: "private" };
     return { kind: "none", submitHref: isOwner ? `/${lang}/submit` : undefined };
   };
+  const hl = lang === "ja" ? "ja" : "en";
   const view = (g: GameRow): GameView => {
     const dan = danAtGame(g);
     return {
@@ -85,7 +86,12 @@ async function Player({ params, searchParams, dict }: {
       placement: g.placement,
       players: [...g.games.game_participants]
         .sort((a, b) => a.placement - b.placement)
-        .map((p) => ({ name: p.name, pt: Number(p.result_pt), score: p.final_score })),
+        .map((p) => ({
+          name: p.name, pt: Number(p.result_pt), score: p.final_score,
+          big: p.big_hand
+            ? { label: bigHandLabel(p.big_hand, hl), cls: p.big_hand, lines: (p.big_hands ?? []).map((h) => describeBigHand(h, hl)) }
+            : null,
+        })),
       pending: dan === null,
       rank: dan === null ? null : rankName(dan),
       delta: dan === null ? null : g.rank_pt_delta,
@@ -147,7 +153,7 @@ async function Player({ params, searchParams, dict }: {
       )}
 
       <section className="flex flex-col gap-3">
-        <RecentGames recent={data.recent.map(view)} events={data.events.map(view)} me={data.player.display_name} lang={lang}
+        <RecentGames recent={data.recent.map(view)} events={data.events.map(view)} bigs={data.bigHands.map(view)} me={data.player.display_name} lang={lang}
           t={{ ...dict.games, title: dict.player.recent, room: dict.player.room, date: dict.player.date, place: dict.player.place, placement: dict.placement }} />
         <p className="text-xs text-muted">{dict.player.rankEstimated}</p>
         <p className="text-xs text-muted">{dict.player.sample.replace("{n}", String(data.sampled)).replace("{since}", since)}</p>

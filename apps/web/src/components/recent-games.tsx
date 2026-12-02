@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { isTenhouGuest } from "@/lib/tenhou-guest";
 
@@ -9,13 +9,20 @@ export interface GameView {
   startedAt: string; // ISO
   room: string;
   placement: number;
-  players: { name: string; pt: number; score: number | null }[]; // finishing order
+  players: { name: string; pt: number; score: number | null; big: BigView | null }[]; // finishing order
   pending: boolean; // no dan known yet: log-less game not yet in Tenhou's public results
   rank: string | null; // dan held during the game, e.g. "初段" (D-057)
   delta: number | null; // rank-pt change caused by this result
   log: { kind: "view"; href: string } | { kind: "private" } | { kind: "none"; submitHref?: string };
   event: "promotion" | "demotion" | null;
   eventLabel: string | null; // e.g. "Promoted → 初段"
+}
+
+/** A player's big hands in one game (D-064), already rendered in the page language. */
+export interface BigView {
+  cls: 1 | 2 | 3; // best: baiman, sanbaiman, yakuman
+  label: string;
+  lines: string[][]; // per hand: hover lines
 }
 
 export interface RecentGamesText {
@@ -26,6 +33,8 @@ export interface RecentGamesText {
   players: string;
   rankAfter: string;
   eventsOnly: string;
+  bigOnly: string;
+  noBig: string;
   rawScores: string;
   jst: string;
   noEvents: string;
@@ -74,6 +83,44 @@ function LogIcon({ log, t }: { log: GameView["log"]; t: RecentGamesText }) {
   return <span role="img" title={label} aria-label={label} className={grey}>{icon}</span>;
 }
 
+const bigStyle: Record<BigView["cls"], string> = {
+  1: "border-[#F1C98C] bg-[#FDF0DC] text-[#8A4B0B]",
+  2: "border-[#F0A882] bg-[#FCE3D6] text-[#9A3412]",
+  3: "border-ink bg-ink text-[#F5C451]",
+};
+
+/**
+ * Best-hand badge; hover, focus or tap shows every big hand. The popover is position: fixed so the table's
+ * scroll container doesn't clip it.
+ */
+function BigBadge({ big }: { big: BigView }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const show = () => {
+    const r = ref.current?.getBoundingClientRect();
+    if (r) setAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - 368)), top: r.bottom + 6 });
+  };
+  const hide = () => setAt(null);
+  const text = big.lines.map((l) => l.join("\n")).join("\n\n");
+  return (
+    <>
+      <button ref={ref} type="button" aria-label={`${big.label}. ${text}`} aria-expanded={at !== null}
+        onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide} onClick={() => (at ? hide() : show())}
+        className={`inline-flex h-5 items-center justify-self-start rounded-full border px-[7px] text-[11px] font-bold ${bigStyle[big.cls]}`}>
+        {big.label}
+      </button>
+      {at && (
+        <div role="tooltip" style={{ left: at.left, top: at.top }}
+          className="fixed z-50 flex w-max max-w-[360px] flex-col gap-2 rounded-md bg-ink px-2.5 py-1.5 text-xs leading-relaxed whitespace-normal text-white shadow-lg">
+          {big.lines.map((hand, i) => (
+            <div key={i}>{hand.map((line, j) => <div key={j} className={j === 0 ? "font-semibold" : ""}>{line}</div>)}</div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
 
 const noSubscribe = () => () => {};
@@ -89,29 +136,42 @@ function useLocalFormat(lang: string) {
     new Date(iso).toLocaleString(lang, { timeZone: zone, month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-/** Recent games: players in finishing order, dan at the game + pt change, log icon, raw scores on hover, rank-changes filter (D-055, D-057). */
-export function RecentGames({ recent, events, me, lang, t }: {
+type Filter = "all" | "events" | "big";
+
+/**
+ * Recent games: players in finishing order in a 2×2 grid with big-hand badges, dan at the game + pt change,
+ * log icon, raw scores on hover, rank-change and big-hand filters (D-055, D-057, D-064).
+ */
+export function RecentGames({ recent, events, bigs, me, lang, t }: {
   recent: GameView[];
   events: GameView[];
+  bigs: GameView[];
   me: string;
   lang: string;
   t: RecentGamesText;
 }) {
-  const [eventsOnly, setEventsOnly] = useState(false);
+  const [filter, setFilter] = useState<Filter>("all");
   const fmt = useLocalFormat(lang);
-  const rows = eventsOnly ? events : recent;
+  const rows = filter === "events" ? events : filter === "big" ? bigs : recent;
+  const chip = (f: Exclude<Filter, "all">, label: string, n: number, dot?: boolean) => (
+    <button type="button" aria-pressed={filter === f} onClick={() => setFilter(filter === f ? "all" : f)}
+      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] ${filter === f ? "border-accent bg-accent-soft font-semibold text-accent-strong" : "border-line-strong bg-card"}`}>
+      {dot && <span className="h-2 w-2 rounded-full bg-[#F5C451] ring-1 ring-ink" aria-hidden="true" />}
+      {label} ({n})
+    </button>
+  );
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-semibold">{t.title}</h2>
-        <button type="button" aria-pressed={eventsOnly} onClick={() => setEventsOnly(!eventsOnly)}
-          className={`h-8 rounded-full border px-3 text-[13px] ${eventsOnly ? "border-accent bg-accent-soft font-semibold text-accent-strong" : "border-line-strong bg-card"}`}>
-          {t.eventsOnly} ({events.length})
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {chip("events", t.eventsOnly, events.length)}
+          {chip("big", t.bigOnly, bigs.length, true)}
+        </div>
       </div>
       <div className="overflow-x-auto rounded-xl border border-line bg-card">
-        <table className="w-full min-w-[880px] text-sm">
+        <table className="w-full min-w-[1040px] text-sm">
           <thead className="text-left text-xs text-muted">
             <tr className="border-b border-line">
               <th className="px-4 py-2 font-semibold">{t.date}</th>
@@ -124,7 +184,7 @@ export function RecentGames({ recent, events, me, lang, t }: {
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-4 text-muted">{t.noEvents}</td></tr>
+              <tr><td colSpan={6} className="px-4 py-4 text-muted">{filter === "big" ? t.noBig : t.noEvents}</td></tr>
             )}
             {rows.map((g) => {
               const raw = g.players.every((p) => p.score !== null)
@@ -143,21 +203,23 @@ export function RecentGames({ recent, events, me, lang, t }: {
                     </span>
                   </td>
                   <td className="px-4 py-2.5" title={raw}>
-                    <div className="flex flex-wrap gap-x-3.5 gap-y-1">
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-1">
                       {g.players.map((p, i) => (
-                        <span key={`${p.name}-${i}`} className="whitespace-nowrap">
+                        <div key={`${p.name}-${i}`} className="grid grid-cols-[14px_minmax(0,1fr)_52px_84px] items-center gap-1.5 whitespace-nowrap">
+                          <span className="text-right font-display text-[11px] text-[#A3A7AF]">{i + 1}</span>
                           {isTenhouGuest(p.name) ? (
-                            <span className="text-muted" title={t.guest}>{p.name}</span>
+                            <span className="truncate text-muted" title={t.guest}>{p.name}</span>
                           ) : (
                             <Link href={`/${lang}/tenhou/${encodeURIComponent(p.name)}`}
-                              className={`text-ink no-underline hover:underline ${p.name === me ? "font-bold" : ""}`}>
+                              className={`truncate text-ink no-underline hover:underline ${p.name === me ? "font-bold" : ""}`}>
                               {p.name}
                             </Link>
-                          )}{" "}
-                          <span className={`font-display tabular-nums ${p.name === me ? "font-bold" : "font-medium"} ${p.pt >= 0 ? "text-accent-strong" : "text-[#9A3412]"}`}>
+                          )}
+                          <span className={`text-right font-display tabular-nums ${p.name === me ? "font-bold" : "font-medium"} ${p.pt >= 0 ? "text-accent-strong" : "text-[#9A3412]"}`}>
                             {signed(p.pt)}
                           </span>
-                        </span>
+                          {p.big ? <BigBadge big={p.big} /> : <span />}
+                        </div>
                       ))}
                     </div>
                   </td>

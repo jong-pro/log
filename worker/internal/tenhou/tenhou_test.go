@@ -2,6 +2,7 @@ package tenhou
 
 import (
 	"os"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -149,5 +150,32 @@ func TestRankedDaily(t *testing.T) {
 		if _, _, ok := RankedDaily(bad); ok {
 			t.Errorf("%s accepted", bad)
 		}
+	}
+}
+
+func TestParseMjlogYakuHan(t *testing.T) {
+	b, err := os.ReadFile("testdata/game4p.mjlog")
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := ParseMjlogBytes(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// yaku="1,1,7,1,54,1,53,0": riichi, pinfu, aka 1; ura listed with 0 han is dropped.
+	got := l.Hands[0].Players[0]
+	want := []YakuHan{{1, 1}, {7, 1}, {54, 1}}
+	if !reflect.DeepEqual(got.YakuHan, want) || len(got.Yakuman) != 0 {
+		t.Fatalf("yaku han %+v yakuman %v", got.YakuHan, got.Yakuman)
+	}
+	y, err := ParseMjlogBytes([]byte(`<mjloggm ver="2.3"><GO type="169" lobby="0"/><UN n0="A" n1="B" n2="C" n3="D" dan="0,0,0,0" rate="1500,1500,1500,1500"/>` +
+		`<INIT seed="0,0,0,1,2,10" ten="250,250,250,250" oya="0" hai0="1" hai1="2" hai2="3" hai3="4"/>` +
+		`<AGARI ba="0,0" hai="1" machi="1" ten="40,96000,5" yakuman="39,42" who="1" fromWho="2" sc="250,0,250,960,250,-960,250,0" owari="250,0,1210,0,-710,0,250,0"/></mjloggm>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := y.Hands[0].Players[1]
+	if !reflect.DeepEqual(p.Yakuman, []int{39, 42}) || len(p.YakuHan) != 0 || p.Han != 26 {
+		t.Fatalf("yakuman %+v", p)
 	}
 }

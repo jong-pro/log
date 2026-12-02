@@ -80,3 +80,20 @@ ORDER BY log_id LIMIT 100;
 -- name: VerifyClaimsByLogCount :exec
 -- 25-log verification (D-011, D-022): run after a log is stored.
 SELECT private.verify_claims_by_log_count();
+
+-- name: SetBigHands :exec
+-- Per seat: class 0 = none (stored as null), hands '' = none. Skips rows that are already up to date.
+update public.game_participants p
+set big_hand = v.cls, big_hands = v.hands
+from (
+  select u.seat, nullif(u.cls, 0) as cls, nullif(u.hands, '')::jsonb as hands
+  from (select unnest(@seats::smallint[]) as seat, unnest(@classes::smallint[]) as cls,
+               unnest(@hands::text[]) as hands) u
+) v
+where p.game_id = @game_id and p.seat = v.seat
+  and (p.big_hand, p.big_hands) is distinct from (v.cls, v.hands);
+
+-- name: ListStoredTenhouLogGames :many
+SELECT log_id, game_id::bigint AS game_id, raw_gz FROM private.tenhou_logs
+WHERE status = 'stored' AND raw_gz IS NOT NULL AND game_id IS NOT NULL AND log_id > sqlc.arg(after)::text
+ORDER BY log_id LIMIT 100;

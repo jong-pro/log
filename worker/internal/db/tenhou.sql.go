@@ -84,6 +84,38 @@ func (q *Queries) GetWorkerState(ctx context.Context, key string) ([]byte, error
 	return value, err
 }
 
+const listStoredTenhouLogGames = `-- name: ListStoredTenhouLogGames :many
+SELECT log_id, game_id::bigint AS game_id, raw_gz FROM private.tenhou_logs
+WHERE status = 'stored' AND raw_gz IS NOT NULL AND game_id IS NOT NULL AND log_id > $1::text
+ORDER BY log_id LIMIT 100
+`
+
+type ListStoredTenhouLogGamesRow struct {
+	LogID  string `json:"log_id"`
+	GameID int64  `json:"game_id"`
+	RawGz  []byte `json:"raw_gz"`
+}
+
+func (q *Queries) ListStoredTenhouLogGames(ctx context.Context, after string) ([]ListStoredTenhouLogGamesRow, error) {
+	rows, err := q.db.Query(ctx, listStoredTenhouLogGames, after)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListStoredTenhouLogGamesRow{}
+	for rows.Next() {
+		var i ListStoredTenhouLogGamesRow
+		if err := rows.Scan(&i.LogID, &i.GameID, &i.RawGz); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listStoredTenhouLogs = `-- name: ListStoredTenhouLogs :many
 SELECT log_id, raw_gz FROM private.tenhou_logs
 WHERE status = 'stored' AND raw_gz IS NOT NULL AND log_id > $1::text
@@ -169,6 +201,36 @@ func (q *Queries) QueueTenhouLog(ctx context.Context, arg QueueTenhouLogParams) 
 	var queued bool
 	err := row.Scan(&queued)
 	return queued, err
+}
+
+const setBigHands = `-- name: SetBigHands :exec
+update public.game_participants p
+set big_hand = v.cls, big_hands = v.hands
+from (
+  select u.seat, nullif(u.cls, 0) as cls, nullif(u.hands, '')::jsonb as hands
+  from (select unnest($2::smallint[]) as seat, unnest($3::smallint[]) as cls,
+               unnest($4::text[]) as hands) u
+) v
+where p.game_id = $1 and p.seat = v.seat
+  and (p.big_hand, p.big_hands) is distinct from (v.cls, v.hands)
+`
+
+type SetBigHandsParams struct {
+	GameID  int64    `json:"game_id"`
+	Seats   []int16  `json:"seats"`
+	Classes []int16  `json:"classes"`
+	Hands   []string `json:"hands"`
+}
+
+// Per seat: class 0 = none (stored as null), hands ” = none. Skips rows that are already up to date.
+func (q *Queries) SetBigHands(ctx context.Context, arg SetBigHandsParams) error {
+	_, err := q.db.Exec(ctx, setBigHands,
+		arg.GameID,
+		arg.Seats,
+		arg.Classes,
+		arg.Hands,
+	)
+	return err
 }
 
 const setWorkerState = `-- name: SetWorkerState :exec

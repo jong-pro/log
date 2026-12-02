@@ -50,8 +50,10 @@ type HandPlayer struct {
 	Han, Fu      int
 	WinValue     int
 	DealInValue  int
-	Yaku         []int
-	ScoreDelta   int // net points this hand, including riichi deposits
+	Yaku         []int     // yaku ids with han > 0, then yakuman ids
+	YakuHan      []YakuHan // yaku with their han (dora included), in log order; empty for yakuman hands
+	Yakuman      []int     // yakuman ids (13 han each)
+	ScoreDelta   int       // net points this hand, including riichi deposits
 
 	// Turn counts are the player's own draws so far in the hand (first draw = turn 1).
 	Draws         int
@@ -60,6 +62,9 @@ type HandPlayer struct {
 	RiichiChasing bool // declared after another player's riichi this hand
 	RiichiChased  bool // another player declared riichi after this player
 }
+
+// YakuHan is one yaku of a winning hand and the han it scored.
+type YakuHan struct{ ID, Han int }
 
 // abortive draw types (RYUUKYOKU type attribute); exhaustive draws have no type or nm (nagashi mangan).
 var abortive = map[string]bool{"yao9": true, "reach4": true, "ron3": true, "kan4": true, "kaze4": true}
@@ -200,11 +205,13 @@ func ParseMjlog(r io.Reader) (*Log, error) {
 			for i := 0; i+1 < len(yaku); i += 2 {
 				if yaku[i+1] > 0 { // dora entries are listed even with 0 han
 					p.Yaku = append(p.Yaku, yaku[i])
+					p.YakuHan = append(p.YakuHan, YakuHan{ID: yaku[i], Han: yaku[i+1]})
 					p.Han += yaku[i+1]
 				}
 			}
 			for _, y := range ints(a["yakuman"]) {
 				p.Yaku = append(p.Yaku, y)
+				p.Yakuman = append(p.Yakuman, y)
 				p.Han += 13
 			}
 			addScoreDeltas(cur, a["sc"])
