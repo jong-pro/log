@@ -588,9 +588,9 @@ func TestFollowing(t *testing.T) {
 	}
 	var listed string
 	_ = asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
-		return tx.QueryRow(ctx, "select string_agg(name, ',') from public.my_follows()").Scan(&listed)
+		return tx.QueryRow(ctx, "select string_agg(name, ',' order by name collate \"C\") from public.my_follows()").Scan(&listed)
 	})
-	if listed != "Alice,ボブ" {
+	if listed != "Alice,ボブ" { // sorted by the database's collation; compared in byte order here
 		t.Errorf("my_follows = %q", listed)
 	}
 	if g, _ := feed(userA, "big"); g != 0 {
