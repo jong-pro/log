@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Following — star players, news feed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#0F6E66;text-decoration:none}
+button{font:inherit}
+.cap{font-family:'Space Grotesk';font-size:18px;font-weight:700}
+.note{font-size:12px;color:#5B616E;line-height:1.5}
+.card{background:#FFFFFF;border:1px solid #E3E3DE;border-radius:12px}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #D5D5CF;background:#FFFFFF;font-size:13px;display:inline-flex;align-items:center;gap:6px;color:#15171C}
+.chip.on{background:#15171C;border-color:#15171C;color:#FFFFFF}
+.star{width:40px;height:40px;border-radius:10px;border:1px solid #D5D5CF;background:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:#A3A7AF;cursor:pointer}
+.star.on{border-color:#F1C98C;background:#FDF6E7;color:#D99A06}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.pc{display:grid;grid-template-columns:18px minmax(0,1fr) 52px 84px;margin:0 -6px;padding:2px 6px;border-radius:6px;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
+.ord{font-size:11px;color:#A3A7AF;font-family:'Space Grotesk';text-align:center}
+.nm{overflow:hidden;text-overflow:ellipsis;color:#15171C}
+.pt{font-family:'Space Grotesk';font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:#0A4F49}.neg{color:#9A3412}
+.fw{background:#FDF6E7}
+.fw .nm,.fw .pt{font-weight:700}
+.fw .ord{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;border-radius:4px;font-weight:700;color:#FFFFFF}
+.bd{justify-self:start;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700}
+.bai{background:#FDF0DC;color:#8A4B0B;border:1px solid #F1C98C}
+.yak{background:#15171C;color:#F5C451;border:1px solid #15171C}
+.ev{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:700}
+.up{background:#E3F2EF;color:#0A4F49}.dn{background:#FCE3D6;color:#9A3412}
+.logon{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:8px;background:#E3F2EF;color:#0A4F49}
+.logoff{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:8px;background:#F1F1EC;color:#A3A7AF}
+.row{display:grid;grid-template-columns:110px 70px minmax(0,1fr) 150px 40px;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid #E3E3DE}
+.when{font-size:13px;color:#5B616E;white-space:nowrap}
+.who{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.side a{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;color:#15171C;font-size:13px}
+.side a:hover{background:#F6F6F3}
+</style>
+</helmet>
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1500px; padding: 28px 32px; display: flex; flex-direction: column; gap: 28px">
+
+<!-- 1. Star on the player page -->
+<section style="display: grid; grid-template-columns: 760px 1fr; gap: 28px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<b class="cap">1 · Player page: star in the top-right corner of the header</b>
+<div class="card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="font-family: 'Space Grotesk'; font-size: 30px; font-weight: 700">はるかぜ</span>
+<span style="border-radius: 999px; background: #E3F2EF; color: #0A4F49; font-size: 12px; font-weight: 600; padding: 4px 10px">Tenhou</span>
+<span style="font-size: 14px; font-weight: 600; color: #5B616E">@harukaze</span>
+<span style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+<span style="font-size: 13px; color: #5B616E">Follow</span>
+<button type="button" class="star" title="Follow はるかぜ" aria-pressed="false">☆</button>
+</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; border-top: 1px dashed #E3E3DE; padding-top: 18px">
+<span style="font-family: 'Space Grotesk'; font-size: 30px; font-weight: 700">はるかぜ</span>
+<span style="border-radius: 999px; background: #E3F2EF; color: #0A4F49; font-size: 12px; font-weight: 600; padding: 4px 10px">Tenhou</span>
+<span style="font-size: 14px; font-weight: 600; color: #5B616E">@harukaze</span>
+<span style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+<span style="font-size: 13px; color: #8A4B0B; font-weight: 600">Following</span>
+<button type="button" class="star on" title="Unfollow はるかぜ" aria-pressed="true">★</button>
+</span>
+</div>
+<div style="height: 50px; border: 1px dashed #E3E3DE; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #A3A7AF; font-size: 13px">(room filter, mode cards, stats, recent games — unchanged)</div>
+</div>
+</div>
+<div class="note" style="padding-top: 34px; display: flex; flex-direction: column; gap: 8px">
+<span><b>Top: not following.</b> Outline star with a small “Follow” label. <b>Bottom: following.</b> Gold star, “Following”. One click toggles, no confirmation (undo is one more click).</span>
+<span><b>Follows a player, not a user.</b> Each platform account is followed separately: following はるかぜ on Tenhou doesn't follow their other accounts. The <code>/@handle</code> page has no star.</span>
+<span><b>Signed out:</b> the star is shown. Clicking it goes to sign-in and returns to this page with the player followed (same cookie-intent pattern as “Claim”).</span>
+<span><b>Private:</b> nobody sees who follows whom. No follower counts, no notifications to the followed player.</span>
+<span><b>Your own players:</b> no star on a page you've claimed. Your own games already show on your page.</span>
+<span>JA: 「フォロー」/「フォロー中」, tooltip 「はるかぜ をフォロー」/「フォローを解除」.</span>
+</div>
+</section>
+
+<!-- 2. Nav -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b class="cap">2 · Header: “Following” link (signed in)</b>
+<div class="card" style="padding: 14px 24px; display: flex; align-items: center; gap: 20px; max-width: 1200px">
+<span style="width: 30px; height: 38px; border-radius: 5px; border: 2px solid #15171C; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans JP'; font-weight: 700; font-size: 18px; color: #C2410C">中</span>
+<span style="font-family: 'Space Grotesk'; font-weight: 700; font-size: 22px; letter-spacing: -0.5px">anyRiichi</span>
+<nav style="margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 500">
+<a href="#" style="color: #5B616E">Leaderboards</a>
+<a href="#" style="color: #15171C; font-weight: 700; box-shadow: inset 0 -2px 0 #0F6E66; padding-bottom: 2px">★ Following</a>
+<a href="#" style="color: #15171C">Submit logs</a>
+<span style="height: 34px; padding: 0 10px; border: 1px solid #D5D5CF; border-radius: 6px; display: inline-flex; align-items: center; font-size: 13px">日本語</span>
+<a href="#" style="color: #15171C; font-weight: 600">@sampleplayer</a>
+<a href="#" style="color: #15171C">Settings</a>
+</nav>
+</div>
+<span class="note">Shown only when signed in, before “Submit logs” (underlined when you're on it). Hidden on phones like the other text links today, and reachable there from the account menu. JA: 「フォロー中」.</span>
+</section>
+
+<!-- 3. Feed -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b class="cap">3 · /following: a news feed of the games of everyone you follow</b>
+<div style="display: grid; grid-template-columns: minmax(0,1fr) 260px; gap: 20px; max-width: 1220px">
+<div class="card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px">
+<h2 style="margin: 0; font-family: 'Space Grotesk'; font-size: 22px">Following</h2>
+<div style="display: flex; gap: 8px">
+<button type="button" class="chip on">All</button>
+<button type="button" class="chip">Rank changes</button>
+<button type="button" class="chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F5C451; box-shadow: 0 0 0 1px #15171C"></span>Big hands</button>
+</div>
+</div>
+<div class="row" style="padding: 6px 0; color: #5B616E; font-size: 12px; font-weight: 600"><span>Date</span><span>Room</span><span>Players (finishing order)</span><span>Rank · pt change</span><span style="text-align: right">Log</span></div>
+
+<div class="row">
+<span class="when">12 min ago</span><span style="font-size: 13px">四特南</span>
+<div class="pg">
+<div class="pc fw"><span class="ord" style="background:#1E3A8A">1</span><a class="nm" href="#">はるかぜ</a><span class="pt pos">+56.4</span><span class="bd yak" title="Yakuman: Suuankou&#10;South 2 · tsumo · 32,000">Yakuman</span></div>
+<div class="pc"><span class="ord">2</span><a class="nm" href="#">Tsumogiri</a><span class="pt pos">+6.2</span><span></span></div>
+<div class="pc"><span class="ord">3</span><a class="nm" href="#">とまと缶</a><span class="pt neg">−18.0</span><span></span></div>
+<div class="pc"><span class="ord">4</span><a class="nm" href="#">NoName_3f</a><span class="pt neg">−44.6</span><span></span></div>
+</div>
+<div class="who"><span><b style="font-family:'Space Grotesk'">はるかぜ</b> 六段 <span style="font-family:'Space Grotesk';font-weight:600;color:#0A4F49">+105</span></span><span class="ev up">Promoted to 七段</span></div>
+<span style="text-align: right"><span class="logon">✎</span></span>
+</div>
+
+<div class="row">
+<span class="when">48 min ago</span><span style="font-size: 13px">四鳳南</span>
+<div class="pg">
+<div class="pc"><span class="ord">1</span><a class="nm" href="#">ASAPIN</a><span class="pt pos">+52.0</span><span class="bd bai" title="Baiman · 8 han">Baiman</span></div>
+<div class="pc fw"><span class="ord" style="background:#5B8DEF">2</span><a class="nm" href="#">Ryuu_77</a><span class="pt pos">+8.3</span><span></span></div>
+<div class="pc fw"><span class="ord" style="background:#C4C7CF;color:#15171C">3</span><a class="nm" href="#">MahjongMaxwell</a><span class="pt neg">−15.1</span><span></span></div>
+<div class="pc"><span class="ord">4</span><a class="nm" href="#">かにかま</a><span class="pt neg">−45.2</span><span></span></div>
+</div>
+<div class="who"><span><b style="font-family:'Space Grotesk'">Ryuu_77</b> 九段 <span style="font-family:'Space Grotesk';font-weight:600;color:#0A4F49">+30</span></span><span><b style="font-family:'Space Grotesk'">MahjongMaxwell</b> 八段 <span style="font-family:'Space Grotesk';font-weight:600;color:#5B616E">±0</span></span></div>
+<span style="text-align: right"><span class="logoff" title="Private">🔒</span></span>
+</div>
+
+<div class="row">
+<span class="when">Today, 18:05</span><span style="font-size: 13px">三上東速</span>
+<div class="pg">
+<div class="pc"><span class="ord">1</span><a class="nm" href="#">三麻の鬼</a><span class="pt pos">+38.7</span><span></span></div>
+<div class="pc"><span class="ord">2</span><a class="nm" href="#">ぴんふ太郎</a><span class="pt neg">−4.1</span><span></span></div>
+<div class="pc fw"><span class="ord" style="background:#C4C7CF;color:#15171C">3</span><a class="nm" href="#">Ryuu_77</a><span class="pt neg">−34.6</span><span></span></div>
+<div></div>
+</div>
+<div class="who"><span><b style="font-family:'Space Grotesk'">Ryuu_77</b> 三麻 五段 <span style="font-family:'Space Grotesk';font-weight:600;color:#9A3412">−60</span></span><span class="ev dn">Demoted to 四段</span></div>
+<span style="text-align: right"><span class="logoff" title="No log yet">✎</span></span>
+</div>
+
+<div class="row" style="border-bottom: 0">
+<span class="when">Yesterday, 23:41</span><span style="font-size: 13px">四特南</span>
+<div class="pg">
+<div class="pc"><span class="ord">1</span><a class="nm" href="#">KoiPaku</a><span class="pt pos">+47.9</span><span></span></div>
+<div class="pc fw"><span class="ord" style="background:#5B8DEF">2</span><a class="nm" href="#">はるかぜ</a><span class="pt pos">+9.4</span><span></span></div>
+<div class="pc"><span class="ord">3</span><a class="nm" href="#">Tsumogiri</a><span class="pt neg">−13.0</span><span></span></div>
+<div class="pc"><span class="ord">4</span><a class="nm" href="#">とまと缶</a><span class="pt neg">−44.3</span><span></span></div>
+</div>
+<div class="who"><span><b style="font-family:'Space Grotesk'">はるかぜ</b> 六段 <span style="font-family:'Space Grotesk';font-weight:600;color:#0A4F49">+30</span></span></div>
+<span style="text-align: right"><span class="logon">✎</span></span>
+</div>
+
+<div style="display: flex; justify-content: center; padding-top: 10px"><button type="button" class="chip">Show older games</button></div>
+</div>
+
+<aside class="card side" style="padding: 16px; display: flex; flex-direction: column; gap: 4px; align-self: start">
+<b style="font-size: 13px; color: #5B616E; padding: 0 8px 6px">You follow 3 players</b>
+<a href="#"><img src="/_blob/457615ed98121fa99d4278456336ae89" alt="" style="width: 20px; height: 20px; border-radius: 5px"><span style="flex: 1">はるかぜ</span><span style="font-size: 12px; color: #5B616E">七段</span><span style="color: #D99A06">★</span></a>
+<a href="#"><img src="/_blob/457615ed98121fa99d4278456336ae89" alt="" style="width: 20px; height: 20px; border-radius: 5px"><span style="flex: 1">MahjongMaxwell</span><span style="font-size: 12px; color: #5B616E">八段</span><span style="color: #D99A06">★</span></a>
+<a href="#"><img src="/_blob/457615ed98121fa99d4278456336ae89" alt="" style="width: 20px; height: 20px; border-radius: 5px"><span style="flex: 1">Ryuu_77</span><span style="font-size: 12px; color: #5B616E">九段</span><span style="color: #D99A06">★</span></a>
+<span class="note" style="padding: 8px 8px 0">Click a name to open their page. Click ★ to unfollow.</span>
+</aside>
+</div>
+<div class="note" style="max-width: 1220px">
+<b>One row per game</b>, newest first, from every followed player on every platform. A game with two followed players (row 2) appears once, with both of their cells highlighted in gold. The rest of the row reuses the Recent games design (D-064): finishing order, ±pt, big-hand badges and the log button (per the log-visibility rules, D-051/D-057).
+<br><b>Rank column</b>: each followed player's rank and rank-pt change, with promotion and demotion chips. No aggregate stats on this page.
+<br><b>Time</b>: relative (“12 min ago”) for today, then the date and time in JST, like the player page. 50 games per page, “Show older games” loads the next 50.
+<br><b>Filters</b>: All · Rank changes (a followed player was promoted or demoted) · Big hands (a followed player had one). Clicking a name in the side list opens that player's page.
+<br><b>Freshness</b>: games appear as the 20-minute Tenhou poll ingests them. The page isn't live and updates on reload.
+<br><b>Parked for later</b>: comments and emoji reactions on a friend's game, notifications.
+</div>
+</section>
+
+<!-- 4. Empty state -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b class="cap">4 · Empty state</b>
+<div class="card" style="max-width: 760px; padding: 32px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<span style="font-size: 34px; color: #D99A06">☆</span>
+<b style="font-size: 16px">You're not following anyone yet</b>
+<span style="font-size: 14px; color: #5B616E; max-width: 460px">Open a player's page and tap ☆ in the top-right corner. Their new games will show up here.</span>
+<div style="display: flex; width: 420px; gap: 8px; margin-top: 6px">
+<input type="search" placeholder="Search a player…" style="flex: 1; height: 40px; border: 1px solid #D5D5CF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px">
+<button type="button" style="height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #0F6E66; color: #FFFFFF; font-weight: 600">Search</button>
+</div>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1290,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

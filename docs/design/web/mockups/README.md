@@ -20,6 +20,7 @@ the artifact link won't follow, so re-create the canvas from these files.
 | `project/Onboarding3.dc.html` | First login 3/3: submit your first log (reuses the submission design) — proposed |
 | `project/BigHands.dc.html` | Recent games: 2×2 player grid with Baiman / Sanbaiman / Yakuman badges — proposed |
 | `project/Claim.dc.html` | “Is this you?” banner on unclaimed player pages; claim intent carried through sign-up — proposed |
+| `project/Following.dc.html` | Follow players (★ on the player page), “Following” nav link, news feed of followed players' games — proposed |
 | `assets/` | Uploaded image assets (platform icons) referenced by the artboards |
 
 ### Asset map

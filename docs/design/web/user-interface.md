@@ -17,6 +17,14 @@ Status: **Proposed — direction reviewed by owner 2026-11-25** · Mockups: [des
 - Every stat has a formula tooltip; metrics added later show "data since".
 - Mobile-first: touch targets ≥ 44 px, no horizontal page scroll; wide tables scroll inside a box.
 
+## Following (proposed 2026-12-02, Q-087)
+Signed-in users follow individual **players** (platform accounts, not anyRiichi users) with a ★ in the top-right
+corner of the player page. A **Following** nav link opens `/[lang]/following`: a news feed of the followed
+players' games, newest first, one row per game. It reuses the Recent games design (D-064) with the followed
+players' cells highlighted, adds their rank-pt change and promotion/demotion events, has the filters All / Rank
+changes / Big hands, and shows a side list of followed players. It has no aggregate stats. Follows are private.
+Comments, reactions and notifications are parked (Q-088). Mockup: `Following.dc.html`.
+
 ## Not yet mocked
 Home/search, leaderboards, combined cross-platform stats on the `/@handle` page (v1 built, D-062), Japanese locale, game detail page, AI-review export menu, admin/operator console.
 
