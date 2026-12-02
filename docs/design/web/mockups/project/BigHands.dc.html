@@ -13,12 +13,15 @@
 body{margin:0;background:#F6F6F3}
 a{color:#0F6E66;text-decoration:none}a:hover{text-decoration:underline}
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
-.pc{display:grid;grid-template-columns:14px minmax(0,1fr) 52px 76px;align-items:center;gap:6px;white-space:nowrap}
+.pc{display:grid;grid-template-columns:18px minmax(0,1fr) 52px 84px;margin:0 -6px;padding:2px 6px;border-radius:6px;align-items:center;gap:6px;white-space:nowrap}
 .ord{font-size:11px;color:#A3A7AF;font-family:'Space Grotesk';text-align:right}
 .nm{overflow:hidden;text-overflow:ellipsis;color:#15171C}
 .pt{font-family:'Space Grotesk';font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
 .pos{color:#0A4F49}.neg{color:#9A3412}
 .me .nm,.me .pt{font-weight:700}
+.pc.me{background:#E3F2EF}
+.me .ord{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;border-radius:4px;font-weight:700;color:#15171C}
+.ord{text-align:center}
 .bd{justify-self:start;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.01em}
 .bai{background:#FDF0DC;color:#8A4B0B;border:1px solid #F1C98C}
 .san{background:#FCE3D6;color:#9A3412;border:1px solid #F0A882}
@@ -45,15 +48,14 @@ th{padding:8px;font-weight:600}
 </div>
 <table style="width: 100%; border-collapse: collapse; font-size: 13px">
 <thead><tr style="text-align: left; color: #5B616E; font-size: 12px; border-bottom: 1px solid #E3E3DE">
-<th>Date</th><th>Room</th><th>Place</th><th>Players (finishing order)</th><th>Rank · pt change</th><th style="text-align: right">Log</th>
+<th>Date</th><th>Room</th><th>Players (finishing order)</th><th>Rank · pt change</th><th style="text-align: right">Log</th>
 </tr></thead>
 <tbody>
 
 <tr style="border-bottom: 1px solid #E3E3DE">
 <td style="white-space: nowrap; color: #5B616E">Dec 1, 21:32</td><td>四特南</td>
-<td><span class="badge" style="background:#1E3A8A;color:#fff">1</span></td>
 <td><div class="pg">
-<div class="pc me"><span class="ord">1</span><a class="nm" href="#">KoiPaku</a><span class="pt pos">+58.0</span><span class="bd yak" title="Yakuman ×2: Daisangen, Tsuuiisou&#10;East 3 · ron · 64,000">Yakuman</span></div>
+<div class="pc me"><span class="ord" style="background:#1E3A8A;color:#fff">1</span><a class="nm" href="#">KoiPaku</a><span class="pt pos">+58.0</span><span class="bd yak" title="Yakuman ×2: Daisangen, Tsuuiisou&#10;East 3 · ron · 64,000">Yakuman</span></div>
 <div class="pc"><span class="ord">2</span><a class="nm" href="#">はるかぜ</a><span class="pt pos">+4.1</span><span></span></div>
 <div class="pc"><span class="ord">3</span><a class="nm" href="#">Ryuu_77</a><span class="pt neg">−17.3</span><span class="bd bai" title="Baiman · 8 han&#10;Riichi 1 · Ippatsu 1 · Pinfu 1 · Dora 3 · Ura dora 2&#10;South 1 · ron · 16,000">Baiman</span></div>
 <div class="pc"><span class="ord">4</span><a class="nm" href="#">とまと缶</a><span class="pt neg">−44.8</span><span></span></div>
@@ -64,11 +66,10 @@ th{padding:8px;font-weight:600}
 
 <tr style="border-bottom: 1px solid #E3E3DE">
 <td style="white-space: nowrap; color: #5B616E">Dec 1, 20:41</td><td>四特南</td>
-<td><span class="badge" style="background:#C4C7CF">3</span></td>
 <td><div class="pg">
 <div class="pc"><span class="ord">1</span><a class="nm" href="#">MahjongMaxwell</a><span class="pt pos">+51.2</span><span class="bd san" title="Sanbaiman · 11 han&#10;Riichi 1 · Menzen tsumo 1 · Honitsu 3 · Chiitoitsu 2 · Dora 2 · Red five 2&#10;East 4 · tsumo · 24,000">Sanbaiman</span></div>
 <div class="pc"><span class="ord">2</span><a class="nm" href="#">ぴんふ太郎</a><span class="pt pos">+7.9</span><span></span></div>
-<div class="pc me"><span class="ord">3</span><a class="nm" href="#">KoiPaku</a><span class="pt neg">−14.6</span><span class="bd bai" title="Baiman · 9 han&#10;Riichi 1 · Tanyao 1 · Sanshoku 2 · Dora 3 · Ura dora 2&#10;South 2 · ron · 16,000&#10;&#10;Baiman · 8 han&#10;Toitoi 2 · Sanankou 2 · Yakuhai: haku 1 · Dora 3&#10;East 1 · ron · 16,000">Baiman</span></div>
+<div class="pc me"><span class="ord" style="background:#C4C7CF">3</span><a class="nm" href="#">KoiPaku</a><span class="pt neg">−14.6</span><span class="bd bai" title="Baiman · 9 han&#10;Riichi 1 · Tanyao 1 · Sanshoku 2 · Dora 3 · Ura dora 2&#10;South 2 · ron · 16,000&#10;&#10;Baiman · 8 han&#10;Toitoi 2 · Sanankou 2 · Yakuhai: haku 1 · Dora 3&#10;East 1 · ron · 16,000">Baiman</span></div>
 <div class="pc"><span class="ord">4</span><a class="nm" href="#">NoName_3f</a><span class="pt neg">−44.5</span><span></span></div>
 </div></td>
 <td style="white-space: nowrap"><b style="font-family:'Space Grotesk'">四段</b> <span style="font-family:'Space Grotesk';font-weight:600;color:#5B616E">±0</span></td>
@@ -77,10 +78,9 @@ th{padding:8px;font-weight:600}
 
 <tr style="border-bottom: 1px solid #E3E3DE">
 <td style="white-space: nowrap; color: #5B616E">Dec 1, 19:58</td><td>三特南</td>
-<td><span class="badge" style="background:#5B8DEF">2</span></td>
 <td><div class="pg">
 <div class="pc"><span class="ord">1</span><a class="nm" href="#">kazoe_dream</a><span class="pt pos">+62.4</span><span class="bd yak" title="Kazoe yakuman · 13 han&#10;Riichi 1 · Menzen tsumo 1 · Chinitsu 6 · Pinfu 1 · Iipeikou 1 · Dora 2 · Ura dora 1&#10;South 3 · tsumo · 32,000">Yakuman</span></div>
-<div class="pc me"><span class="ord">2</span><a class="nm" href="#">KoiPaku</a><span class="pt neg">−3.9</span><span></span></div>
+<div class="pc me"><span class="ord" style="background:#5B8DEF">2</span><a class="nm" href="#">KoiPaku</a><span class="pt neg">−3.9</span><span></span></div>
 <div class="pc"><span class="ord">3</span><a class="nm" href="#">三麻の鬼</a><span class="pt neg">−58.5</span><span></span></div>
 <div></div>
 </div></td>
@@ -90,12 +90,11 @@ th{padding:8px;font-weight:600}
 
 <tr>
 <td style="white-space: nowrap; color: #5B616E">Nov 30, 23:10</td><td>四特南</td>
-<td><span class="badge" style="background:#E8590C">4</span></td>
 <td><div class="pg">
 <div class="pc"><span class="ord">1</span><a class="nm" href="#">Tsumogiri</a><span class="pt pos">+49.3</span><span></span></div>
 <div class="pc"><span class="ord">2</span><a class="nm" href="#">はるかぜ</a><span class="pt pos">+9.0</span><span></span></div>
 <div class="pc"><span class="ord">3</span><a class="nm" href="#">Ryuu_77</a><span class="pt neg">−13.2</span><span></span></div>
-<div class="pc me"><span class="ord">4</span><a class="nm" href="#">KoiPaku</a><span class="pt neg">−45.1</span><span></span></div>
+<div class="pc me"><span class="ord" style="background:#E8590C">4</span><a class="nm" href="#">KoiPaku</a><span class="pt neg">−45.1</span><span></span></div>
 </div></td>
 <td style="white-space: nowrap"><b style="font-family:'Space Grotesk'">四段</b> <span style="font-family:'Space Grotesk';font-weight:600;color:#9A3412">−75</span></td>
 <td style="text-align: right"><span class="logoff" title="No log yet: badges need the game's log">✎</span></td>
@@ -104,7 +103,7 @@ th{padding:8px;font-weight:600}
 </tbody>
 </table>
 </div>
-<span style="font-size: 12px; color: #5B616E; max-width: 1180px">Row 4 has no log, so no badges can be known (it's not “no big hands”). Row 3 is three-player: the 4th cell stays empty. The badge slot is reserved in every cell, so names, ±pt and badges line up in columns across rows.</span>
+<span style="font-size: 12px; color: #5B616E; max-width: 1180px">Row 4 has no log, so no badges can be known (it's not “no big hands”). Row 3 is three-player: the 4th cell stays empty. The badge slot is reserved in every cell, so names, ±pt and badges line up in columns across rows. No Place column: this player's cell is highlighted and its number takes the placement colour, which gives the names more room.</span>
 </section>
 
 <!-- 2. Badge tiers -->
@@ -131,16 +130,15 @@ th{padding:8px;font-weight:600}
 <b style="font-family: 'Space Grotesk'; font-size: 18px">3 · Phone: same grid inside the game card</b>
 <div style="width: 360px; background: #FFFFFF; border: 1px solid #E3E3DE; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
 <div style="display: flex; align-items: center; gap: 8px">
-<span class="badge" style="background:#1E3A8A;color:#fff">1</span>
 <span style="color:#5B616E">Dec 1, 21:32 · 四特南</span>
 <span style="flex:1"></span>
 <b style="font-family:'Space Grotesk'">四段</b><span style="font-family:'Space Grotesk';font-weight:600;color:#0A4F49">+60</span>
 </div>
 <div class="pg" style="grid-template-columns: 1fr; gap: 5px">
-<div class="pc me" style="grid-template-columns: 14px minmax(0,1fr) 52px 76px"><span class="ord">1</span><a class="nm" href="#">KoiPaku</a><span class="pt pos">+58.0</span><span class="bd yak">Yakuman</span></div>
-<div class="pc" style="grid-template-columns: 14px minmax(0,1fr) 52px 76px"><span class="ord">2</span><a class="nm" href="#">はるかぜ</a><span class="pt pos">+4.1</span><span></span></div>
-<div class="pc" style="grid-template-columns: 14px minmax(0,1fr) 52px 76px"><span class="ord">3</span><a class="nm" href="#">Ryuu_77</a><span class="pt neg">−17.3</span><span class="bd bai">Baiman</span></div>
-<div class="pc" style="grid-template-columns: 14px minmax(0,1fr) 52px 76px"><span class="ord">4</span><a class="nm" href="#">とまと缶</a><span class="pt neg">−44.8</span><span></span></div>
+<div class="pc me" style="grid-template-columns: 18px minmax(0,1fr) 52px 84px"><span class="ord" style="background:#1E3A8A;color:#fff">1</span><a class="nm" href="#">KoiPaku</a><span class="pt pos">+58.0</span><span class="bd yak">Yakuman</span></div>
+<div class="pc" style="grid-template-columns: 18px minmax(0,1fr) 52px 84px"><span class="ord">2</span><a class="nm" href="#">はるかぜ</a><span class="pt pos">+4.1</span><span></span></div>
+<div class="pc" style="grid-template-columns: 18px minmax(0,1fr) 52px 84px"><span class="ord">3</span><a class="nm" href="#">Ryuu_77</a><span class="pt neg">−17.3</span><span class="bd bai">Baiman</span></div>
+<div class="pc" style="grid-template-columns: 18px minmax(0,1fr) 52px 84px"><span class="ord">4</span><a class="nm" href="#">とまと缶</a><span class="pt neg">−44.8</span><span></span></div>
 </div>
 </div>
 <span style="font-size: 12px; color: #5B616E; max-width: 560px">At phone width 2×2 is too narrow for names plus badges, so it falls back to one column (same aligned cells). Tapping a badge shows the hover text.</span>

@@ -154,7 +154,7 @@ async function Player({ params, searchParams, dict }: {
 
       <section className="flex flex-col gap-3">
         <RecentGames recent={data.recent.map(view)} events={data.events.map(view)} bigs={data.bigHands.map(view)} me={data.player.display_name} lang={lang}
-          t={{ ...dict.games, title: dict.player.recent, room: dict.player.room, date: dict.player.date, place: dict.player.place, placement: dict.placement }} />
+          t={{ ...dict.games, title: dict.player.recent, room: dict.player.room, date: dict.player.date, placement: dict.placement }} />
         <p className="text-xs text-muted">{dict.player.rankEstimated}</p>
         <p className="text-xs text-muted">{dict.player.sample.replace("{n}", String(data.sampled)).replace("{since}", since)}</p>
       </section>

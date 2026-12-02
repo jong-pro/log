@@ -29,7 +29,6 @@ export interface RecentGamesText {
   title: string;
   date: string;
   room: string;
-  place: string;
   players: string;
   rankAfter: string;
   eventsOnly: string;
@@ -176,7 +175,6 @@ export function RecentGames({ recent, events, bigs, me, lang, t }: {
             <tr className="border-b border-line">
               <th className="px-4 py-2 font-semibold">{t.date}</th>
               <th className="px-4 py-2 font-semibold">{t.room}</th>
-              <th className="px-4 py-2 font-semibold">{t.place}</th>
               <th className="px-4 py-2 font-semibold">{t.players}</th>
               <th className="px-4 py-2 font-semibold">{t.rankAfter}</th>
               <th className="px-4 py-2 text-right font-semibold">{t.log}</th>
@@ -184,7 +182,7 @@ export function RecentGames({ recent, events, bigs, me, lang, t }: {
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-4 text-muted">{filter === "big" ? t.noBig : t.noEvents}</td></tr>
+              <tr><td colSpan={5} className="px-4 py-4 text-muted">{filter === "big" ? t.noBig : t.noEvents}</td></tr>
             )}
             {rows.map((g) => {
               const raw = g.players.every((p) => p.score !== null)
@@ -196,17 +194,19 @@ export function RecentGames({ recent, events, bigs, me, lang, t }: {
                     {fmt(g.startedAt)}
                   </td>
                   <td className="px-4 py-2.5 whitespace-nowrap">{g.room}</td>
-                  <td className="px-4 py-2.5">
-                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-md font-bold ${placeBadge[g.placement - 1]}`}
-                      aria-label={t.placement[String(g.placement) as "1"]}>
-                      {g.placement}
-                    </span>
-                  </td>
                   <td className="px-4 py-2.5" title={raw}>
                     <div className="grid grid-cols-2 gap-x-6 gap-y-1">
                       {g.players.map((p, i) => (
-                        <div key={`${p.name}-${i}`} className="grid grid-cols-[14px_minmax(0,1fr)_52px_84px] items-center gap-1.5 whitespace-nowrap">
-                          <span className="text-right font-display text-[11px] text-[#A3A7AF]">{i + 1}</span>
+                        <div key={`${p.name}-${i}`}
+                          className={`-mx-1.5 grid grid-cols-[18px_minmax(0,1fr)_52px_84px] items-center gap-1.5 rounded-md px-1.5 py-0.5 whitespace-nowrap ${p.name === me ? "bg-accent-soft" : ""}`}>
+                          {p.name === me ? (
+                            <span className={`inline-flex h-[18px] w-[18px] items-center justify-center rounded font-display text-[11px] font-bold ${placeBadge[i]}`}
+                              aria-label={t.placement[String(i + 1) as "1"]}>
+                              {i + 1}
+                            </span>
+                          ) : (
+                            <span className="text-center font-display text-[11px] text-[#A3A7AF]">{i + 1}</span>
+                          )}
                           {isTenhouGuest(p.name) ? (
                             <span className="truncate text-muted" title={t.guest}>{p.name}</span>
                           ) : (
