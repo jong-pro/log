@@ -22,13 +22,14 @@ export interface GameRow {
   est_pt_min: number | null;
   est_pt_max: number | null;
   rank_event: "promotion" | "demotion" | null;
+  big_hand: BigHandClass | null; // this player's best hand in the game (D-064)
   games: {
     started_at: string;
     duration_min: number | null;
     has_full_log: boolean;
     sources: string[]; // scb | scc (Tenhou public results: exact start minute) | log
     rulesets: { players: 3 | 4; length: "east" | "south"; lobby: string; speed: string; aka: boolean; kuitan: boolean };
-    game_participants: TablePlayer[];
+    game_participants: TablePlayer[]; // filled only for the games the page shows (recent, events, big hands)
   };
 }
 
@@ -104,8 +105,8 @@ export interface TenhouPlayer {
   lengths: ("east" | "south")[];
   latestRank: GameRow[]; // newest game per mode with a replayed rank (unfiltered: rank is per mode, not per room)
   recent: GameRow[];
-  events: GameRow[]; // every promotion/demotion among the sampled games, newest first
-  bigHands: GameRow[]; // sampled games where this player had a baiman or better (D-064), newest first
+  events: GameRow[]; // promotions/demotions among the sampled games, newest first (at most 50)
+  bigHands: GameRow[]; // sampled games where this player had a baiman or better (D-064), newest first (at most 50)
   modes: ModeStats[];
   stats: DetailedStats[];
   sampled: number; // games used for stats (capped)
@@ -114,6 +115,7 @@ export interface TenhouPlayer {
 }
 
 const STATS_LIMIT = 1000;
+const SHOWN = 50; // recent games shown, and the cap for the rank-change and big-hand lists
 
 export async function searchTenhouPlayers(q: string): Promise<PlayerSummary[]> {
   "use cache";
@@ -138,24 +140,37 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   );
   const player = players[0];
   if (!player) return null;
-  const { data: all } = await rest<GameRow[]>(
+  // The player's own rows only (cheap on a cold cache); table-mates are fetched below for the shown games.
+  const { data: own } = await rest<(Omit<GameRow, "games"> & { games: Omit<GameRow["games"], "game_participants"> })[]>(
     `game_participants?player_id=eq.${player.id}` +
-      `&select=game_id,seat,placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed,aka,kuitan),game_participants(placement,name,result_pt,final_score,big_hand,big_hands))` +
+      `&select=game_id,seat,placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,big_hand,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed,aka,kuitan))` +
       `&order=games(started_at).desc,game_id.desc&limit=${STATS_LIMIT}`,
   );
+  const all: GameRow[] = own.map((r) => ({ ...r, games: { ...r.games, game_participants: [] } }));
   const rows = all.filter(
     (r) =>
       (!filter.lobby || r.games.rulesets.lobby === filter.lobby) &&
       (!filter.length || r.games.rulesets.length === filter.length),
   );
+  const recent = rows.slice(0, SHOWN);
+  const events = rows.filter((r) => r.rank_event && isConfirmed(r)).slice(0, SHOWN);
+  const bigHands = rows.filter((r) => r.big_hand).slice(0, SHOWN);
+  const shownIds = [...new Set([...recent, ...events, ...bigHands].map((r) => r.game_id))];
   const params = new URLSearchParams({ p_player: String(player.id) });
   if (filter.lobby) params.set("p_lobby", filter.lobby);
   if (filter.length) params.set("p_length", filter.length);
-  const [{ data: stats }, { data: handle }, { data: verifiedOwner }] = await Promise.all([
+  const [{ data: table }, { data: stats }, { data: handle }, { data: verifiedOwner }] = await Promise.all([
+    shownIds.length
+      ? rest<(TablePlayer & { game_id: number })[]>(
+        `game_participants?game_id=in.(${shownIds.join(",")})&select=game_id,placement,name,result_pt,final_score,big_hand,big_hands`)
+      : Promise.resolve({ data: [] as (TablePlayer & { game_id: number })[], count: null }),
     rest<DetailedStats[]>(`rpc/tenhou_player_stats?${params}`),
     rest<string | null>(`rpc/handle_for_player?p_player=${player.id}`),
     rest<boolean>(`rpc/player_has_verified_owner?p_player=${player.id}`),
   ]);
+  const byGame = new Map<number, TablePlayer[]>();
+  for (const { game_id, ...p } of table) byGame.set(game_id, [...(byGame.get(game_id) ?? []), p]);
+  for (const r of all) r.games.game_participants = byGame.get(r.game_id) ?? [];
   const latestRank = [4, 3]
     .map((p) => all.find((r) => r.games.rulesets.players === p && r.est_rank_after !== null && isConfirmed(r)))
     .filter((r): r is GameRow => !!r);
@@ -174,9 +189,9 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
     lobbies: LOBBY_ORDER.filter((l) => present("lobby").has(l)),
     lengths: (["east", "south"] as const).filter((l) => present("length").has(l)),
     latestRank,
-    recent: rows.slice(0, 50),
-    events: rows.filter((r) => r.rank_event && isConfirmed(r)),
-    bigHands: rows.filter((r) => r.games.game_participants.some((p) => p.placement === r.placement && p.big_hand)),
+    recent,
+    events,
+    bigHands,
     modes: [...modes.values()].sort((a, b) => b.games - a.games),
     stats,
     sampled: all.length,
