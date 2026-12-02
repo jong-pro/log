@@ -25,6 +25,11 @@ players' cells highlighted, adds their rank-pt change and promotion/demotion eve
 changes / Big hands, and shows a side list of followed players. It has no aggregate stats. Follows are private.
 Comments, reactions and notifications are parked (Q-088). Mockup: `Following.dc.html`.
 
+## Header and dark mode (approved 2026-12-02, D-069)
+Header: logo · ★ Following · Submit logs · @handle menu (My page, Settings, Language, Theme, Sign out; icons). Signed out: 🌐 menu + Sign in.
+Theme follows the system unless overridden in the menu (cookie `ar_theme`). Colours are semantic tokens (`apps/web/src/app/globals.css`):
+never hard-code hex in components. Use `text-neg`, `bg-sunken`, `text-on-accent` and so on, so dark mode keeps working.
+
 ## Not yet mocked
 Home/search, leaderboards, combined cross-platform stats on the `/@handle` page (v1 built, D-062), Japanese locale, game detail page, AI-review export menu, admin/operator console.
 

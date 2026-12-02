@@ -32,7 +32,7 @@ export function TenhouLink({ lang, t, current, intent }: {
     );
   }
   return (
-    <div className="flex flex-col gap-2.5 rounded-[10px] border border-accent bg-[#F3FAF8] p-3.5">
+    <div className="flex flex-col gap-2.5 rounded-[10px] border border-accent bg-accent-wash p-3.5">
       <div className="flex items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/platforms/tenhou.png" alt="" className="h-8 w-8 rounded-lg" />
@@ -65,7 +65,7 @@ function IntentCard({ t, name, onLinked, onNotYou }: {
   const [pending, start] = useTransition();
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex flex-col gap-2.5 rounded-[10px] border border-accent bg-[#F3FAF8] p-3.5">
+      <div className="flex flex-col gap-2.5 rounded-[10px] border border-accent bg-accent-wash p-3.5">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/platforms/tenhou.png" alt="" className="h-8 w-8 rounded-lg" />
@@ -85,7 +85,7 @@ function IntentCard({ t, name, onLinked, onNotYou }: {
           </Notice>
         ) : null}
         <div className="flex items-center gap-2 text-xs text-muted">
-          <span className="h-px flex-1 bg-[#DCEBE8]" />{t.or}<span className="h-px flex-1 bg-[#DCEBE8]" />
+          <span className="h-px flex-1 bg-accent-track" />{t.or}<span className="h-px flex-1 bg-accent-track" />
         </div>
         <button type="button" disabled={pending} className={secondaryButton}
           onClick={() => start(async () => {

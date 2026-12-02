@@ -45,13 +45,13 @@ async function Feed({ params, searchParams, dict }: { params: PageProps<"/[lang]
   if (feed.follows.length === 0) {
     return (
       <div className="flex max-w-[760px] flex-col items-center gap-3 rounded-xl border border-line bg-card p-8 text-center">
-        <span className="text-[34px] text-[#D99A06]" aria-hidden="true">☆</span>
+        <span className="text-[34px] text-gold" aria-hidden="true">☆</span>
         <b className="text-base">{t.emptyTitle}</b>
         <span className="max-w-[460px] text-sm text-muted">{t.emptyBody}</span>
         <form action={`/${lang}/search`} className="mt-1.5 flex w-full max-w-[420px] gap-2">
           <input type="search" name="q" placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder}
             className="h-10 min-w-0 flex-1 rounded-lg border border-line-strong px-3 text-sm" />
-          <button className="h-10 rounded-lg bg-accent px-4 font-semibold text-white hover:bg-accent-strong">{t.search}</button>
+          <button className="h-10 rounded-lg bg-accent px-4 font-semibold text-on-accent hover:bg-accent-hover">{t.search}</button>
         </form>
       </div>
     );
@@ -91,15 +91,16 @@ async function Feed({ params, searchParams, dict }: { params: PageProps<"/[lang]
 
   const chip = (f: FeedFilter, label: string, dot?: boolean) => (
     <Link href={href(f)} aria-current={filter === f ? "page" : undefined}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] no-underline ${filter === f ? "border-ink bg-ink font-semibold text-white" : "border-line-strong bg-card text-ink"}`}>
+      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] no-underline ${filter === f ? "border-ink bg-ink font-semibold text-card" : "border-line-strong bg-card text-ink"}`}>
       {dot && <span className="h-2 w-2 rounded-full bg-[#F5C451] ring-1 ring-ink" aria-hidden="true" />}
       {label}
     </Link>
   );
+  const followLabel = feed.follows.length === 1 ? t.youFollowOne : t.youFollow.replace("{n}", String(feed.follows.length));
   const gt = { ...dict.games, title: t.title, room: dict.player.room, date: dict.player.date, placement: dict.placement };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+    <div className="flex flex-col gap-3">
       <section className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-2xl font-bold">{t.title}</h1>
@@ -108,6 +109,21 @@ async function Feed({ params, searchParams, dict }: { params: PageProps<"/[lang]
             {chip("events", t.events)}
             {chip("big", t.big, true)}
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2" aria-label={followLabel}>
+          <span className="mr-1 text-[13px] font-semibold text-muted">{followLabel}</span>
+          {feed.follows.map((f) => {
+            const r = f.rank4 ?? f.rank3;
+            return (
+              <span key={f.player_id} className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-card py-0.5 pr-1 pl-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/platforms/tenhou.png" alt="Tenhou" width={20} height={20} className="rounded-[5px]" />
+                <Link href={`/${lang}/tenhou/${encodeURIComponent(f.name)}`} className="max-w-[180px] truncate text-[13px] text-ink no-underline hover:underline">{f.name}</Link>
+                {r !== null && <span className="text-xs text-muted">{rankName(r)}</span>}
+                <FollowStar compact playerId={f.player_id} name={f.name} initial t={t} />
+              </span>
+            );
+          })}
         </div>
         <FeedGames rows={rows} lang={lang} gt={gt} empty={filter === "all" ? t.noGames : t.noFiltered}
           t={{ date: dict.player.date, room: dict.player.room, players: t.players, rank: t.rank, log: dict.games.log,
@@ -120,24 +136,6 @@ async function Feed({ params, searchParams, dict }: { params: PageProps<"/[lang]
         </div>
         <p className="text-xs text-muted">{t.fresh}</p>
       </section>
-      <aside className="flex flex-col gap-1 self-start rounded-xl border border-line bg-card p-4">
-        <b className="px-2 pb-1.5 text-[13px] text-muted">
-          {feed.follows.length === 1 ? t.youFollowOne : t.youFollow.replace("{n}", String(feed.follows.length))}
-        </b>
-        {feed.follows.map((f) => {
-          const r = f.rank4 ?? f.rank3;
-          return (
-            <div key={f.player_id} className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-ground">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/platforms/tenhou.png" alt="Tenhou" width={20} height={20} className="rounded-[5px]" />
-              <Link href={`/${lang}/tenhou/${encodeURIComponent(f.name)}`} className="min-w-0 flex-1 truncate text-[13px] text-ink no-underline hover:underline">{f.name}</Link>
-              {r !== null && <span className="text-xs text-muted">{rankName(r)}</span>}
-              <FollowStar compact playerId={f.player_id} name={f.name} initial t={t} />
-            </div>
-          );
-        })}
-        <span className="px-2 pt-2 text-xs text-muted">{t.sideNote}</span>
-      </aside>
     </div>
   );
 }

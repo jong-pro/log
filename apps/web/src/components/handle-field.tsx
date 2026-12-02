@@ -42,12 +42,12 @@ export function HandleField({ lang, initial, current, action, submitLabel, t, ne
   const shown: HandleStatus | "checking" | null =
     !value ? null : !HANDLE_RE.test(value) ? "invalid" : value === current ? null : live;
   const ok = HANDLE_RE.test(value) && (value === current || shown === "ok");
-  const color = shown === "ok" ? "text-accent-strong" : shown === "checking" ? "text-muted" : "text-[#9A3412]";
+  const color = shown === "ok" ? "text-accent-strong" : shown === "checking" ? "text-muted" : "text-neg";
   return (
     <form action={formAction} className="flex flex-col gap-2">
       <input type="hidden" name="lang" value={lang} />
       <label htmlFor="handle" className="text-sm font-semibold">{t.label}</label>
-      <div className={`flex h-11 items-center gap-0.5 rounded-lg border bg-card px-3 ${shown && shown !== "ok" && shown !== "checking" ? "border-[#E8590C]" : shown === "ok" ? "border-accent" : "border-line-strong"}`}>
+      <div className={`flex h-11 items-center gap-0.5 rounded-lg border bg-card px-3 ${shown && shown !== "ok" && shown !== "checking" ? "border-place-4" : shown === "ok" ? "border-accent" : "border-line-strong"}`}>
         <span className="text-muted">@</span>
         <input id="handle" name="handle" value={value} onChange={(e) => { setValue(e.target.value.trim()); setLive(null); }}
           autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={15} aria-describedby="handle-rules handle-state"

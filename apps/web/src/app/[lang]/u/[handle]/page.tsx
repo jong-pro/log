@@ -28,7 +28,7 @@ async function Profile({ params, dict }: { params: PageProps<"/[lang]/u/[handle]
   return (
     <>
       <header className="flex items-center gap-4">
-        <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-accent font-display text-[26px] font-bold text-white">
+        <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-accent font-display text-[26px] font-bold text-on-accent">
           {me.handle[0]!.toUpperCase()}
         </span>
         <div>
@@ -51,7 +51,7 @@ async function Profile({ params, dict }: { params: PageProps<"/[lang]/u/[handle]
                   avg !== null ? t.avgPlace.replace("{n}", avg.toFixed(2)) : null].filter(Boolean).join(" · ")}
               </span>
             </span>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${verified ? "bg-accent-soft text-accent-strong" : "bg-[#FFF4D6] text-[#7A5300]"}`}>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${verified ? "bg-accent-soft text-accent-strong" : "bg-warn-soft text-warn-ink"}`}>
               {verified ? dict.settings.verified : dict.settings.verifying}
             </span>
           </Link>

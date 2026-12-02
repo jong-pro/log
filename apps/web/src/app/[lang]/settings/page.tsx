@@ -92,7 +92,7 @@ async function Content({ params, searchParams, dict }: {
                   </b>
                   <span className="text-[13px] text-muted">{detailsOf(link)}</span>
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${link.status === "verified" ? "bg-accent-soft text-accent-strong" : "bg-[#FFF4D6] text-[#7A5300]"}`}>
+                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${link.status === "verified" ? "bg-accent-soft text-accent-strong" : "bg-warn-soft text-warn-ink"}`}>
                   {link.status === "verified" ? t.verified : t.verifying}
                 </span>
                 <details className="relative">
@@ -101,7 +101,7 @@ async function Content({ params, searchParams, dict }: {
                     <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="player" value={link.player_id} />
                     <p className="m-0">{t.unlinkConfirm.replace("{name}", link.name)}</p>
-                    <button className="self-start rounded-md bg-[#B42318] px-3 py-1.5 font-semibold text-white">{t.unlinkYes}</button>
+                    <button className="self-start rounded-md bg-danger px-3 py-1.5 font-semibold text-white">{t.unlinkYes}</button>
                   </form>
                 </details>
               </div>
@@ -110,7 +110,7 @@ async function Content({ params, searchParams, dict }: {
                 <div className="grid gap-3 md:grid-cols-3">
                   <div className="flex flex-col gap-1.5 rounded-lg bg-ground p-3">
                     <b className="text-sm">{t.logsTitle}</b>
-                    <div className="h-2 overflow-hidden rounded bg-[#E5E5E0]">
+                    <div className="h-2 overflow-hidden rounded bg-sunken">
                       <div className="h-full bg-accent" style={{ width: `${Math.min(100, (100 * link.logs) / NEEDED_LOGS)}%` }} />
                     </div>
                     <span className="text-xs text-muted">{t.logsProgress.replace("{n}", String(Math.min(link.logs, NEEDED_LOGS)))}</span>
@@ -163,8 +163,8 @@ async function Content({ params, searchParams, dict }: {
           <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
             <legend className="sr-only">{t.visLegend}</legend>
             {(["public", "private"] as const).map((v) => (
-              <label key={v} className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-line p-3.5 has-[:checked]:border-accent has-[:checked]:bg-[#F3FAF8]">
-                <input type="radio" name="visibility" value={v} defaultChecked={vis === v} className="mt-1 accent-[#0F6E66]" />
+              <label key={v} className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-line p-3.5 has-[:checked]:border-accent has-[:checked]:bg-accent-wash">
+                <input type="radio" name="visibility" value={v} defaultChecked={vis === v} className="mt-1 accent-accent" />
                 <span className="text-sm">
                   <b>{t[v]}</b>
                   {v === "public" && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-strong">{t.publicDefault}</span>}

@@ -16,7 +16,7 @@ export default async function Home() {
         <div className="flex gap-2">
           <input id="q" name="q" type="search" required placeholder={dict.home.searchPlaceholder}
             className="h-11 flex-1 rounded-lg border border-line-strong bg-card px-3.5 text-sm" />
-          <button type="submit" className="h-11 rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong">
+          <button type="submit" className="h-11 rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover">
             {dict.home.searchSubmit}
           </button>
         </div>

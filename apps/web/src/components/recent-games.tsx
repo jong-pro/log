@@ -49,9 +49,9 @@ export interface RecentGamesText {
 
 export const placeBadge = [
   "bg-place-1 text-white",
-  "bg-place-2 text-ink",
-  "bg-place-3 text-ink",
-  "bg-place-4 text-ink",
+  "bg-place-2 text-[#15171C]",
+  "bg-place-3 text-[#15171C]",
+  "bg-place-4 text-[#15171C]",
 ];
 
 const iconBox = "inline-flex h-8 w-8 items-center justify-center rounded-lg";
@@ -66,11 +66,11 @@ export function LogIcon({ log, t }: { log: GameView["log"]; t: RecentGamesText }
       <path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L13 13.6l-3.6.9.9-3.6z" />
     </svg>
   );
-  const grey = `${iconBox} bg-[#F1F1EC] text-[#A3A7AF]`;
+  const grey = `${iconBox} bg-sunken text-faint`;
   if (log.kind === "view") {
     return (
       <a href={log.href} target="_blank" rel="noopener noreferrer" title={t.viewReplay} aria-label={t.viewReplay}
-        className={`${iconBox} bg-accent-soft text-accent-strong hover:bg-accent hover:text-white`}>
+        className={`${iconBox} bg-accent-soft text-accent-strong hover:bg-accent hover:text-on-accent`}>
         {icon}
       </a>
     );
@@ -83,9 +83,9 @@ export function LogIcon({ log, t }: { log: GameView["log"]; t: RecentGamesText }
 }
 
 const bigStyle: Record<BigView["cls"], string> = {
-  1: "border-[#F1C98C] bg-[#FDF0DC] text-[#8A4B0B]",
-  2: "border-[#F0A882] bg-[#FCE3D6] text-[#9A3412]",
-  3: "border-ink bg-ink text-[#F5C451]",
+  1: "border-gold-line bg-baiman text-gold-ink",
+  2: "border-san-line bg-san text-neg",
+  3: "border-[#15171C] bg-[#15171C] text-[#F5C451] dark:border-gold-line",
 };
 
 /**
@@ -110,7 +110,7 @@ export function BigBadge({ big }: { big: BigView }) {
       </button>
       {at && (
         <div role="tooltip" style={{ left: at.left, top: at.top }}
-          className="fixed z-50 flex w-max max-w-[360px] flex-col gap-2 rounded-md bg-ink px-2.5 py-1.5 text-xs leading-relaxed whitespace-normal text-white shadow-lg">
+          className="fixed z-50 flex w-max max-w-[360px] flex-col gap-2 rounded-md bg-ink px-2.5 py-1.5 text-xs leading-relaxed whitespace-normal text-card shadow-lg">
           {big.lines.map((hand, i) => (
             <div key={i}>{hand.map((line, j) => <div key={j} className={j === 0 ? "font-semibold" : ""}>{line}</div>)}</div>
           ))}
@@ -137,7 +137,7 @@ export function useLocalFormat(lang: string) {
 
 export type Mark = "me" | "follow" | null;
 
-const markCell: Record<Exclude<Mark, null>, string> = { me: "bg-accent-soft", follow: "bg-[#FDF6E7]" };
+const markCell: Record<Exclude<Mark, null>, string> = { me: "bg-accent-soft", follow: "bg-gold-soft" };
 
 /** Players in finishing order, 2×2, with ±pt and big-hand badges (D-064). Marked cells get a highlight and a placement-coloured number. */
 export function PlayerGrid({ players, mark, lang, t }: {
@@ -159,7 +159,7 @@ export function PlayerGrid({ players, mark, lang, t }: {
                 {i + 1}
               </span>
             ) : (
-              <span className="text-center font-display text-[11px] text-[#A3A7AF]">{i + 1}</span>
+              <span className="text-center font-display text-[11px] text-faint">{i + 1}</span>
             )}
             {isTenhouGuest(p.name) ? (
               <span className="truncate text-muted" title={t.guest}>{p.name}</span>
@@ -169,7 +169,7 @@ export function PlayerGrid({ players, mark, lang, t }: {
                 {p.name}
               </Link>
             )}
-            <span className={`text-right font-display tabular-nums ${m ? "font-bold" : "font-medium"} ${p.pt >= 0 ? "text-accent-strong" : "text-[#9A3412]"}`}>
+            <span className={`text-right font-display tabular-nums ${m ? "font-bold" : "font-medium"} ${p.pt >= 0 ? "text-accent-strong" : "text-neg"}`}>
               {signed(p.pt)}
             </span>
             {p.big ? <BigBadge big={p.big} /> : <span />}
@@ -234,7 +234,7 @@ export function RecentGames({ recent, events, bigs, me, lang, t }: {
                 ? `${t.rawScores}: ${g.players.map((p) => `${p.name} ${p.score!.toLocaleString(lang)}`).join(" · ")}`
                 : undefined;
               return (
-                <tr key={g.key} className={`border-b border-line align-top last:border-0 ${g.event === "promotion" ? "bg-[#F2F5FD]" : g.event === "demotion" ? "bg-[#FFF6F0]" : ""}`}>
+                <tr key={g.key} className={`border-b border-line align-top last:border-0 ${g.event === "promotion" ? "bg-promote-soft" : g.event === "demotion" ? "bg-orange-soft" : ""}`}>
                   <td className="px-4 py-2.5 whitespace-nowrap text-muted" title={`${t.jst}: ${fmt(g.startedAt, "Asia/Tokyo")}`}>
                     {fmt(g.startedAt)}
                   </td>
@@ -248,13 +248,13 @@ export function RecentGames({ recent, events, bigs, me, lang, t }: {
                         ? <span className="text-muted" title={t.pending}>—</span>
                         : <b className="font-display">{g.rank ?? "—"}</b>}
                       {g.delta !== null && (
-                        <span className={`font-display font-semibold tabular-nums ${g.delta > 0 ? "text-accent-strong" : g.delta < 0 ? "text-[#9A3412]" : "text-muted"}`}>
+                        <span className={`font-display font-semibold tabular-nums ${g.delta > 0 ? "text-accent-strong" : g.delta < 0 ? "text-neg" : "text-muted"}`}>
                           {g.delta > 0 ? `+${g.delta}` : g.delta === 0 ? "±0" : g.delta}
                         </span>
                       )}
                     </div>
                     {g.eventLabel && (
-                      <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${g.event === "promotion" ? "bg-place-1 text-white" : "bg-place-4 text-ink"}`}>
+                      <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${g.event === "promotion" ? "bg-place-1 text-white" : "bg-place-4 text-[#15171C]"}`}>
                         {g.eventLabel}
                       </span>
                     )}

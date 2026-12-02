@@ -21,7 +21,7 @@ the artifact link won't follow, so re-create the canvas from these files.
 | `project/BigHands.dc.html` | Recent games: 2×2 player grid with Baiman / Sanbaiman / Yakuman badges — proposed |
 | `project/Claim.dc.html` | “Is this you?” banner on unclaimed player pages; claim intent carried through sign-up — proposed |
 | `project/Following.dc.html` | Follow players (★ on the player page), “Following” nav link, news feed of followed players' games — approved (D-068) |
-| `project/Nav.dc.html` | Header: @handle button with user menu (icons; settings, language, theme, sign out), dark mode — proposed |
+| `project/Nav.dc.html` | Header: @handle button with user menu (icons; settings, language, theme, sign out), dark mode — approved (D-069) |
 | `assets/` | Uploaded image assets (platform icons) referenced by the artboards |
 
 ### Asset map

@@ -53,7 +53,7 @@ export function PlayerStats({ stats, t, lang, modeLabel, submitHref }: {
           <div role="group" aria-label={t.mode} className="flex overflow-hidden rounded-lg border border-line text-sm">
             {stats.map((x) => (
               <button key={x.players} type="button" aria-pressed={x.players === mode} onClick={() => setMode(x.players)}
-                className={`h-9 px-3.5 ${x.players === mode ? "bg-ink font-semibold text-white" : "bg-card"}`}>
+                className={`h-9 px-3.5 ${x.players === mode ? "bg-ink font-semibold text-card" : "bg-card"}`}>
                 {modeLabel[x.players]}
               </button>
             ))}
@@ -75,13 +75,13 @@ export function PlayerStats({ stats, t, lang, modeLabel, submitHref }: {
             const label = t.labels[key as keyof T["labels"]] ?? key;
             const tip = t.tips[key as keyof T["tips"]];
             return (
-              <div key={key} className="flex flex-col gap-1.5 border-b border-[#F0F0EC] py-2.5" title={tip}>
+              <div key={key} className="flex flex-col gap-1.5 border-b border-line-soft py-2.5" title={tip}>
                 <div className="flex justify-between gap-3 text-sm">
                   <dt>{label}</dt>
                   <dd className="m-0 font-display font-semibold tabular-nums">{f.value}</dd>
                 </div>
                 {f.pct !== undefined && (
-                  <div className="relative h-1.5 rounded-sm bg-[#EEEEEA]">
+                  <div className="relative h-1.5 rounded-sm bg-sunken">
                     <div className="absolute inset-y-0 left-0 rounded-sm bg-accent" style={{ width: `${Math.min(f.pct, 100)}%` }} />
                   </div>
                 )}

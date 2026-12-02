@@ -36,17 +36,17 @@ export function ClaimBanner({ href, playerId, t }: {
     }
   };
   return (
-    <div className="flex flex-wrap items-center gap-3.5 rounded-[10px] border border-[#BFE0DA] bg-[#F3FAF8] px-4 py-3.5">
+    <div className="flex flex-wrap items-center gap-3.5 rounded-[10px] border border-accent-line bg-accent-wash px-4 py-3.5">
       <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-lg font-bold text-accent-strong">?</span>
       <div className="flex min-w-[220px] flex-1 flex-col gap-0.5">
         <b className="text-[15px]">{t.title}</b>
         <span className="text-[13px] text-muted">{t.body}</span>
       </div>
-      <a href={href} className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-white no-underline hover:bg-accent-strong hover:text-white">
+      <a href={href} className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent">
         {t.cta}
       </a>
       <button type="button" onClick={dismiss} aria-label={t.dismiss} title={t.dismiss}
-        className="border-0 bg-transparent p-1 text-lg leading-none text-[#A3A7AF] hover:text-ink">×</button>
+        className="border-0 bg-transparent p-1 text-lg leading-none text-faint hover:text-ink">×</button>
     </div>
   );
 }

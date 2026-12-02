@@ -14,7 +14,7 @@ async function Step({ params, dict }: { params: PageProps<"/[lang]/welcome/priva
   const t = dict.welcome;
   const current = account.profile?.log_visibility ?? "public";
   const option = (value: "public" | "private", title: string, desc: string, badge?: string) => (
-    <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-line px-3.5 py-3 has-[:checked]:border-accent has-[:checked]:bg-[#F3FAF8]">
+    <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-line px-3.5 py-3 has-[:checked]:border-accent has-[:checked]:bg-accent-wash">
       <input type="radio" name="visibility" value={value} defaultChecked={current === value} className="mt-1 accent-accent" />
       <span>
         <b className="text-sm">{title}</b>

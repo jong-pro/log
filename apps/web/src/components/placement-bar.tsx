@@ -1,4 +1,4 @@
-const segment = ["bg-place-1 text-white", "bg-place-2 text-ink", "bg-place-3 text-ink", "bg-place-4 text-ink"];
+const segment = ["bg-place-1 text-white", "bg-place-2 text-[#15171C]", "bg-place-3 text-[#15171C]", "bg-place-4 text-[#15171C]"];
 
 /** Horizontal stacked bar of placement rates (percentages summing to ~100). */
 export function PlacementBar({ rates, labels }: { rates: number[]; labels: string[] }) {

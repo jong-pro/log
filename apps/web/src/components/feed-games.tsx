@@ -105,13 +105,13 @@ export function FeedGames({ rows, lang, t, gt, empty }: {
                           {g.who.length > 1 && <b className="max-w-[110px] truncate font-display">{w.name}</b>}
                           {w.pending ? <span className="text-muted" title={gt.pending}>—</span> : <b className="font-display">{w.rank ?? "—"}</b>}
                           {w.delta !== null && (
-                            <span className={`font-display font-semibold tabular-nums ${w.delta > 0 ? "text-accent-strong" : w.delta < 0 ? "text-[#9A3412]" : "text-muted"}`}>
+                            <span className={`font-display font-semibold tabular-nums ${w.delta > 0 ? "text-accent-strong" : w.delta < 0 ? "text-neg" : "text-muted"}`}>
                               {deltaText(w.delta)}
                             </span>
                           )}
                         </span>
                         {w.eventLabel && (
-                          <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${w.event === "promotion" ? "bg-place-1 text-white" : "bg-place-4 text-ink"}`}>
+                          <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${w.event === "promotion" ? "bg-place-1 text-white" : "bg-place-4 text-[#15171C]"}`}>
                             {w.eventLabel}
                           </span>
                         )}

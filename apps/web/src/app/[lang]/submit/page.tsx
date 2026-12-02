@@ -22,11 +22,11 @@ interface Submission {
 }
 
 const pill = {
-  queued: "bg-[#F1F1EC] text-muted",
+  queued: "bg-sunken text-muted",
   stored: "bg-accent-soft text-accent-strong",
-  failed: "bg-[#FEF2F2] text-[#991B1B]",
-  rejected: "bg-[#FFF1E6] text-[#9A3412]",
-  not_in_game: "bg-[#FFF4D6] text-[#7A5300]",
+  failed: "bg-danger-soft text-danger-ink",
+  rejected: "bg-orange-soft text-neg",
+  not_in_game: "bg-warn-soft text-warn-ink",
 };
 
 function room(s: Submission, lang: string): string {
@@ -42,7 +42,7 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
     return (
       <section className="flex max-w-[560px] flex-col gap-3 rounded-xl border border-line bg-card p-6">
         <p className="m-0 text-sm text-muted">{t.signInFirst}</p>
-        <Link href={`/${lang}/signin?next=/${lang}/submit`} className="self-start rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white no-underline">
+        <Link href={`/${lang}/signin?next=/${lang}/submit`} className="self-start rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent no-underline">
           {dict.nav.signIn}
         </Link>
       </section>
@@ -84,7 +84,7 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.log_id} className="border-t border-[#F0F0EC]">
+                    <tr key={r.log_id} className="border-t border-line-soft">
                       <td className="p-2 whitespace-nowrap text-muted">{r.started_at ? fmtDate(r.started_at) : "—"}</td>
                       <td className="p-2 whitespace-nowrap">{room(r, lang)}</td>
                       <td className="max-w-[260px] truncate p-2 font-mono text-xs">{r.log_id}</td>
@@ -118,7 +118,7 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
                     <span>Tenhou {c.players === 4 ? dict.player.fourP : dict.player.threeP}</span>
                     <b className="tabular-nums">{c.full_games} / {c.games}</b>
                   </div>
-                  <div className="h-2 overflow-hidden rounded bg-[#EEEEEA]">
+                  <div className="h-2 overflow-hidden rounded bg-sunken">
                     <div className="h-full bg-accent" style={{ width: `${(100 * c.full_games) / Math.max(c.games, 1)}%` }} />
                   </div>
                 </div>
@@ -133,9 +133,9 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
           )}
           <p className="m-0 text-xs text-muted">{t.coverageNote}</p>
         </section>
-        <section className="flex flex-col gap-2 rounded-xl bg-ink p-5 text-white">
+        <section className="flex flex-col gap-2 rounded-xl bg-ink p-5 text-card">
           <h2 className="m-0 font-display text-base font-semibold">{t.extensionTitle}</h2>
-          <p className="m-0 text-[13px] leading-relaxed text-[#D4D6DB]">{t.extensionText}</p>
+          <p className="m-0 text-[13px] leading-relaxed text-faint-2">{t.extensionText}</p>
         </section>
       </aside>
     </div>

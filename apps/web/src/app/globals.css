@@ -13,6 +13,31 @@
   --color-accent-strong: #0a4f49;
   --color-accent-soft: #e3f2ef;
   --color-tile: #c2410c;
+  --color-accent-hover: #0a4f49;
+  --color-on-accent: #ffffff;
+  --color-accent-wash: #f3faf8;
+  --color-accent-line: #bfe0da;
+  --color-accent-track: #dcebe8;
+  --color-faint: #a3a7af;
+  --color-faint-2: #d4d6db;
+  --color-sunken: #f1f1ec;
+  --color-line-soft: #f0f0ec;
+  --color-neg: #9a3412;
+  --color-gold: #d99a06;
+  --color-gold-ink: #8a4b0b;
+  --color-gold-line: #f1c98c;
+  --color-gold-soft: #fdf6e7;
+  --color-warn-ink: #7a5300;
+  --color-warn-soft: #fff4d6;
+  --color-danger: #b42318;
+  --color-danger-ink: #991b1b;
+  --color-danger-soft: #fef2f2;
+  --color-orange-ink: #7c2d12;
+  --color-orange-soft: #fff1e6;
+  --color-promote-soft: #f2f5fd;
+  --color-baiman: #fdf0dc;
+  --color-san: #fce3d6;
+  --color-san-line: #f0a882;
 
   /* Placement colours: colour-blind-safe, differ in lightness. */
   --color-place-1: #1e3a8a;
@@ -24,6 +49,51 @@
   --font-display: var(--font-grotesk), var(--font-noto-jp), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  /* Dark theme deferred; keep light palette for now. */
+/* Dark theme (D-069): follows the system unless the user picked Light or Dark (html[data-theme], set before
+   first paint from the ar_theme cookie by the inline script in the layout). */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@layer base {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-ground: #101214;
+    --color-card: #181b1f;
+    --color-ink: #e8e9eb;
+    --color-muted: #9aa0a9;
+    --color-line: #2a2e34;
+    --color-line-strong: #3a3f46;
+    --color-accent: #3fb5a8;
+    --color-accent-strong: #7fd8cd;
+    --color-accent-soft: #123430;
+    --color-accent-hover: #5cc9bc;
+    --color-on-accent: #0b1f1d;
+    --color-tile: #f08a4b;
+    --color-place-1: #3b5bdb;
+    --color-place-2: #74a0f5;
+    --color-place-3: #8a8f99;
+    --color-place-4: #f0762e;
+    --color-accent-wash: #12302c;
+    --color-accent-line: #24524c;
+    --color-accent-track: #24302e;
+    --color-faint: #6b717a;
+    --color-faint-2: #4a4f57;
+    --color-sunken: #22262b;
+    --color-line-soft: #22262b;
+    --color-neg: #f59e7a;
+    --color-gold: #f5c451;
+    --color-gold-ink: #f5c98c;
+    --color-gold-line: #5a4a22;
+    --color-gold-soft: #2e2614;
+    --color-warn-ink: #f5d27a;
+    --color-warn-soft: #2e2614;
+    --color-danger: #e5484d;
+    --color-danger-ink: #fca5a5;
+    --color-danger-soft: #3a1a1a;
+    --color-orange-ink: #fdba8c;
+    --color-orange-soft: #33200f;
+    --color-promote-soft: #1a2238;
+    --color-baiman: #3a2a12;
+    --color-san: #3a1e14;
+    --color-san-line: #7a3a1e;
+  }
 }

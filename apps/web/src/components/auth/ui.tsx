@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export const inputClass =
   "h-11 rounded-lg border border-line-strong bg-card px-3 font-normal outline-none focus:border-accent focus:ring-2 focus:ring-accent/30";
 export const primaryButton =
-  "h-11 rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-60";
+  "h-11 rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60";
 export const secondaryButton =
   "h-11 rounded-lg border border-line-strong bg-card px-4 text-sm font-semibold text-ink hover:bg-ground disabled:opacity-60";
 
@@ -15,8 +15,8 @@ export function Notice({ tone, children }: { tone: "info" | "warn" | "error" | "
   const cls = {
     info: "bg-accent-soft text-accent-strong",
     ok: "bg-accent-soft text-accent-strong",
-    warn: "bg-[#FFF7ED] text-[#7C2D12]",
-    error: "bg-[#FEF2F2] text-[#991B1B]",
+    warn: "bg-orange-soft text-orange-ink",
+    error: "bg-danger-soft text-danger-ink",
   }[tone];
   return (
     <p role={tone === "error" ? "alert" : "status"} className={`m-0 rounded-lg px-3 py-2.5 text-sm ${cls}`}>

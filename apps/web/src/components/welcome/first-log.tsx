@@ -52,7 +52,7 @@ export function FirstLog({ t, onDone, onSubmitted, submitLabel, source, linkHref
       <textarea id="logs" rows={3} value={text} disabled={locked} placeholder={locked ? t.logsLocked : undefined}
         aria-describedby={locked ? "logs-locked" : undefined}
         onChange={(e) => { setText(e.target.value); setResult(null); }}
-        className={`${inputClass} h-auto py-3 font-mono text-[13px] leading-relaxed disabled:cursor-not-allowed disabled:bg-[#F1F1EC] disabled:text-muted`} />
+        className={`${inputClass} h-auto py-3 font-mono text-[13px] leading-relaxed disabled:cursor-not-allowed disabled:bg-sunken disabled:text-muted`} />
       {locked && <span id="logs-locked" className="sr-only">{t.logsLocked}</span>}
       {rows.length > 0 ? (
         <div className="overflow-x-auto">
@@ -65,10 +65,10 @@ export function FirstLog({ t, onDone, onSubmitted, submitLabel, source, linkHref
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={i} className="border-t border-[#F0F0EC]">
+                <tr key={i} className="border-t border-line-soft">
                   <td className="max-w-[280px] truncate p-2 font-mono text-xs">{r.id ?? r.line}</td>
                   <td className="p-2">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ok.has(r.status) ? "bg-accent-soft text-accent-strong" : "bg-[#FFF1E6] text-[#9A3412]"}`}>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ok.has(r.status) ? "bg-accent-soft text-accent-strong" : "bg-orange-soft text-neg"}`}>
                       {t.status[r.status as keyof T["status"]] ?? r.status}
                     </span>
                   </td>

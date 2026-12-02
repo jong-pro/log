@@ -438,5 +438,16 @@
     "today": "Today, {time}",
     "yesterday": "Yesterday, {time}",
     "fresh": "New games appear as Tenhou's results come in (about every 20 minutes). Reload to update."
+  },
+  "menu": {
+    "open": "Account menu",
+    "prefs": "Language and theme",
+    "myPage": "My page",
+    "chooseHandle": "Choose a handle",
+    "language": "Language",
+    "theme": "Theme",
+    "system": "Match system",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

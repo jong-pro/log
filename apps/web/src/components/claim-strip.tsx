@@ -8,7 +8,7 @@ export function ClaimStrip({ text, notNow }: { text: string; notNow: string }) {
   const [hidden, setHidden] = useState(false);
   if (hidden) return null;
   return (
-    <div className="flex items-center gap-2.5 rounded-lg border border-[#BFE0DA] bg-[#F3FAF8] px-3 py-2.5 text-[13px]">
+    <div className="flex items-center gap-2.5 rounded-lg border border-accent-line bg-accent-wash px-3 py-2.5 text-[13px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/platforms/tenhou.png" alt="" className="h-[22px] w-[22px] rounded-[5px]" />
       <span className="flex-1">{text}</span>

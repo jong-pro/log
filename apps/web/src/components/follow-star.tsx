@@ -29,10 +29,10 @@ export function FollowStar({ playerId, name, initial, signInHref, compact, t }: 
   const [pending, start] = useTransition();
   const tip = (on ? t.unfollowTip : t.followTip).replace("{name}", name);
   const box = compact
-    ? `inline-flex h-7 w-7 items-center justify-center rounded-md text-base ${on ? "text-[#D99A06]" : "text-[#A3A7AF]"} hover:bg-ground`
-    : `inline-flex h-10 w-10 items-center justify-center rounded-[10px] border text-xl ${on ? "border-[#F1C98C] bg-[#FDF6E7] text-[#D99A06]" : "border-line-strong bg-card text-[#A3A7AF] hover:text-ink"}`;
+    ? `inline-flex h-7 w-7 items-center justify-center rounded-md text-base ${on ? "text-gold" : "text-faint"} hover:bg-ground`
+    : `inline-flex h-10 w-10 items-center justify-center rounded-[10px] border text-xl ${on ? "border-gold-line bg-gold-soft text-gold" : "border-line-strong bg-card text-faint hover:text-ink"}`;
   const label = !compact && (
-    <span className={`text-[13px] ${on ? "font-semibold text-[#8A4B0B]" : "text-muted"}`}>{on ? t.following : t.follow}</span>
+    <span className={`text-[13px] ${on ? "font-semibold text-gold-ink" : "text-muted"}`}>{on ? t.following : t.follow}</span>
   );
   if (signInHref) {
     return (
@@ -62,7 +62,7 @@ export function FollowStar({ playerId, name, initial, signInHref, compact, t }: 
           {on ? "★" : "☆"}
         </button>
       </span>
-      {error && <span role="alert" className="text-xs text-[#9A3412]">{error}</span>}
+      {error && <span role="alert" className="text-xs text-neg">{error}</span>}
     </span>
   );
 }

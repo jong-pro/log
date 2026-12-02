@@ -57,7 +57,7 @@ export function SignInForm({ lang, next, initialMode, initialError, t }: {
         <h1 className="mb-1 font-display text-2xl font-bold">{mode === "signup" ? t.signUpTitle : t.signInTitle}</h1>
         <p className="m-0 text-sm text-muted">{t.intro}</p>
       </div>
-      <div role="tablist" className="flex gap-1 rounded-[10px] bg-[#F1F1EC] p-1">
+      <div role="tablist" className="flex gap-1 rounded-[10px] bg-sunken p-1">
         <button type="button" role="tab" aria-selected={mode === "signin"} className={tab("signin")} onClick={() => setMode("signin")}>
           {t.tabSignIn}
         </button>
