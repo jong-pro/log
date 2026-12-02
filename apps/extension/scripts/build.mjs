@@ -3,7 +3,7 @@
 import { build } from "esbuild";
 import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 
-const base = new URL(process.env.ANYRIICHI_BASE ?? "https://anyriichi.vercel.app").origin;
+const base = new URL(process.env.ANYRIICHI_BASE ?? "https://anyriichi.com").origin;
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const dist = new URL("../dist/", import.meta.url).pathname;
 
