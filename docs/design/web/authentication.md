@@ -36,7 +36,7 @@ See [browser-extension](../extension/browser-extension.md) (Q-050).
 
 ## Implementation (2026-11-30)
 - **Supabase Auth config** is versioned in `supabase/config.toml` (`[auth]`, `[auth.external.google|discord]`, secrets via
-  `env(...)` from `.env`) and pushed with `npx supabase@2.122.1 config push` (2.62.10 fails on `db_max_pool_size_unit`).
+  `env(...)` from `.env`); check with `npx supabase@3.5.0 config diff --remote <ref>`, then `config push --remote <ref>` (CLI 3.5.0; `config.toml` migrated to its schema 2026-12-02).
   Site URL `https://anyriichi.com` (D-067); redirect allow-list: localhost, `anyriichi.com`, the old `anyriichi.vercel.app` and `anyriichi-*-joshk0.vercel.app` previews.
   Email confirmation on, password ≥ 8, no MFA (D-010).
 - **Web:** `@supabase/ssr` cookie sessions. `proxy.ts` refreshes the session only when an `sb-` cookie is present (anonymous

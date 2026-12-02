@@ -23,7 +23,7 @@ anyRiichi is a web app that aggregates riichi mahjong game records across platfo
 
 ## Commands
 `make install | dev | test | check | worker-run` (see README). pnpm runs via corepack — use `make` or
-`COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm …`, not a bare `pnpm`. Supabase CLI: `npx supabase@2.62.10 …`.
+`COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm …`, not a bare `pnpm`. Supabase CLI: `npx supabase@3.5.0 …` (hosted commands need `--remote`; preview config changes with `config diff --remote <ref>` before `config push`).
 Next.js is v16: read `apps/web/node_modules/next/dist/docs/` before writing web code.
 Log detection lives in two implementations (TS `packages/shared`, Go `worker/internal/logref`) sharing
 `packages/shared/testdata/log-refs.json` — change both together. Same for rules (±pt, rank points):

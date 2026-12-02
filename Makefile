@@ -43,7 +43,7 @@ sqlc:
 
 # Apply supabase/migrations to the linked hosted project.
 db-push:
-	npx -y supabase@2.62.10 db push
+	npx -y supabase@3.5.0 db push --remote
 
 # Copy shared rules JSON into the Go module (go:embed cannot reach outside worker/).
 rules-sync:
