@@ -10,13 +10,11 @@ import { PlayerStats } from "@/components/player-stats";
 import { isTenhouGuest } from "@/lib/tenhou-guest";
 import { RoomFilterBar } from "@/components/room-filter";
 import { RecentGames, type GameView } from "@/components/recent-games";
+import { roomLabel } from "@/lib/room-label";
 
 
 function room(r: GameRow["games"]["rulesets"], dict: Dictionary): string {
-  const players = r.players === 4 ? dict.player.fourP : dict.player.threeP;
-  const lobby = dict.lobby[r.lobby as keyof Dictionary["lobby"]] ?? r.lobby;
-  const length = r.length === "south" ? dict.player.south : dict.player.east;
-  return `${players} ${lobby} ${length}${r.speed !== "normal" ? ` (${dict.player.fast})` : ""}`;
+  return roomLabel(r, dict);
 }
 
 const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));

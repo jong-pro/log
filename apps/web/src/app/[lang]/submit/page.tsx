@@ -4,6 +4,7 @@ import { getDictionary, type Dictionary } from "../dictionaries";
 import { getAccount, hasLinkedTenhou } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
 import { rest } from "@/lib/supabase-rest";
+import { roomLabel } from "@/lib/room-label";
 import type { DetailedStats } from "@/lib/tenhou-data";
 import { RefreshWhilePending, SubmitBox } from "@/components/submit/submit-box";
 
@@ -30,9 +31,7 @@ const pill = {
 
 function room(s: Submission, dict: Dictionary): string {
   if (!s.players) return "—";
-  const lobby = dict.lobby[s.lobby as keyof Dictionary["lobby"]] ?? s.lobby;
-  const length = s.length === "south" ? dict.player.south : dict.player.east;
-  return `${s.players === 4 ? dict.player.fourP : dict.player.threeP} ${lobby} ${length}${s.speed && s.speed !== "normal" ? ` (${dict.player.fast})` : ""}`;
+  return roomLabel({ players: s.players, lobby: s.lobby ?? "", length: s.length ?? "", speed: s.speed }, dict);
 }
 
 async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["params"]; dict: Dictionary }) {
