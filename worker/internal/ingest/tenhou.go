@@ -57,6 +57,8 @@ type TenhouConfig struct {
 	ArchiveSince time.Time
 	// MinArchiveInterval is the minimum time between complete archive runs, persisted across restarts.
 	MinArchiveInterval time.Duration
+	// ReplayBudget caps one ReplayRanks run (the rest stays queued for the next run, D-070). Zero: no cap.
+	ReplayBudget time.Duration
 }
 
 type Tenhou struct {
@@ -235,7 +237,7 @@ func (t *Tenhou) syncArchive(ctx context.Context) error {
 			}
 			return fmt.Errorf("archive %s: %w", f.Name, err)
 		}
-		n, skipped, _, err := t.ingestResults(ctx, kind, day, strings.HasSuffix(f.Name, ".html.gz"), body, false)
+		n, skipped, _, err := t.ingestResults(ctx, kind, day, strings.HasSuffix(f.Name, ".html.gz"), body, false, true)
 		if err != nil {
 			return fmt.Errorf("archive %s: %w", f.Name, err)
 		}
@@ -244,6 +246,12 @@ func (t *Tenhou) syncArchive(ctx context.Context) error {
 		}
 		t.log.Info("tenhou archive file ingested", "file", f.Name, "games", n, "skipped", skipped)
 	}
+	// The run is complete: replay each player it touched once, from the backlog (D-070).
+	released, err := t.q.ReleaseDeferredReplays(ctx)
+	if err != nil {
+		return fmt.Errorf("release deferred replays: %w", err)
+	}
+	t.log.Info("tenhou archive sync complete", "replays_released", released)
 	st, _ := json.Marshal(pollState{At: t.now()})
 	if err := t.q.SetWorkerState(ctx, db.SetWorkerStateParams{Key: stateLastArchive, Value: st}); err != nil {
 		return fmt.Errorf("write archive state: %w", err)
@@ -271,13 +279,15 @@ func (t *Tenhou) ingestFile(ctx context.Context, f tenhou.RawFile) error {
 // IngestResults upserts every game in one scb/scc file body (one transaction, one round trip per
 // batch). It returns games ingested, lines skipped and full logs newly queued.
 func (t *Tenhou) IngestResults(ctx context.Context, kind string, hour time.Time, htmlFile bool, body []byte) (n, skipped, queued int, err error) {
-	return t.ingestResults(ctx, kind, hour, htmlFile, body, t.cfg.FetchHououLogs)
+	return t.ingestResults(ctx, kind, hour, htmlFile, body, t.cfg.FetchHououLogs, false)
 }
 
 // summaryBatch caps statements per round trip (daily archive files hold ~30k games).
 const summaryBatch = 2000
 
-func (t *Tenhou) ingestResults(ctx context.Context, kind string, hour time.Time, htmlFile bool, body []byte, queueLogs bool) (n, skipped, queued int, err error) {
+// deferReplay (archive ingest): park the touched players' rank replay until the archive run completes, so a
+// long backfill replays each player once instead of after every daily file (D-070).
+func (t *Tenhou) ingestResults(ctx context.Context, kind string, hour time.Time, htmlFile bool, body []byte, queueLogs, deferReplay bool) (n, skipped, queued int, err error) {
 	var params []db.UpsertTenhouSummaryParams
 	var logIDs []string
 	sc := bufio.NewScanner(bytes.NewReader(body))
@@ -305,7 +315,7 @@ func (t *Tenhou) ingestResults(ctx context.Context, kind string, hour time.Time,
 	t.writeMu.Lock()
 	defer t.writeMu.Unlock()
 	for attempt := 1; ; attempt++ {
-		queued, err = t.writeResults(ctx, params, logIDs, queueLogs)
+		queued, err = t.writeResults(ctx, params, logIDs, queueLogs, deferReplay)
 		if err == nil || attempt == 3 || !retryable(err) {
 			break
 		}
@@ -329,7 +339,7 @@ func retryable(err error) bool {
 }
 
 // writeResults upserts parsed result lines (and optionally queues their logs) in one transaction.
-func (t *Tenhou) writeResults(ctx context.Context, params []db.UpsertTenhouSummaryParams, logIDs []string, queueLogs bool) (queued int, err error) {
+func (t *Tenhou) writeResults(ctx context.Context, params []db.UpsertTenhouSummaryParams, logIDs []string, queueLogs, deferReplay bool) (queued int, err error) {
 	tx, err := t.pool.Begin(ctx)
 	if err != nil {
 		return 0, err
@@ -354,7 +364,7 @@ func (t *Tenhou) writeResults(ctx context.Context, params []db.UpsertTenhouSumma
 	if batchErr != nil {
 		return 0, batchErr
 	}
-	if err := qtx.QueueRankReplayForGames(ctx, gameIDs); err != nil {
+	if err := qtx.QueueRankReplayForGames(ctx, db.QueueRankReplayForGamesParams{GameIds: gameIDs, Deferred: deferReplay}); err != nil {
 		return 0, err
 	}
 	if queueLogs {
@@ -514,7 +524,7 @@ func (t *Tenhou) storeLog(ctx context.Context, logID string, l *tenhou.Log, raw 
 	if err != nil {
 		return 0, fmt.Errorf("upsert game: %w", err)
 	}
-	if err := qtx.QueueRankReplayForGames(ctx, []int64{gameID}); err != nil {
+	if err := qtx.QueueRankReplayForGames(ctx, db.QueueRankReplayForGamesParams{GameIds: []int64{gameID}}); err != nil {
 		return 0, err
 	}
 	if err := qtx.DeleteHands(ctx, gameID); err != nil {

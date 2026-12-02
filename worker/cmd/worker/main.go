@@ -98,6 +98,7 @@ func main() {
 			FetchHououLogs:     cfg.TenhouFetchHououLogs,
 			ArchiveSince:       cfg.TenhouArchiveSince,
 			MinArchiveInterval: 20 * time.Hour,
+			ReplayBudget:       cfg.TenhouReplayBudget,
 		})
 		// One full-log fetch at a time: tenhou.net allows a single session (the client also serialises).
 		q.Register(queue.Kind{Name: ingest.JobFetchTenhouLog, Concurrency: 1, Timeout: 4 * time.Minute, Handler: th.FetchLog})

@@ -71,6 +71,12 @@ type PlayerClaim struct {
 	VerifiedAt *time.Time  `json:"verified_at"`
 }
 
+type PlayerFollow struct {
+	UserID    pgtype.UUID `json:"user_id"`
+	PlayerID  int64       `json:"player_id"`
+	CreatedAt time.Time   `json:"created_at"`
+}
+
 type PrivateExtensionToken struct {
 	ID         int64       `json:"id"`
 	UserID     pgtype.UUID `json:"user_id"`
@@ -115,8 +121,12 @@ type PrivateHandPlayerStat struct {
 }
 
 type PrivateRankReplayQueue struct {
-	PlayerID int64     `json:"player_id"`
-	QueuedAt time.Time `json:"queued_at"`
+	PlayerID  int64      `json:"player_id"`
+	QueuedAt  time.Time  `json:"queued_at"`
+	Deferred  bool       `json:"deferred"`
+	Watched   bool       `json:"watched"`
+	LastGame  *time.Time `json:"last_game"`
+	CoClaimed *time.Time `json:"co_claimed"`
 }
 
 type PrivateTenhouIDVerification struct {

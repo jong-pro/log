@@ -3,6 +3,7 @@ package ingest
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/joshk0/anyriichi/worker/internal/db"
 	"github.com/joshk0/anyriichi/worker/internal/rules"
@@ -12,16 +13,23 @@ import (
 // batch) and its update stays well under the statement timeout on a large game_participants.
 const replayBatch = 100
 
-// ReplayRanks replays dan/pt for every queued player (rules.ReplayTenhou) and writes the results
-// to game_participants, in batches until the queue is empty. Returns the number of players.
+// ReplayRanks replays dan/pt for queued players (rules.ReplayTenhou), most important first (D-070), and
+// writes the results to game_participants in batches, until the queue is empty or cfg.ReplayBudget is
+// used up (the rest waits for the next run). Returns the number of players.
 func (t *Tenhou) ReplayRanks(ctx context.Context) (int, error) {
 	total := 0
+	start := time.Now()
 	for {
 		n, err := t.replayBatch(ctx)
 		if err != nil {
 			return total, err
 		}
 		total += n
+		if n == replayBatch && t.cfg.ReplayBudget > 0 && time.Since(start) >= t.cfg.ReplayBudget {
+			// At least one batch per run, so the backlog always moves.
+			t.log.Info("rank replay paused: budget used", "players", total, "budget", t.cfg.ReplayBudget)
+			return total, nil
+		}
 		if n < replayBatch {
 			if total > 0 {
 				t.log.Info("rank replay done", "players", total)

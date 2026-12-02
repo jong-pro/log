@@ -14,12 +14,17 @@ import (
 const claimRankReplay = `-- name: ClaimRankReplay :many
 DELETE FROM private.rank_replay_queue
 WHERE player_id IN (
-  SELECT q.player_id FROM private.rank_replay_queue q ORDER BY q.queued_at LIMIT $1::int
+  SELECT q.player_id FROM private.rank_replay_queue q
+  WHERE NOT q.deferred
+  ORDER BY q.watched DESC, ((q.last_game AT TIME ZONE 'Asia/Tokyo')::date) DESC NULLS LAST,
+           q.co_claimed DESC NULLS LAST, q.last_game DESC NULLS LAST
+  LIMIT $1::int
   FOR UPDATE SKIP LOCKED)
 RETURNING player_id
 `
 
-// Takes a batch of queued players; run inside the transaction that writes their results.
+// Takes the most important batch of queued players (D-070 order; matches rank_replay_queue_order_idx);
+// run inside the transaction that writes their results.
 func (q *Queries) ClaimRankReplay(ctx context.Context, batch int32) ([]int64, error) {
 	rows, err := q.db.Query(ctx, claimRankReplay, batch)
 	if err != nil {
@@ -102,15 +107,29 @@ func (q *Queries) QueueRankReplayAll(ctx context.Context) (int64, error) {
 }
 
 const queueRankReplayForGames = `-- name: QueueRankReplayForGames :exec
-INSERT INTO private.rank_replay_queue (player_id)
-SELECT DISTINCT gp.player_id FROM public.game_participants gp
-WHERE gp.game_id = ANY($1::bigint[]) AND gp.player_id IS NOT NULL
-ON CONFLICT (player_id) DO UPDATE SET queued_at = now()
+SELECT private.queue_rank_replay($1::bigint[], $2::boolean)
 `
 
-func (q *Queries) QueueRankReplayForGames(ctx context.Context, gameIds []int64) error {
-	_, err := q.db.Exec(ctx, queueRankReplayForGames, gameIds)
+type QueueRankReplayForGamesParams struct {
+	GameIds  []int64 `json:"game_ids"`
+	Deferred bool    `json:"deferred"`
+}
+
+// Queue these games' players (D-070); deferred = archive ingest, released when its run completes.
+func (q *Queries) QueueRankReplayForGames(ctx context.Context, arg QueueRankReplayForGamesParams) error {
+	_, err := q.db.Exec(ctx, queueRankReplayForGames, arg.GameIds, arg.Deferred)
 	return err
+}
+
+const releaseDeferredReplays = `-- name: ReleaseDeferredReplays :one
+SELECT private.release_deferred_replays()::bigint AS released
+`
+
+func (q *Queries) ReleaseDeferredReplays(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, releaseDeferredReplays)
+	var released int64
+	err := row.Scan(&released)
+	return released, err
 }
 
 const writeReplayResults = `-- name: WriteReplayResults :exec

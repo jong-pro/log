@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/jackc/pgx/v5"
 	"io"
 	"log/slog"
 	"net/http"
@@ -414,7 +415,7 @@ func TestNoOpRewritesAreSkipped(t *testing.T) {
 	ing, _ := setup(t)
 	ctx := context.Background()
 	hour := time.Date(2026, 11, 26, 3, 0, 0, 0, tenhou.JST)
-	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false); err != nil {
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, false); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := ing.ReplayRanks(ctx); err != nil {
@@ -432,7 +433,7 @@ func TestNoOpRewritesAreSkipped(t *testing.T) {
 		return v
 	}
 	before := versions()
-	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false); err != nil {
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, false); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := ing.ReplayRanks(ctx); err != nil {
@@ -440,5 +441,62 @@ func TestNoOpRewritesAreSkipped(t *testing.T) {
 	}
 	if after := versions(); after != before {
 		t.Errorf("unchanged rows were rewritten:\nbefore %s\nafter  %s", before, after)
+	}
+}
+
+func TestReplayBacklog(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	hour := time.Date(2026, 11, 26, 3, 0, 0, 0, tenhou.JST)
+	// Archive ingest parks its players: nothing is claimable until the run completes.
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, true); err != nil {
+		t.Fatal(err)
+	}
+	var parked int
+	_ = ing.pool.QueryRow(ctx, "select count(*) from private.rank_replay_queue where deferred").Scan(&parked)
+	if parked == 0 {
+		t.Fatal("archive ingest should park its players")
+	}
+	if n, err := ing.ReplayRanks(ctx); err != nil || n != 0 {
+		t.Fatalf("replayed %d parked players (err %v)", n, err)
+	}
+	// A later archive file doesn't un-park; a live queueing of the same player does.
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, true); err != nil {
+		t.Fatal(err)
+	}
+	if released, err := ing.q.ReleaseDeferredReplays(ctx); err != nil || int(released) != parked {
+		t.Fatalf("released %d of %d (err %v)", released, parked, err)
+	}
+	// Order: watched (claimed/followed) first, then the newest last-game day.
+	newUsers(t, ing.pool)
+	if err := asUser(t, ing.pool, userA, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, "select public.claim_player('tenhou', 'Frank')")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ing.pool.Exec(ctx, `update players set last_seen_at = now() where platform_key = 'Carol';
+		update private.rank_replay_queue q set last_game = p.last_seen_at from players p where p.id = q.player_id`); err != nil {
+		t.Fatal(err)
+	}
+	var first []string
+	rows, err := ing.pool.Query(ctx, `select p.platform_key from private.rank_replay_queue q join players p on p.id = q.player_id
+		where not q.deferred order by q.watched desc, ((q.last_game at time zone 'Asia/Tokyo')::date) desc nulls last,
+		q.co_claimed desc nulls last, q.last_game desc nulls last limit 2`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var n string
+		_ = rows.Scan(&n)
+		first = append(first, n)
+	}
+	if len(first) != 2 || first[0] != "Frank" || first[1] != "Carol" {
+		t.Errorf("queue order starts %v, want [Frank Carol]", first)
+	}
+	// Even a used-up budget replays one batch, so the backlog always moves.
+	ing.cfg.ReplayBudget = time.Nanosecond
+	if n, err := ing.ReplayRanks(ctx); err != nil || n != parked {
+		t.Fatalf("replayed %d, want %d (err %v)", n, parked, err)
 	}
 }

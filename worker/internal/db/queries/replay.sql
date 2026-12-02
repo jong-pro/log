@@ -1,8 +1,9 @@
 -- name: QueueRankReplayForGames :exec
-INSERT INTO private.rank_replay_queue (player_id)
-SELECT DISTINCT gp.player_id FROM public.game_participants gp
-WHERE gp.game_id = ANY(sqlc.arg(game_ids)::bigint[]) AND gp.player_id IS NOT NULL
-ON CONFLICT (player_id) DO UPDATE SET queued_at = now();
+-- Queue these games' players (D-070); deferred = archive ingest, released when its run completes.
+SELECT private.queue_rank_replay(sqlc.arg(game_ids)::bigint[], sqlc.arg(deferred)::boolean);
+
+-- name: ReleaseDeferredReplays :one
+SELECT private.release_deferred_replays()::bigint AS released;
 
 -- name: QueueRankReplayAll :execrows
 INSERT INTO private.rank_replay_queue (player_id)
@@ -10,10 +11,15 @@ SELECT id FROM public.players WHERE platform = 'tenhou'
 ON CONFLICT (player_id) DO NOTHING;
 
 -- name: ClaimRankReplay :many
--- Takes a batch of queued players; run inside the transaction that writes their results.
+-- Takes the most important batch of queued players (D-070 order; matches rank_replay_queue_order_idx);
+-- run inside the transaction that writes their results.
 DELETE FROM private.rank_replay_queue
 WHERE player_id IN (
-  SELECT q.player_id FROM private.rank_replay_queue q ORDER BY q.queued_at LIMIT sqlc.arg(batch)::int
+  SELECT q.player_id FROM private.rank_replay_queue q
+  WHERE NOT q.deferred
+  ORDER BY q.watched DESC, ((q.last_game AT TIME ZONE 'Asia/Tokyo')::date) DESC NULLS LAST,
+           q.co_claimed DESC NULLS LAST, q.last_game DESC NULLS LAST
+  LIMIT sqlc.arg(batch)::int
   FOR UPDATE SKIP LOCKED)
 RETURNING player_id;
 

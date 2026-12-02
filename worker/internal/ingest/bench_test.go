@@ -68,7 +68,7 @@ func TestBenchArchiveIngest(t *testing.T) {
 			fmt.Fprintf(&b, "%02d:%02d | 20 | %s | %s\n", min/60, min%60, room, strings.Join(ps, " "))
 		}
 		t0 := time.Now()
-		got, skipped, _, err := th.ingestResults(ctx, sourceScb, day, false, []byte(b.String()), false)
+		got, skipped, _, err := th.ingestResults(ctx, sourceScb, day, false, []byte(b.String()), false, os.Getenv("BENCH_DEFER") != "")
 		if err != nil || skipped > 0 || got != perDay {
 			t.Fatalf("day %d: got=%d skipped=%d err=%v", d, got, skipped, err)
 		}
@@ -83,6 +83,20 @@ func TestBenchArchiveIngest(t *testing.T) {
 		}
 		replay := time.Since(t1)
 		t.Logf("%4d %9.1f %9.0f %8d %9.1f %11d", d+1, write.Seconds(), float64(perDay)/write.Seconds(), queued, replay.Seconds(), rows)
+	}
+	if os.Getenv("BENCH_DEFER") != "" {
+		var rows int64
+		_ = pool.QueryRow(ctx, "select count(*) from private.rank_replay_queue").Scan(&rows)
+		t0 := time.Now()
+		released, err := th.q.ReleaseDeferredReplays(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n, err := th.ReplayRanks(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("deferred: released %d, replayed %d players once in %.1fs", released, n, time.Since(t0).Seconds())
 	}
 	var size string
 	_ = pool.QueryRow(ctx, "select pg_size_pretty(pg_database_size(current_database()))").Scan(&size)
