@@ -540,3 +540,30 @@ func TestPlayerPageViews(t *testing.T) {
 	}
 	_, _ = ing.pool.Exec(ctx, "reset role")
 }
+
+func TestSuggestTenhouPlayers(t *testing.T) {
+	ing, _ := setup(t)
+	ctx := context.Background()
+	hour := time.Date(2026, 11, 26, 3, 0, 0, 0, tenhou.JST)
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, false); err != nil {
+		t.Fatal(err)
+	}
+	names := func(q string) string {
+		t.Helper()
+		var out string
+		if err := ing.pool.QueryRow(ctx, `select coalesce(string_agg(name, ','), '') from public.suggest_tenhou_players($1)`, q).Scan(&out); err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	for q, want := range map[string]string{"al": "Alice", "ALI": "Alice", "ボ": "ボブ", "No": "", "%": "", "zz": "", "": ""} {
+		if got := names(q); got != want {
+			t.Errorf("suggest(%q) = %q, want %q", q, got, want)
+		}
+	}
+	var games int
+	_ = ing.pool.QueryRow(ctx, `select games from public.suggest_tenhou_players('alice')`).Scan(&games)
+	if games != 2 {
+		t.Errorf("Alice games = %d, want 2", games)
+	}
+}

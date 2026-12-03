@@ -16,9 +16,14 @@
     "sub": "Placement rates, rank progress and detailed per-hand stats for Tenhou and Mahjong Soul — in one place.",
     "searchLabel": "Search players",
     "searchPlaceholder": "Search a player on any platform…",
-    "comingSoon": "Prototype: Tenhou players from the last 48 hours of ranked games.",
-    "placementDemo": "Placement distribution (sample)",
-    "searchSubmit": "Search"
+    "comingSoon": "Tenhou ranked games since January 2026. Mahjong Soul is coming.",
+    "searchSubmit": "Search",
+    "suggestAll": "See all results for “{q}”",
+    "suggestGames": "{n} games",
+    "suggestLastPlayed": "last played {date}",
+    "latestTitle": "Latest games",
+    "latestSource": "Tenhou · ranked",
+    "latestNote": "Times are when each game started. These are the 20 newest games we've ingested; Tenhou publishes results in batches, so the newest is often 20–60 minutes old."
   },
   "placement": {
     "1": "1st",

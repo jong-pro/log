@@ -121,13 +121,12 @@ export async function searchTenhouPlayers(q: string): Promise<PlayerSummary[]> {
   "use cache";
   cacheLife("minutes");
   const term = q.trim();
-  if (!term) return [];
-  // PostgREST ilike: escape the pattern characters the user typed.
-  const pattern = encodeURIComponent(`${term.replace(/[%_*]/g, "")}*`);
-  const { data } = await rest<PlayerSummary[]>(
-    `players?platform=eq.tenhou&platform_key=ilike.${pattern}&select=id,display_name,first_seen_at,last_seen_at&order=last_seen_at.desc&limit=20`,
+  if (!term || term.length > 32) return [];
+  // Prefix match on the name index (D-072), most recently active first.
+  const { data } = await rest<{ id: number; name: string; last_seen_at: string }[]>(
+    `rpc/suggest_tenhou_players?p_q=${encodeURIComponent(term)}&p_limit=20`,
   );
-  return data;
+  return data.map((r) => ({ id: r.id, display_name: r.name, first_seen_at: r.last_seen_at, last_seen_at: r.last_seen_at }));
 }
 
 const LOBBY_ORDER = ["ippan", "joukyuu", "tokujou", "houou"];

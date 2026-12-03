@@ -97,3 +97,17 @@
     --color-san-line: #7a3a1e;
   }
 }
+
+/* Home page latest-games feed (D-072): a new row grows in at the top with a short gold flash. */
+@keyframes ar-row-in {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+@keyframes ar-row-flash {
+  0%, 30% { background-color: var(--color-gold-soft); }
+  100% { background-color: transparent; }
+}
+.ar-row-in { animation: ar-row-in 0.6s ease-out both, ar-row-flash 2.4s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .ar-row-in { animation: none; }
+}

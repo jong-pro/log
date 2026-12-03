@@ -42,7 +42,7 @@ const subscribeMinute = (cb: () => void) => {
 const currentMinute = () => Math.floor(Date.now() / 60_000) * 60_000; // stable snapshot within a minute
 
 /** Relative for the last hour, "Today/Yesterday, hh:mm", then the date (viewer's zone after hydration, JST before). */
-function useWhen(lang: string, t: FeedText) {
+export function useWhen(lang: string, t: Pick<FeedText, "minutesAgo" | "justNow" | "today" | "yesterday">) {
   const fmt = useLocalFormat(lang);
   const now = useSyncExternalStore(subscribeMinute, currentMinute, () => null);
   return (iso: string) => {

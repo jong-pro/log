@@ -21,17 +21,17 @@ a{color:#0F6E66;text-decoration:none}
 .sugg .meta{margin-left:auto;font-size:12px;color:#5B616E;white-space:nowrap}
 /* live feed: a 10-row window; rows 11-20 grow in at the top one by one, pushing the oldest out of the bottom */
 .feed{height:490px;overflow:hidden;display:flex;flex-direction:column}
-.row{flex:none;height:49px;display:grid;grid-template-columns:62px 118px minmax(0,1fr);gap:12px;align-items:center;padding:0 16px;border-bottom:1px solid #E3E3DE;font-size:13px;overflow:hidden}
+.row{flex:none;height:49px;display:grid;grid-template-columns:76px 150px minmax(0,1fr);gap:16px;align-items:center;padding:0 16px;border-bottom:1px solid #E3E3DE;font-size:13px;overflow:hidden}
 .row.new{height:0;opacity:0;animation:grow .6s ease-out forwards}
 .row.new.flash{animation:grow .6s ease-out forwards,flash 2.4s ease-out}
 @keyframes grow{to{height:49px;opacity:1}}
 @keyframes flash{0%,30%{background:#FDF6E7}100%{background:#FFFFFF}}
 .t{color:#5B616E;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rm{white-space:nowrap;color:#15171C}
-.ps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;white-space:nowrap}
-.p{display:flex;gap:5px;align-items:baseline;overflow:hidden}
+.ps{display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:18px;white-space:nowrap}
+.p{display:flex;gap:6px;align-items:baseline}
 .p b{font-family:'Space Grotesk';font-size:11px;color:#A3A7AF;font-weight:500}
-.p a{color:#15171C;overflow:hidden;text-overflow:ellipsis}
+.p a{color:#15171C}
 .p .pt{font-family:'Space Grotesk';font-size:12px}
 .pos{color:#0A4F49}.neg{color:#9A3412}
 .bd{height:18px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;margin-left:4px}
@@ -39,17 +39,19 @@ a{color:#0F6E66;text-decoration:none}
 @media (prefers-reduced-motion: reduce){.row.new{animation:none;height:49px;opacity:1}}
 </style>
 </helmet>
-<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1240px; padding: 28px 32px; display: flex; flex-direction: column; gap: 28px">
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1420px; padding: 28px 32px; display: flex; flex-direction: column; gap: 28px">
 
 <!-- 1. Home page -->
 <section style="display: flex; flex-direction: column; gap: 10px">
 <b class="cap">1 · Home: search with suggestions, then the latest games (the placement sample is removed)</b>
-<div class="card" style="padding: 36px 40px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 40px; align-items: start">
-
+<div class="card" style="padding: 36px 40px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 40px; align-items: start">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <h1 style="margin: 0; font-family: 'Space Grotesk'; font-size: 44px; line-height: 1.05; letter-spacing: -1px">Your riichi mahjong stats, across every platform.</h1>
 <p style="margin: 0; font-size: 16px; color: #5B616E">Placement rates, rank progress and detailed per-hand stats for Tenhou and Mahjong Soul — in one place.</p>
-<label style="font-size: 13px; font-weight: 600; margin-top: 8px">Search players</label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 6px">
+<label style="font-size: 13px; font-weight: 600">Search players</label>
 <div style="position: relative">
 <div style="display: flex; gap: 8px">
 <div style="flex: 1; height: 46px; border: 1px solid #0F6E66; box-shadow: 0 0 0 3px #E3F2EF; border-radius: 8px; padding: 0 14px; display: flex; align-items: center; font-size: 15px">tri<span style="width: 1px; height: 20px; background: #15171C; margin-left: 1px"></span></div>
@@ -63,7 +65,8 @@ a{color:#0F6E66;text-decoration:none}
 <div class="sugg" style="color: #5B616E; font-size: 13px; height: 38px">See all results for “tri” →</div>
 </div>
 </div>
-<div style="height: 250px"></div>
+<div style="height: 252px"></div>
+</div>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 10px">
@@ -107,7 +110,8 @@ a{color:#0F6E66;text-decoration:none}
 <span><b>Load:</b> the 20 newest ingested games arrive with the page. The feed is rendered into Vercel's edge cache and regenerated at most every 5 minutes (new Tenhou results only arrive every 20 minutes anyway), so <b>a page view never queries the database</b>: at most 12 cheap queries an hour (about 30 ms each, using the primary-key index, not a scan), however many people visit. The window shows 10 rows; the 10 older games appear at once.</span>
 <span><b>Then:</b> one by one, every 2 seconds, the next newer game slides in at the top with a short gold flash, and the oldest row slides out of the bottom. After 10 arrivals (about 20 s) it stops and shows the 10 newest. No polling, nothing live after that.</span>
 <span><b>Row:</b> start time (relative), room in the page language (D-065), players in finishing order with ±pt and the big-hand badge (D-064); names link to player pages. The 4th cell stays empty in 3-player games.</span>
-<span><b>Reduced motion</b> (OS setting): shows the 10 newest straight away, no animation. Phone: room under the time, players 2×2.</span>
+<span><b>Names are never cut off.</b> The feed spans the page width, so four players fit on one line (Tenhou names are at most 8 characters). Below about 1000 px each game becomes two lines: time and room, then the players in a 2×2 grid; on phones the players stack 2×2 under the time. A row grows to fit rather than clipping.</span>
+<span><b>Reduced motion</b> (OS setting): shows the 10 newest straight away, no animation.</span>
 </div>
 <div class="note" style="display: flex; flex-direction: column; gap: 8px">
 <b class="cap" style="color: #15171C">3 · Search suggestions (resource-light)</b>
@@ -119,7 +123,7 @@ a{color:#0F6E66;text-decoration:none}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1290,"height":1240}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1290,"height":1420}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

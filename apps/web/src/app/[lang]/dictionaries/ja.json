@@ -17,9 +17,14 @@
     "sub": "天鳳と雀魂の順位率・段位推移・局ごとの詳細スタッツをまとめて確認できます。",
     "searchLabel": "プレイヤー検索",
     "searchPlaceholder": "プレイヤー名で検索…",
-    "comingSoon": "プロトタイプ：直近48時間の段位戦に出場した天鳳プレイヤーを検索できます。",
-    "placementDemo": "順位分布（サンプル）",
-    "searchSubmit": "検索"
+    "comingSoon": "2026年1月以降の天鳳段位戦に対応。雀魂にも対応予定です。",
+    "searchSubmit": "検索",
+    "suggestAll": "「{q}」の検索結果をすべて見る",
+    "suggestGames": "{n}戦",
+    "suggestLastPlayed": "最終対局 {date}",
+    "latestTitle": "最新の対局",
+    "latestSource": "天鳳・段位戦",
+    "latestNote": "時刻は対局の開始時刻です。取り込んだ最新20局を表示しています。天鳳の結果はまとめて公開されるため、最新の対局でも20〜60分前のことがよくあります。"
   },
   "placement": {
     "1": "1位",
