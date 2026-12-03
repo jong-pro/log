@@ -22,6 +22,7 @@ the artifact link won't follow, so re-create the canvas from these files.
 | `project/Claim.dc.html` | “Is this you?” banner on unclaimed player pages; claim intent carried through sign-up — proposed |
 | `project/Following.dc.html` | Follow players (★ on the player page), “Following” nav link, news feed of followed players' games — approved (D-068) |
 | `project/Nav.dc.html` | Header: @handle button with user menu (icons; settings, language, theme, sign out), dark mode — approved (D-069) |
+| `project/Home.dc.html` | Home: search suggestions (prefix autocomplete) and an animated feed of the 20 latest games — proposed |
 | `assets/` | Uploaded image assets (platform icons) referenced by the artboards |
 
 ### Asset map

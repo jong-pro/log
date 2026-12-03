@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home — search autocomplete and latest games</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#0F6E66;text-decoration:none}
+.cap{font-family:'Space Grotesk';font-size:18px;font-weight:700}
+.note{font-size:12px;color:#5B616E;line-height:1.5}
+.card{background:#FFFFFF;border:1px solid #E3E3DE;border-radius:12px}
+.sugg{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:8px;font-size:14px;color:#15171C}
+.sugg.hl{background:#F1F1EC}
+.sugg mark{background:none;color:#15171C;font-weight:700}
+.sugg .meta{margin-left:auto;font-size:12px;color:#5B616E;white-space:nowrap}
+/* live feed: a 10-row window; rows 11-20 grow in at the top one by one, pushing the oldest out of the bottom */
+.feed{height:490px;overflow:hidden;display:flex;flex-direction:column}
+.row{flex:none;height:49px;display:grid;grid-template-columns:62px 118px minmax(0,1fr);gap:12px;align-items:center;padding:0 16px;border-bottom:1px solid #E3E3DE;font-size:13px;overflow:hidden}
+.row.new{height:0;opacity:0;animation:grow .6s ease-out forwards}
+.row.new.flash{animation:grow .6s ease-out forwards,flash 2.4s ease-out}
+@keyframes grow{to{height:49px;opacity:1}}
+@keyframes flash{0%,30%{background:#FDF6E7}100%{background:#FFFFFF}}
+.t{color:#5B616E;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rm{white-space:nowrap;color:#15171C}
+.ps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;white-space:nowrap}
+.p{display:flex;gap:5px;align-items:baseline;overflow:hidden}
+.p b{font-family:'Space Grotesk';font-size:11px;color:#A3A7AF;font-weight:500}
+.p a{color:#15171C;overflow:hidden;text-overflow:ellipsis}
+.p .pt{font-family:'Space Grotesk';font-size:12px}
+.pos{color:#0A4F49}.neg{color:#9A3412}
+.bd{height:18px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;margin-left:4px}
+.yak{background:#15171C;color:#F5C451}.bai{background:#FDF0DC;color:#8A4B0B;border:1px solid #F1C98C}
+@media (prefers-reduced-motion: reduce){.row.new{animation:none;height:49px;opacity:1}}
+</style>
+</helmet>
+<div style="font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; color: #15171C; background: #F6F6F3; min-height: 1240px; padding: 28px 32px; display: flex; flex-direction: column; gap: 28px">
+
+<!-- 1. Home page -->
+<section style="display: flex; flex-direction: column; gap: 10px">
+<b class="cap">1 · Home: search with suggestions, then the latest games (the placement sample is removed)</b>
+<div class="card" style="padding: 36px 40px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 40px; align-items: start">
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-family: 'Space Grotesk'; font-size: 44px; line-height: 1.05; letter-spacing: -1px">Your riichi mahjong stats, across every platform.</h1>
+<p style="margin: 0; font-size: 16px; color: #5B616E">Placement rates, rank progress and detailed per-hand stats for Tenhou and Mahjong Soul — in one place.</p>
+<label style="font-size: 13px; font-weight: 600; margin-top: 8px">Search players</label>
+<div style="position: relative">
+<div style="display: flex; gap: 8px">
+<div style="flex: 1; height: 46px; border: 1px solid #0F6E66; box-shadow: 0 0 0 3px #E3F2EF; border-radius: 8px; padding: 0 14px; display: flex; align-items: center; font-size: 15px">tri<span style="width: 1px; height: 20px; background: #15171C; margin-left: 1px"></span></div>
+<span style="height: 46px; padding: 0 16px; border-radius: 8px; background: #0F6E66; color: #fff; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center">Search</span>
+</div>
+<div class="card" style="position: absolute; left: 0; right: 92px; top: 52px; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.14); display: flex; flex-direction: column; gap: 1px; z-index: 2">
+<div class="sugg hl"><img src="/_blob/457615ed98121fa99d4278456336ae89" alt="" style="width: 20px; height: 20px; border-radius: 5px"><span><mark>tri</mark>ck★×★</span><span class="meta">3P 七段 · 3,843 games</span></div>
+<div class="sugg"><img src="/_blob/457615ed98121fa99d4278456336ae89" alt="" style="width: 20px; height: 20px; border-radius: 5px"><span><mark>Tri</mark>pleRon</span><span class="meta">4P 四段 · 912 games</span></div>
+<div class="sugg"><img src="/_blob/457615ed98121fa99d4278456336ae89" alt="" style="width: 20px; height: 20px; border-radius: 5px"><span><mark>tri</mark>angle_m</span><span class="meta">4P 二段 · 207 games</span></div>
+<div class="sugg"><img src="/_blob/457615ed98121fa99d4278456336ae89" alt="" style="width: 20px; height: 20px; border-radius: 5px"><span><mark>Tri</mark>stan.</span><span class="meta">4P 1級 · 31 games</span></div>
+<div class="sugg" style="color: #5B616E; font-size: 13px; height: 38px">See all results for “tri” →</div>
+</div>
+</div>
+<div style="height: 250px"></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h2 style="margin: 0; font-family: 'Space Grotesk'; font-size: 20px">Latest games</h2>
+<span style="font-size: 12px; color: #5B616E"><span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0F6E66; margin-right: 6px"></span>Tenhou · ranked</span>
+</div>
+<div class="card feed">
+<!-- newest last-to-arrive at the top: rows 20..11 animate in with growing delays -->
+<div class="row new flash" style="animation-delay: 18s, 18s"><span class="t">just now</span><span class="rm">4P Houou Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">ASAPIN</a><span class="pt pos">+51.2</span></span><span class="p"><b>2</b><a href="#">かにかま</a><span class="pt pos">+6.1</span></span><span class="p"><b>3</b><a href="#">Ryuu_77</a><span class="pt neg">−14.3</span></span><span class="p"><b>4</b><a href="#">五十六</a><span class="pt neg">−43.0</span></span></span></div>
+<div class="row new flash" style="animation-delay: 16s, 16s"><span class="t">1 min ago</span><span class="rm">3P Tokujou Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">三麻の鬼</a><span class="pt pos">+62.4</span><span class="bd yak">Yakuman</span></span><span class="p"><b>2</b><a href="#">decoy将軍</a><span class="pt neg">−3.9</span></span><span class="p"><b>3</b><a href="#">kotakota</a><span class="pt neg">−58.5</span></span><span></span></span></div>
+<div class="row new flash" style="animation-delay: 14s, 14s"><span class="t">1 min ago</span><span class="rm">4P Joukyuu Tonpu</span><span class="ps"><span class="p"><b>1</b><a href="#">はるかぜ</a><span class="pt pos">+44.0</span></span><span class="p"><b>2</b><a href="#">Tsumogiri</a><span class="pt pos">+7.2</span></span><span class="p"><b>3</b><a href="#">とまと缶</a><span class="pt neg">−16.8</span></span><span class="p"><b>4</b><a href="#">NoName</a><span class="pt neg">−34.4</span></span></span></div>
+<div class="row new flash" style="animation-delay: 12s, 12s"><span class="t">2 min ago</span><span class="rm">4P Ippan Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">ぴんふ太郎</a><span class="pt pos">+47.5</span></span><span class="p"><b>2</b><a href="#">KoiPaku</a><span class="pt pos">+5.0</span></span><span class="p"><b>3</b><a href="#">Nowhere</a><span class="pt neg">−18.1</span></span><span class="p"><b>4</b><a href="#">Yangnum</a><span class="pt neg">−34.4</span></span></span></div>
+<div class="row new flash" style="animation-delay: 10s, 10s"><span class="t">2 min ago</span><span class="rm">4P Tokujou Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">MATYUI☆</a><span class="pt pos">+41.3</span><span class="bd bai">Baiman</span></span><span class="p"><b>2</b><a href="#">スターフィッシュ</a><span class="pt pos">+9.4</span></span><span class="p"><b>3</b><a href="#">國木田独歩</a><span class="pt neg">−10.9</span></span><span class="p"><b>4</b><a href="#">サクラ倍ポッチ</a><span class="pt neg">−39.8</span></span></span></div>
+<div class="row new flash" style="animation-delay: 8s, 8s"><span class="t">3 min ago</span><span class="rm">3P Houou Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">trick★×★</a><span class="pt pos">+60.0</span></span><span class="p"><b>2</b><a href="#">ストラ！</a><span class="pt neg">−10.9</span></span><span class="p"><b>3</b><a href="#">decoy将軍</a><span class="pt neg">−49.1</span></span><span></span></span></div>
+<div class="row new flash" style="animation-delay: 6s, 6s"><span class="t">3 min ago</span><span class="rm">4P Joukyuu Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">MahjongMaxwell</a><span class="pt pos">+49.3</span></span><span class="p"><b>2</b><a href="#">Pasha</a><span class="pt pos">+9.0</span></span><span class="p"><b>3</b><a href="#">Ardmore</a><span class="pt neg">−13.2</span></span><span class="p"><b>4</b><a href="#">左将軍</a><span class="pt neg">−45.1</span></span></span></div>
+<div class="row new flash" style="animation-delay: 4s, 4s"><span class="t">4 min ago</span><span class="rm">4P Ippan Tonpu Fast</span><span class="ps"><span class="p"><b>1</b><a href="#">LDエネリス</a><span class="pt pos">+45.1</span></span><span class="p"><b>2</b><a href="#">達野玲香</a><span class="pt pos">+4.7</span></span><span class="p"><b>3</b><a href="#">五条家の坊</a><span class="pt neg">−15.5</span></span><span class="p"><b>4</b><a href="#">Nowhere</a><span class="pt neg">−34.3</span></span></span></div>
+<div class="row new flash" style="animation-delay: 2s, 2s"><span class="t">4 min ago</span><span class="rm">4P Tokujou Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">まつぱらほのか</a><span class="pt pos">+50.1</span></span><span class="p"><b>2</b><a href="#">ますたーしすたー</a><span class="pt pos">+8.1</span></span><span class="p"><b>3</b><a href="#">四条ミカサ</a><span class="pt neg">−12.0</span></span><span class="p"><b>4</b><a href="#">kotakota</a><span class="pt neg">−46.2</span></span></span></div>
+<div class="row new flash" style="animation-delay: .5s, .5s"><span class="t">5 min ago</span><span class="rm">4P Houou Tonpu</span><span class="ps"><span class="p"><b>1</b><a href="#">Ryuu_77</a><span class="pt pos">+38.1</span></span><span class="p"><b>2</b><a href="#">ASAPIN</a><span class="pt pos">+2.8</span></span><span class="p"><b>3</b><a href="#">かにかま</a><span class="pt neg">−5.5</span></span><span class="p"><b>4</b><a href="#">MATYUI☆</a><span class="pt neg">−35.4</span></span></span></div>
+<!-- initial ten (games 1-10 by age) -->
+<div class="row"><span class="t">6 min ago</span><span class="rm">4P Joukyuu Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">はるかぜ</a><span class="pt pos">+46.7</span></span><span class="p"><b>2</b><a href="#">ボブ</a><span class="pt pos">+5.5</span></span><span class="p"><b>3</b><a href="#">Dave</a><span class="pt neg">−17.5</span></span><span class="p"><b>4</b><a href="#">Carol</a><span class="pt neg">−34.7</span></span></span></div>
+<div class="row"><span class="t">6 min ago</span><span class="rm">3P Joukyuu Tonpu</span><span class="ps"><span class="p"><b>1</b><a href="#">三麻の鬼</a><span class="pt pos">+50.0</span></span><span class="p"><b>2</b><a href="#">Eve</a><span class="pt neg">−10.0</span></span><span class="p"><b>3</b><a href="#">Frank</a><span class="pt neg">−40.0</span></span><span></span></span></div>
+<div class="row"><span class="t">7 min ago</span><span class="rm">4P Ippan Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">Gina</a><span class="pt pos">+50.0</span></span><span class="p"><b>2</b><a href="#">Hal</a><span class="pt pos">+10.0</span></span><span class="p"><b>3</b><a href="#">Ivy</a><span class="pt neg">−20.0</span></span><span class="p"><b>4</b><a href="#">Jun</a><span class="pt neg">−40.0</span></span></span></div>
+<div class="row"><span class="t">7 min ago</span><span class="rm">4P Tokujou Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">KoiPaku</a><span class="pt pos">+58.0</span></span><span class="p"><b>2</b><a href="#">はるかぜ</a><span class="pt pos">+4.1</span></span><span class="p"><b>3</b><a href="#">Ryuu_77</a><span class="pt neg">−17.3</span></span><span class="p"><b>4</b><a href="#">とまと缶</a><span class="pt neg">−44.8</span></span></span></div>
+<div class="row"><span class="t">8 min ago</span><span class="rm">4P Houou Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">Tsumogiri</a><span class="pt pos">+49.3</span></span><span class="p"><b>2</b><a href="#">はるかぜ</a><span class="pt pos">+9.0</span></span><span class="p"><b>3</b><a href="#">Ryuu_77</a><span class="pt neg">−13.2</span></span><span class="p"><b>4</b><a href="#">KoiPaku</a><span class="pt neg">−45.1</span></span></span></div>
+<div class="row"><span class="t">8 min ago</span><span class="rm">4P Ippan Tonpu</span><span class="ps"><span class="p"><b>1</b><a href="#">Kei</a><span class="pt pos">+44.5</span></span><span class="p"><b>2</b><a href="#">NoName</a><span class="pt pos">+7.6</span></span><span class="p"><b>3</b><a href="#">Lou</a><span class="pt neg">−17.3</span></span><span class="p"><b>4</b><a href="#">Mia</a><span class="pt neg">−34.8</span></span></span></div>
+<div class="row"><span class="t">9 min ago</span><span class="rm">3P Ippan Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">Nao</a><span class="pt pos">+45.0</span></span><span class="p"><b>2</b><a href="#">Oto</a><span class="pt neg">−5.0</span></span><span class="p"><b>3</b><a href="#">Pia</a><span class="pt neg">−40.0</span></span><span></span></span></div>
+<div class="row"><span class="t">9 min ago</span><span class="rm">4P Joukyuu Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">Quinn</a><span class="pt pos">+48.0</span></span><span class="p"><b>2</b><a href="#">Rei</a><span class="pt pos">+8.0</span></span><span class="p"><b>3</b><a href="#">Sora</a><span class="pt neg">−16.0</span></span><span class="p"><b>4</b><a href="#">Taki</a><span class="pt neg">−40.0</span></span></span></div>
+<div class="row"><span class="t">10 min ago</span><span class="rm">4P Tokujou Tonpu</span><span class="ps"><span class="p"><b>1</b><a href="#">Uma</a><span class="pt pos">+43.0</span></span><span class="p"><b>2</b><a href="#">Vee</a><span class="pt pos">+6.0</span></span><span class="p"><b>3</b><a href="#">Wada</a><span class="pt neg">−15.0</span></span><span class="p"><b>4</b><a href="#">Xin</a><span class="pt neg">−34.0</span></span></span></div>
+<div class="row"><span class="t">10 min ago</span><span class="rm">4P Ippan Hanchan</span><span class="ps"><span class="p"><b>1</b><a href="#">Yui</a><span class="pt pos">+47.0</span></span><span class="p"><b>2</b><a href="#">Zen</a><span class="pt pos">+5.0</span></span><span class="p"><b>3</b><a href="#">Aki</a><span class="pt neg">−17.0</span></span><span class="p"><b>4</b><a href="#">Ben</a><span class="pt neg">−35.0</span></span></span></div>
+</div>
+<span class="note">Times are when each game started. The feed is the 20 newest games we have ingested. Tenhou publishes results in batches, so the newest is often 20–60 minutes old.</span>
+</div>
+</div>
+</section>
+
+<!-- 2. Notes -->
+<section style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 1220px">
+<div class="note" style="display: flex; flex-direction: column; gap: 8px">
+<b class="cap" style="color: #15171C">2 · Latest games</b>
+<span><b>Load:</b> the 20 newest ingested games arrive with the page. The feed is rendered into Vercel's edge cache and regenerated at most every 5 minutes (new Tenhou results only arrive every 20 minutes anyway), so <b>a page view never queries the database</b>: at most 12 cheap queries an hour (about 30 ms each, using the primary-key index, not a scan), however many people visit. The window shows 10 rows; the 10 older games appear at once.</span>
+<span><b>Then:</b> one by one, every 2 seconds, the next newer game slides in at the top with a short gold flash, and the oldest row slides out of the bottom. After 10 arrivals (about 20 s) it stops and shows the 10 newest. No polling, nothing live after that.</span>
+<span><b>Row:</b> start time (relative), room in the page language (D-065), players in finishing order with ±pt and the big-hand badge (D-064); names link to player pages. The 4th cell stays empty in 3-player games.</span>
+<span><b>Reduced motion</b> (OS setting): shows the 10 newest straight away, no animation. Phone: room under the time, players 2×2.</span>
+</div>
+<div class="note" style="display: flex; flex-direction: column; gap: 8px">
+<b class="cap" style="color: #15171C">3 · Search suggestions (resource-light)</b>
+<span><b>When:</b> after 2 characters (1 for Japanese, where one kanji is already specific), 200 ms after typing stops. Up to 6 players whose name <b>starts with</b> the text (case-insensitive), most recently active first, each with its rank and game count. ↑/↓ and Enter pick one; Esc closes; Enter with nothing picked runs the full search, as today.</span>
+<span><b>Cost:</b> one tiny endpoint, <code>/api/suggest?q=</code>, answering from a new prefix index on player names (milliseconds, versus a 650 ms full scan for today's search). Answers are cached at Vercel's edge per query for 10 minutes, so popular prefixes never reach the database. The browser also remembers answers for the session, and when the text grows it filters the previous answer locally if that list was already complete. No JavaScript library, no client-side name list.</span>
+<span><b>Same index</b> speeds up the existing search page.</span>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1290,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
