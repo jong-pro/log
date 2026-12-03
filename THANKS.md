@@ -38,6 +38,7 @@ reimplemented.
 | **Benawii's Tenhou log collector** | Windows client log-list format | `docs/research/platforms-and-review-tools.md` |
 | **CityLogs** (`rc.honk.li`), cht33's Riichi City parser, EpicOrange's converter, InjusticeJudge | Riichi City log handling (read for understanding; post-v1) | `docs/research/platforms-and-review-tools.md` |
 | **Mortal** / [mjai.ekyu.moe](https://mjai.ekyu.moe/), **NAGA** ([naga.dmv.nico](https://naga.dmv.nico/)), **Gokujan** (ex-Bigcoach) | AI-review targets we link out to; input formats they accept | `docs/research/platforms-and-review-tools.md` |
+| **AsaChiri** — [majsoul-naga](https://github.com/AsaChiri/majsoul-naga) (MIT), also shipped as **honvl**'s [Majsoul-to-NAGA](https://github.com/honvl/Majsoul-to-NAGA) | The in-page capture approach for Mahjong Soul: wrapping the page's WebSocket at document start, the request/response/notification frame layout, a field-number protobuf decoder, and the `ResGameRecord` field numbers (uuid, accounts, result, data / data_url). Our decoder is a fresh TypeScript implementation of the same idea | `apps/extension/src/mscapture/`, `docs/research/majsoul-extension-capture.md` |
 
 ## Built with
 
