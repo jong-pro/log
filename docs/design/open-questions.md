@@ -27,7 +27,7 @@ Resolve a question when it becomes relevant for implementation; move the answer 
 | Q-044 | Stats | Mahjong Soul `matchmode` lists `init_point` 25000 / `back_point` 30000 (3p 35000/40000), implying Tenhou-like oka, while our ±pt uses return = start (no oka, per Amae Koromo's rank formula). Check a real record's `total_point` in M2 and fix `majsoul.json` scoring if the in-game ±pt includes oka. | Claude | Open |
 | Q-050 | Extension | Extension auth to anyRiichi: Supabase session in extension vs. personal API token? | Claude | **Resolved → D-061** (scoped token via connect page) |
 | Q-051 | Extension | Chrome Web Store + Firefox AMO publishing accounts (Chrome $5 one-time) — owner to create. | Owner | **Resolved → D-038** |
-| Q-052 | Extension | Majsoul extension: what is the API for listing a user's paipu, and does using the user's own token in-page breach ToS? (user-side, low risk) | Claude | Open |
+| Q-052 | Extension | Majsoul extension: what is the API for listing a user's paipu, and does using the user's own token in-page breach ToS? (user-side, low risk) **2026-12-03:** in-page WebSocket capture (as majsoul-naga) is the working approach; see `docs/research/majsoul-extension-capture.md`. Needs one real capture to confirm the records-list and game-end frames. | Claude/Owner | Open |
 | Q-060 | Majsoul | Owner to request an Amae Koromo API key from SAPikachu (for `player_records`). | Owner | **Resolved → D-034** |
 | Q-061 | Majsoul | Which server (CN/JP/EN) for our fetcher account? CN supports password login; EN/JP need token refresh flow. | Claude/Owner | Open |
 | Q-062 | Majsoul | Should we ask SAPikachu if AK can share full logs/UUIDs, or collaborate? | Owner | **Resolved → D-034** |
