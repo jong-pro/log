@@ -74,7 +74,30 @@ The extension route uses the user's own session on their own data in their own b
 - **Server work:** a Go decoder for `ResGameRecord` and the action records (port of the converter's logic, MIT,
   credited in THANKS.md), storage like `tenhou_logs.raw_gz`, a Mahjong Soul ruleset table (D-017), and rank rules.
 
-## To confirm with one real capture
+## Real capture, 2026-12-04 (EN server, owner's account; file kept out of the repo) [V]
+Hosts: `engs.mahjongsoul.com` (lobby and game sockets), `engsbk.mahjongsoul.com` (a second lobby socket). The
+redaction held: no long unmasked strings in the file.
+
+| Moment | Frames | What they carry |
+|---|---|---|
+| Open game records | `.lq.Lobby.fetchGameRecordListV2` (request: filters; reply: an iterator token, times) then `.lq.Lobby.fetchNextGameRecordList` | A page of **game summaries**: per game `2` uuid, `3` start, `4` end (unix s), `5` category (4 = ranked, 1 = friendly), `6` mode, `7` players: `1` seat (1-based), `2` account_id, `3` nickname, `4` rank {id, pt} at the time, `5` 3p rank, `8` final points, plus small per-player counters (`9`–`13`, still to name) |
+| Open a replay | `.lq.Lobby.fetchGameRecord` | `3` header (uuid, start, end, `5` config incl. the full rule set: start points, uma −5/−15 etc.) and **`4` the log inline** (`.lq.GameDetailRecords`, version 210715, a list of action records: `RecordNewRound`, deals, discards, …). No `data_url` for this game; the owner reports `data_url`, when present, needs auth |
+| Match found | `.lq.NotifyMatchGameStart` (lobby socket) | `1` game server, `2` connect token (redacted), **`3` game uuid**, `4` mode_id (24 here), `5` "zone" |
+| Join the game | `.lq.FastTest.authGame` (new socket) | request: `1` **the user's account_id**, `2` token (redacted), `3` game uuid; reply: `2` all players (account_id, nickname, ranks), `5` game config (mode_id) |
+| Game ends | `.lq.NotifyGameEndResult` (~16 min later, game socket) | per seat: `1` seat, `2` point change, `3` final score, `5` **rank-point change** (+192 / −7 / −239), `6` coins. No uuid: pair it with the start frames of the same socket |
+| Afterwards | `.lq.NotifyGameFinishRewardV2` | mode, the user's rank before/after (e.g. 20401 762 → 755) |
+
+Takeaways:
+- **Automatic per-game submission works**: uuid + players at the start, results at the end, all from frames the
+  client receives anyway. No request of our own needed.
+- **The records list is a ready-made backfill** of recent games with every player's account id and final points.
+- **Full logs** arrive only when the user opens a replay. The extension could ask for the record itself over the
+  page's socket after each game (one `fetchGameRecord` per game the user played), but that's the extension acting
+  as a client, not just listening: an owner decision (ToS §1.D).
+- A nickname can look like a valid protobuf message to a schemaless decoder (one did here), so the production
+  decoder must use known field types for the frames we read.
+
+## Originally open (now answered above)
 1. Does `data_url` appear for real records, and does it need auth?
 2. The response shape of `fetchGameRecordList` (and V2).
 3. Which frames carry the game uuid at game start, and which mark the end.
