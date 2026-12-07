@@ -167,7 +167,8 @@
       "notRanked": "Not ranked — not accepted",
       "ready": "Ready",
       "error": "Couldn't submit — try again",
-      "linkRequired": "Choose your Tenhou name first"
+      "linkRequired": "Choose your Tenhou name first",
+      "tooMany": "Not submitted: more than 1,000 lines at once. Paste the rest separately."
     },
     "goToPage": "Go to my page",
     "linkFirst": "Choose your Tenhou name before submitting logs. We only accept games you played in.",

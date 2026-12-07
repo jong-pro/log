@@ -30,7 +30,7 @@ type Config struct {
 	// that day on (list.cgi?old, ~1 year of daily files). Unset = off.
 	TenhouArchiveSince time.Time
 	// TenhouReplayBudget (TENHOU_REPLAY_BUDGET) caps each minute's rank replay run; the rest stays in the
-	// prioritised backlog (D-070). Default 20s.
+	// prioritised backlog (D-070). Default 10s.
 	TenhouReplayBudget time.Duration
 }
 
@@ -42,7 +42,7 @@ func Load() (Config, error) {
 		UserAgent:            envOr("USER_AGENT", "anyRiichi-worker/0.1"),
 		TenhouBackfill:       48 * time.Hour,
 		TenhouFetchHououLogs: os.Getenv("TENHOU_FETCH_HOUOU_LOGS") != "false",
-		TenhouReplayBudget:   20 * time.Second,
+		TenhouReplayBudget:   10 * time.Second,
 	}
 	if v := os.Getenv("TENHOU_REPLAY_BUDGET"); v != "" {
 		d, err := time.ParseDuration(v)

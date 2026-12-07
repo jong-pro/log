@@ -59,13 +59,19 @@ export interface SubmitResult {
   rows: { line: string; id: string | null; status: string }[];
 }
 
+/** Lines handled per paste; more are listed as "tooMany" (never dropped silently). */
+const MAX_LINES = 1000;
+/** submit_logs accepts at most 200 ids per call. */
+const RPC_CHUNK = 200;
+
 /** Submits pasted logs. Tenhou ranked logs go to the queue; everything else gets a reason. */
 export async function submitLogs(text: string, source: "paste" | "onboarding"): Promise<SubmitResult> {
-  const parsed = parseLogRefs(text).slice(0, 200);
+  const parsed = parseLogRefs(text);
   const rows: SubmitResult["rows"] = [];
   const ids: string[] = [];
-  for (const { line, result } of parsed) {
-    if (!result) rows.push({ line, id: null, status: "notALog" });
+  for (const [i, { line, result }] of parsed.entries()) {
+    if (i >= MAX_LINES) rows.push({ line, id: null, status: "tooMany" });
+    else if (!result) rows.push({ line, id: null, status: "notALog" });
     else if ("error" in result) rows.push({ line, id: null, status: "anonymousShare" });
     else if (result.platform === "majsoul") rows.push({ line, id: result.uuid, status: "majsoulLater" });
     else if (!result.ranked) rows.push({ line, id: result.id, status: "notRanked" });
@@ -76,10 +82,15 @@ export async function submitLogs(text: string, source: "paste" | "onboarding"): 
   }
   if (ids.length) {
     const sb = await supabaseServer();
-    const { data, error } = await sb.rpc("submit_logs", { p_ids: [...new Set(ids)], p_source: source });
-    const byId = new Map(((data as { log_id: string; status: string }[] | null) ?? []).map((r) => [r.log_id, r.status]));
-    const failed = error ? (error.message.includes("link a tenhou name first") ? "linkRequired" : "error") : null;
-    for (const r of rows) if (r.status === "pending") r.status = failed ?? byId.get(r.id!) ?? "error";
+    const unique = [...new Set(ids)];
+    const byId = new Map<string, string>();
+    let failed: string | null = null;
+    for (let i = 0; i < unique.length && !failed; i += RPC_CHUNK) {
+      const { data, error } = await sb.rpc("submit_logs", { p_ids: unique.slice(i, i + RPC_CHUNK), p_source: source });
+      if (error) failed = error.message.includes("link a tenhou name first") ? "linkRequired" : "error";
+      for (const r of (data as { log_id: string; status: string }[] | null) ?? []) byId.set(r.log_id, r.status);
+    }
+    for (const r of rows) if (r.status === "pending") r.status = byId.get(r.id!) ?? failed ?? "error";
   }
   return { rows };
 }

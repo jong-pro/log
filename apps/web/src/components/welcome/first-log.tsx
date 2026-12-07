@@ -10,7 +10,8 @@ import { Notice, inputClass, primaryButton } from "@/components/auth/ui";
 type T = Dictionary["welcome"];
 
 function preview(text: string): SubmitResult["rows"] {
-  return parseLogRefs(text).map(({ line, result }) => {
+  return parseLogRefs(text).map(({ line, result }, i) => {
+    if (i >= 1000) return { line, id: null, status: "tooMany" }; // same cap as submitLogs
     if (!result) return { line, id: null, status: "notALog" };
     if ("error" in result) return { line, id: null, status: "anonymousShare" };
     if (result.platform === "majsoul") return { line, id: result.uuid, status: "majsoulLater" };

@@ -10,8 +10,9 @@ import (
 )
 
 // Small enough that one batch holds the write lock only briefly (a submitted log waits for at most one
-// batch) and its update stays well under the statement timeout on a large game_participants.
-const replayBatch = 100
+// batch) and stays light on the database: 100-player batches of cold histories took ~16 s to read and ~18 s to
+// write in production (2026-12-07), so each minute's run overran its budget and replay dominated the load.
+const replayBatch = 25
 
 // ReplayRanks replays dan/pt for queued players (rules.ReplayTenhou), most important first (D-070), and
 // writes the results to game_participants in batches, until the queue is empty or cfg.ReplayBudget is
