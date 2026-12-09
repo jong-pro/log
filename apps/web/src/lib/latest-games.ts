@@ -12,16 +12,28 @@ export interface LatestGame {
 
 /**
  * The 20 newest ingested games for the home page (D-072). Cached and regenerated at most every 5 minutes, so page
- * views never query the database; the query walks the primary key backwards (~30 ms). Games that started more than
- * a day ago (an archive catch-up's late additions) are skipped.
+ * views never query the database. Reads only the newest WINDOW rows by primary key (a bounded index walk) and keeps
+ * those that started within a day: filtering on started_at in the query made Postgres walk the whole table whenever
+ * fewer than 20 recent games existed (ingestion paused), hitting the statement timeout. Errors give an empty list
+ * (the section is hidden) rather than failing the page or the build.
  */
+const WINDOW = 200;
+
 export async function getLatestGames(): Promise<LatestGame[]> {
   "use cache";
   cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const { data } = await rest<LatestGame[]>(
-    `games?platform=eq.tenhou&started_at=gt.${encodeURIComponent(since)}&order=id.desc&limit=20` +
-      `&select=id,started_at,rulesets!inner(players,length,lobby,speed,aka,kuitan),game_participants(placement,name,result_pt,big_hand)`,
-  );
-  return [...data].sort((a, b) => b.started_at.localeCompare(a.started_at) || b.id - a.id);
+  try {
+    const { data } = await rest<LatestGame[]>(
+      `games?platform=eq.tenhou&order=id.desc&limit=${WINDOW}` +
+        `&select=id,started_at,rulesets!inner(players,length,lobby,speed,aka,kuitan),game_participants(placement,name,result_pt,big_hand)`,
+    );
+    return data
+      .filter((g) => new Date(g.started_at).toISOString() > since)
+      .sort((a, b) => b.started_at.localeCompare(a.started_at) || b.id - a.id)
+      .slice(0, 20);
+  } catch (err) {
+    console.error("latest games unavailable:", err);
+    return [];
+  }
 }
