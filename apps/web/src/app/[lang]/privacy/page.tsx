@@ -15,7 +15,7 @@ const pick = (lang: string) => privacy[lang === "ja" ? "ja" : "en"];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/privacy">): Promise<Metadata> {
   const { lang } = await params;
-  return { title: `${pick(lang).title} · anyRiichi` };
+  return { title: `${pick(lang).title} · jong.pro` };
 }
 
 /** Privacy policy (site + browser extension; the Chrome Web Store listing links here). */

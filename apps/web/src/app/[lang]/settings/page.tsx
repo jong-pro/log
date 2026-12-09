@@ -68,7 +68,7 @@ async function Content({ params, searchParams, dict }: {
           submitLabel={t.save} t={{ ...dict.handle, saved: t.saved }} />
         {handle && (
           <p className="m-0 text-xs text-muted">
-            {dict.handle.yourPage} <Link href={handlePath(lang, handle)}>anyriichi.com/@{handle}</Link>
+            {dict.handle.yourPage} <Link href={handlePath(lang, handle)}>log.jong.pro/@{handle}</Link>
             {changedAt && nextChange && nextChange > new Date() &&
               ` · ${dict.handle.nextChange.replace("{changed}", fmtDay(changedAt)).replace("{next}", fmtDay(nextChange))}`}
           </p>

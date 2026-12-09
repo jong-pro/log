@@ -1,4 +1,4 @@
-# anyRiichi. Player pages are public and searchable, but each one is a database query, so:
+# jong.pro Logs (log.jong.pro). Player pages are public and searchable, but each one is a database query, so:
 # - search engines are welcome, with a crawl delay where honoured;
 # - AI-training and bulk SEO crawlers are asked to stay out;
 # - account, API and auth paths are off limits for everyone.

@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
 /* Design tokens from the UI mockups (docs/design/web/user-interface.md#conventions).
-   Brand colours are placeholders (D-036). */
+   jong.pro family palette (D-073): shared with kai.jong.pro; only the top strip and the kanji mark differ per app. */
 @theme {
+  /* This app's identity: Logs (譜) — navy strip, teal mark. Same in light and dark. */
+  --color-strip: #18233a;
+  --color-strip-ink: #f3f1ea;
+  --color-mark: #0f6e66;
+  /* The other jong.pro apps' marks, for the app switcher. */
+  --color-mark-kai: #b23a2b;
   --color-ground: #f6f6f3;
   --color-card: #ffffff;
   --color-ink: #15171c;
@@ -47,6 +53,8 @@
 
   --font-sans: var(--font-inter), var(--font-noto-jp), system-ui, sans-serif;
   --font-display: var(--font-grotesk), var(--font-noto-jp), system-ui, sans-serif;
+  /* The kanji marks (譜, 解): a mincho face, as Kai's logo. */
+  --font-kanji: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
 }
 
 /* Dark theme (D-069): follows the system unless the user picked Light or Dark (html[data-theme], set before

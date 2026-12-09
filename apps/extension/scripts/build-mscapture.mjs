@@ -24,9 +24,9 @@ cpSync(`${root}public/icons`, `${dist}icons`, { recursive: true });
 const matches = ["https://game.maj-soul.com/*", "https://mahjongsoul.game.yo-star.com/*", "https://game.mahjongsoul.com/*"];
 const manifest = {
   manifest_version: 3,
-  name: "anyRiichi — Mahjong Soul capture (debug)",
+  name: "jong.pro — Mahjong Soul capture (debug)",
   version: "0.0.1",
-  description: "Debug build: records Mahjong Soul game messages (redacted) to help anyRiichi add Mahjong Soul support. Not for distribution.",
+  description: "Debug build: records Mahjong Soul game messages (redacted) to help jong.pro add Mahjong Soul support. Not for distribution.",
   icons: { 16: "icons/16.png", 32: "icons/32.png", 48: "icons/48.png", 128: "icons/128.png" },
   action: { default_popup: "capture.html", default_icon: { 16: "icons/16.png", 32: "icons/32.png" } },
   permissions: ["storage"],

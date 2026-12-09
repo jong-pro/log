@@ -1,7 +1,12 @@
 {
   "_review": "Machine-drafted Japanese; pending human review (D-037).",
+  "apps": {
+    "name": "Logs",
+    "switch": "jong.pro のアプリ",
+    "here": "表示中"
+  },
   "meta": {
-    "title": "anyRiichi",
+    "title": "譜 Logs · jong.pro",
     "description": "天鳳と雀魂の成績をまとめて分析。"
   },
   "nav": {
@@ -104,7 +109,7 @@
     }
   },
   "welcome": {
-    "progress": "anyRiichiへようこそ · ステップ {n}/4",
+    "progress": "jong.pro へようこそ · ステップ {n}/4",
     "linkTitle": "アカウントを連携",
     "linkIntro": "まずはメインのアカウントから。サブアカウントはあとで設定から追加できます。",
     "tenhou": "天鳳",
@@ -369,7 +374,7 @@
     "extensionTitle": "ブラウザ拡張機能",
     "extensionText": "このブラウザで終えた天鳳の対局と、保存されている直近40戦をあなたのアカウントに提出します。ベータ版です。",
     "languageTitle": "言語",
-    "extNone": "未連携です。anyRiichi 拡張機能（ベータ版）をインストールし、ポップアップの「連携」をクリックしてください。",
+    "extNone": "未連携です。jong.pro 拡張機能（ベータ版）をインストールし、ポップアップの「連携」をクリックしてください。",
     "extRow": "{label} · {created} に連携 · 最終使用 {used}",
     "extNever": "なし",
     "extDisconnect": "連携解除"
@@ -385,7 +390,7 @@
   },
   "handle": {
     "title": "ハンドルを決める",
-    "intro": "X のような anyRiichi での名前です。ページは anyriichi.com/@ハンドル になり、天鳳や雀魂のアカウントがその下に連携されます。",
+    "intro": "X のような jong.pro での名前です。ページは log.jong.pro/@ハンドル になり、天鳳や雀魂のアカウントがその下に連携されます。",
     "label": "ハンドル",
     "rules": "3〜15文字：英字・数字・_。30日に1回変更できます。",
     "status": {
@@ -401,7 +406,7 @@
     "profileTitle": "プロフィール",
     "yourPage": "あなたのページ：",
     "nextChange": "{changed} に変更 · 次の変更は {next} から",
-    "notFound": "anyRiichi ユーザー @{handle} は見つかりません。",
+    "notFound": "jong.pro ユーザー @{handle} は見つかりません。",
     "joined": "{date} に参加",
     "games": "{n}戦",
     "avgPlace": "平均順位 {n}",
@@ -410,7 +415,7 @@
   },
   "claim": {
     "title": "これはあなたですか？",
-    "body": "anyRiichi に登録してこの天鳳IDを自分のアカウントとして登録すると、追加機能が使えるようになります。",
+    "body": "jong.pro に登録してこの天鳳IDを自分のアカウントとして登録すると、追加機能が使えるようになります。",
     "cta": "{name} を登録する",
     "dismiss": "閉じる",
     "strip": "アカウントを作成して {name} を登録",

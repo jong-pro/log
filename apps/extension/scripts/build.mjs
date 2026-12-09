@@ -3,7 +3,7 @@
 import { build } from "esbuild";
 import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 
-const base = new URL(process.env.ANYRIICHI_BASE ?? "https://anyriichi.com").origin;
+const base = new URL(process.env.ANYRIICHI_BASE ?? "https://log.jong.pro").origin;
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const dist = new URL("../dist/", import.meta.url).pathname;
 
@@ -23,9 +23,9 @@ cpSync("public", dist, { recursive: true });
 
 const manifest = {
   manifest_version: 3,
-  name: "anyRiichi",
+  name: "jong.pro",
   version: pkg.version,
-  description: "Submits the Tenhou games you finish in this browser to your anyRiichi account.",
+  description: "Submits the Tenhou games you finish in this browser to your jong.pro account.",
   icons: { 16: "icons/16.png", 32: "icons/32.png", 48: "icons/48.png", 128: "icons/128.png" },
   action: { default_popup: "popup.html", default_icon: { 16: "icons/16.png", 32: "icons/32.png" } },
   background: { service_worker: "background.js" },
@@ -35,4 +35,4 @@ const manifest = {
   externally_connectable: { matches: [`${base}/*`] },
 };
 writeFileSync(`${dist}/manifest.json`, JSON.stringify(manifest, null, 2));
-console.log(`anyRiichi extension → ${dist} (site: ${base})`);
+console.log(`jong.pro extension → ${dist} (site: ${base})`);

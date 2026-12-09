@@ -1,4 +1,7 @@
-# anyRiichi
+# 譜 Logs (log.jong.pro) — formerly anyRiichi
+
+Part of [jong.pro](https://log.jong.pro), with [解 Kai](https://kai.jong.pro) (D-073). The repo, packages and cloud
+projects keep the `anyriichi` name.
 
 Riichi mahjong stats across platforms (Tenhou first, then Mahjong Soul), in English and Japanese.
 

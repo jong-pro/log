@@ -12,7 +12,7 @@ Status: **Accepted** (D-002, D-003, D-004) / **Proposed** (details)
 | Queue | Postgres-backed (river / SKIP LOCKED) | $0 |
 | Raw log storage | Supabase Storage, private bucket (100 GB incl. in Pro) | $0 |
 | Secrets | GCP Secret Manager / VM env file; Vercel env vars; local `.env` (git-ignored) | $0 |
-| DNS/domain | **anyriichi.com** (Namecheap DNS → Vercel; vercel.app and www redirect, D-067) | ~$12/yr |
+| DNS/domain | **log.jong.pro** (jong.pro at Namecheap, `log` CNAME → Vercel, D-073). anyriichi.com, www and vercel.app stay on Vercel and redirect (D-067, D-073) | ~$12/yr each |
 | CI/CD | GitHub Actions: lint/test/build; Vercel Git integration for web previews per PR; worker deploy job on `main` | $0 |
 | Monitoring | Vercel analytics (free), Cloud Logging, Sentry free tier (optional) | $0 |
 
@@ -23,7 +23,7 @@ All on the owner's **personal** accounts (D-035). Never use the work GCP account
 
 | Resource | Where | Notes |
 |---|---|---|
-| Vercel project `anyriichi` | team `joshk0` (Hobby), Git-connected to `joshk0/anyriichi`, root `apps/web`, build region iad1 | https://anyriichi.vercel.app · env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (all environments) |
+| Vercel project `anyriichi` | team `joshk0` (Hobby), Git-connected to `jong-pro/log` (was joshk0/anyriichi; moved 2026-12-09, D-073), root `apps/web`, build region iad1 | https://anyriichi.vercel.app · env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (all environments) |
 | Supabase project `anyriichi` | org "joshk0's Org", us-east-1, ref in `supabase/.temp` after `supabase link` | Free plan during M0; upgrade to Pro at M1 (D-039). DB password + pooler URL in local `.env` only |
 | GCP project `anyriichi` | billing enabled | APIs: compute, iap |
 | VM `anyriichi-worker` | us-east1-b, e2-micro, Debian 13, Shielded VM, OS Login, no service account | ephemeral external IP (egress only). Firewall: SSH from IAP range `35.235.240.0/20` only (default ssh/rdp rules removed). Worker: systemd unit `anyriichi-worker`, binary `/opt/anyriichi/worker`, env `/etc/anyriichi/worker.env` (root:anyriichi 640), health on `localhost:8080/healthz` (not exposed) |

@@ -24,8 +24,8 @@ export function showToast(toast: Toast, ms = 4000): void {
        border-left:4px solid var(--a);font:13px/1.35 Inter,"Noto Sans JP",system-ui,sans-serif;cursor:pointer;
        animation:in .25s ease-out;transition:opacity .3s}
     .t.out{opacity:0}
-    .tile{flex:none;width:22px;height:26px;border:2px solid #15171C;border-radius:5px;display:flex;align-items:center;
-       justify-content:center;font-weight:700;font-size:14px;color:#C2410C;background:#fff;font-family:"Noto Sans JP",sans-serif}
+    .tile{flex:none;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+       font:600 16px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#fff;background:#0F6E66}
     .txt{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
     b{font-weight:700}
     span.s{font-size:12px;color:#5B616E}
@@ -38,7 +38,7 @@ export function showToast(toast: Toast, ms = 4000): void {
   el.style.setProperty("--a", accent[toast.tone]);
   const tile = document.createElement("span");
   tile.className = "tile";
-  tile.textContent = "中";
+  tile.textContent = "譜";
   const txt = document.createElement("span");
   txt.className = "txt";
   const title = document.createElement("b");

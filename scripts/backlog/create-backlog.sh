@@ -2,7 +2,7 @@
 # Idempotently create labels, milestones, issues (and optionally a GitHub Project) from backlog.json.
 # Usage: scripts/backlog/create-backlog.sh [owner/repo]   (needs gh; project creation needs `gh auth refresh -s project`)
 set -euo pipefail
-REPO="${1:-joshk0/anyriichi}"
+REPO="${1:-jong-pro/log}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 J="$DIR/backlog.json"
 

@@ -1,4 +1,8 @@
-# anyRiichi — agent instructions
+# anyRiichi (now 譜 Logs, log.jong.pro) — agent instructions
+
+**Brand (D-073):** the product is "Logs" at log.jong.pro, part of jong.pro with Kai (kai.jong.pro). User-facing
+text says jong.pro; internal names (repo, packages, GCP/Vercel/Supabase projects, Go module) stay `anyriichi`.
+The header app switcher lists both apps (`apps/web/src/lib/jong-apps.ts` ↔ `../kai/packages/viewer/src/apps.ts`).
 
 anyRiichi is a web app that aggregates riichi mahjong game records across platforms
 (Mahjong Soul, Tenhou, later Riichi City) and shows player-centric statistics, in English and Japanese.
@@ -10,7 +14,7 @@ anyRiichi is a web app that aggregates riichi mahjong game records across platfo
   - `docs/design/decisions.md` — decision log (`D-###`), append-only.
 - `docs/research/` — raw research notes about reference sites, platform APIs and formats. Facts tagged [V] verified / [I] inferred.
 - `memory/` — durable agent memory for this project (see below).
-- Backlog: GitHub issues + GitHub Project on `joshk0/anyriichi`. Use the `gh` CLI. Initial seed: `scripts/backlog/backlog.json` + `create-backlog.sh` (idempotent).
+- Backlog: GitHub issues on `jong-pro/log` (formerly joshk0/anyriichi) + the GitHub Project at users/joshk0/projects/1. Use the `gh` CLI. Initial seed: `scripts/backlog/backlog.json` + `create-backlog.sh` (idempotent).
 
 ## Working rules (from the owner)
 - **Never build a design without confirmation.** Propose first (doc section, ASCII/HTML mockup, or PR), get explicit approval, then implement. Design docs carry a `Status:` line — only `Accepted` designs get implemented.

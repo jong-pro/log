@@ -39,7 +39,7 @@ func Load() (Config, error) {
 		DatabaseURL:          os.Getenv("DATABASE_URL"),
 		HTTPAddr:             envOr("HTTP_ADDR", ":8080"),
 		TenhouPollInterval:   TenhouMinPollInterval,
-		UserAgent:            envOr("USER_AGENT", "anyRiichi-worker/0.1"),
+		UserAgent:            envOr("USER_AGENT", "jong.pro-worker/0.1 (+https://log.jong.pro)"),
 		TenhouBackfill:       48 * time.Hour,
 		TenhouFetchHououLogs: os.Getenv("TENHOU_FETCH_HOUOU_LOGS") != "false",
 		TenhouReplayBudget:   10 * time.Second,

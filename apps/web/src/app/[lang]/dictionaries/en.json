@@ -1,7 +1,12 @@
 {
   "meta": {
-    "title": "anyRiichi",
+    "title": "譜 Logs · jong.pro",
     "description": "Riichi mahjong stats across Tenhou and Mahjong Soul."
+  },
+  "apps": {
+    "name": "Logs",
+    "switch": "jong.pro apps",
+    "here": "you are here"
   },
   "nav": {
     "leaderboards": "Leaderboards",
@@ -103,7 +108,7 @@
     }
   },
   "welcome": {
-    "progress": "Welcome to anyRiichi · Step {n} of 4",
+    "progress": "Welcome to jong.pro · Step {n} of 4",
     "linkTitle": "Link your accounts",
     "linkIntro": "Start with your main account; you can add alts later in Settings.",
     "tenhou": "Tenhou",
@@ -368,7 +373,7 @@
     "extensionTitle": "Browser extension",
     "extensionText": "Submits each Tenhou game you finish in this browser to your account, plus the last 40 stored there. In beta.",
     "languageTitle": "Language",
-    "extNone": "Not connected. Install the anyRiichi extension (beta), then click Connect in its popup.",
+    "extNone": "Not connected. Install the jong.pro extension (beta), then click Connect in its popup.",
     "extRow": "{label} · connected {created} · last used {used}",
     "extNever": "never",
     "extDisconnect": "Disconnect"
@@ -384,7 +389,7 @@
   },
   "handle": {
     "title": "Choose your handle",
-    "intro": "Your name on anyRiichi, like on X. Your page will be at anyriichi.com/@handle, with your Tenhou and Mahjong Soul accounts linked underneath it.",
+    "intro": "Your name on jong.pro, like on X. Your page will be at log.jong.pro/@handle, with your Tenhou and Mahjong Soul accounts linked underneath it.",
     "label": "Handle",
     "rules": "3–15 characters: letters, numbers and _. You can change it once every 30 days.",
     "status": {
@@ -400,7 +405,7 @@
     "profileTitle": "Profile",
     "yourPage": "Your page:",
     "nextChange": "Changed {changed}; next change possible {next}",
-    "notFound": "No anyRiichi user @{handle}.",
+    "notFound": "No jong.pro user @{handle}.",
     "joined": "Joined {date}",
     "games": "{n} games",
     "avgPlace": "avg place {n}",
@@ -409,7 +414,7 @@
   },
   "claim": {
     "title": "Is this you?",
-    "body": "Register an anyRiichi account to claim this Tenhou user ID and unlock additional features.",
+    "body": "Register a jong.pro account to claim this Tenhou user ID and unlock additional features.",
     "cta": "Claim {name}",
     "dismiss": "Dismiss",
     "strip": "Create an account to claim {name}",

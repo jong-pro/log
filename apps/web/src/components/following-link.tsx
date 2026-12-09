@@ -9,7 +9,7 @@ export function FollowingLink({ lang, label }: { lang: string; label: string }) 
   const here = usePathname() === href;
   return (
     <Link href={href} aria-current={here ? "page" : undefined}
-      className={`hidden text-ink no-underline sm:inline ${here ? "font-bold shadow-[inset_0_-2px_0_var(--color-accent)]" : ""}`}>
+      className={`hidden text-strip-ink no-underline hover:underline sm:inline ${here ? "font-bold shadow-[inset_0_-2px_0_var(--color-strip-ink)]" : ""}`}>
       ★ {label}
     </Link>
   );
