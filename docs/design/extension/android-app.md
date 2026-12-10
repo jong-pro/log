@@ -39,7 +39,9 @@ Consequences:
   linked-name match with a once-a-minute alt refresh, 401/409, and `/api/ext/*` calls on one background thread. It
   replies with *notices*, which the page renders as extension toasts. **The token never enters the tenhou.net page.**
   State lives in private SharedPreferences, excluded from backups.
-- **Menu (Back):** status, My page, Connect/Disconnect, Reload Tenhou, Exit.
+- **Menu (Back):** status, My page, Connect/Disconnect, Screen orientation, Reload Tenhou, Exit.
+- **Orientation:** landscape by default (either way up); Portrait or Auto-rotate from the menu, remembered. Changing it
+  doesn't reload Tenhou.
 - **Web:** the connect page accepts `?app=android` (no extension id needed). `ConnectButton` hands over through the
   bridge and shows "Returning to Tenhou…".
 

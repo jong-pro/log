@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Bundle
 import android.view.WindowInsets
@@ -39,6 +40,7 @@ class MainActivity : Activity() {
         store = Store(this)
         submitter = Submitter(store)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        applyOrientation()
 
         web = WebView(this)
         setContentView(web)
@@ -133,8 +135,8 @@ class MainActivity : Activity() {
             getString(R.string.status_connected, name) + "\n" + getString(R.string.status_counts, store.submitted, store.skipped)
         } else getString(R.string.status_not_connected)
         val actions = if (connected) {
-            listOf(R.string.action_my_page, R.string.action_disconnect, R.string.action_reload, R.string.action_exit)
-        } else listOf(R.string.action_connect, R.string.action_reload, R.string.action_exit)
+            listOf(R.string.action_my_page, R.string.action_disconnect, R.string.action_orientation, R.string.action_reload, R.string.action_exit)
+        } else listOf(R.string.action_connect, R.string.action_orientation, R.string.action_reload, R.string.action_exit)
 
         // AlertDialog can't show both a message and items, so the status goes in the title area.
         AlertDialog.Builder(this)
@@ -144,6 +146,7 @@ class MainActivity : Activity() {
                     R.string.action_my_page -> openOutside(Uri.parse(playerPage(name!!)))
                     R.string.action_disconnect -> io.execute { submitter.disconnect(); runOnUiThread { rescan() } }
                     R.string.action_connect -> route(Uri.parse("$CONNECT_SCHEME://connect"))
+                    R.string.action_orientation -> chooseOrientation()
                     R.string.action_reload -> web.reload()
                     R.string.action_exit -> finishAndRemoveTask()
                 }
@@ -153,6 +156,29 @@ class MainActivity : Activity() {
             .show()
         // Refresh the counts in the background for next time.
         store.token?.let { t -> io.execute { submitter.fetchMe(t) } }
+    }
+
+    private fun applyOrientation() {
+        requestedOrientation = when (store.orientation) {
+            "portrait" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            "auto" -> ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+            else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+    }
+
+    /** Landscape (default), portrait or auto-rotate; changing it doesn't reload Tenhou (configChanges). */
+    private fun chooseOrientation() {
+        val values = listOf("landscape", "portrait", "auto")
+        val labels = listOf(R.string.orientation_landscape, R.string.orientation_portrait, R.string.orientation_auto).map { getString(it) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.action_orientation)
+            .setSingleChoiceItems(labels.toTypedArray(), values.indexOf(store.orientation).coerceAtLeast(0)) { d, i ->
+                store.orientation = values[i]
+                applyOrientation()
+                d.dismiss()
+            }
+            .setOnDismissListener { hideSystemBars() }
+            .show()
     }
 
     private fun hideSystemBars() {

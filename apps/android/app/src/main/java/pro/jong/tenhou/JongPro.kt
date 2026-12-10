@@ -42,6 +42,10 @@ class Store(context: Context) {
     val backlog: Boolean get() = p.getBoolean("backlog", false)
     val submitted: Int get() = p.getInt("submitted", 0)
     val skipped: Int get() = p.getInt("skipped", 0)
+    /** Screen orientation: "landscape" (default, either way up), "portrait" or "auto" (follows the sensor). */
+    var orientation: String
+        get() = p.getString("orientation", "landscape") ?: "landscape"
+        set(v) = p.edit().putString("orientation", v).apply()
     var skippedConnect: Boolean
         get() = p.getBoolean("skippedConnect", false)
         set(v) = p.edit().putBoolean("skippedConnect", v).apply()

@@ -15,4 +15,8 @@
     <string name="action_cancel">対局に戻る</string>
     <string name="connected_toast">jong.pro に %1$s として連携しました</string>
     <string name="webview_too_old">jong.pro に提出するには Android System WebView を更新してください。</string>
+    <string name="action_orientation">画面の向き</string>
+    <string name="orientation_landscape">横向き</string>
+    <string name="orientation_portrait">縦向き</string>
+    <string name="orientation_auto">自動回転</string>
 </resources>

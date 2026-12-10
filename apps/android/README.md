@@ -20,6 +20,7 @@ unknown apps"). It installs alongside the official Tenhou app (different package
 ID once; it isn't shared with the official app.
 
 ## Use
-- **Back** opens the jong.pro menu: status, My page, Connect/Disconnect, Reload Tenhou, Exit.
+- **Back** opens the jong.pro menu: status, My page, Connect/Disconnect, Screen orientation
+  (Landscape by default, Portrait, Auto-rotate), Reload Tenhou, Exit.
 - A toast at the top shows each submitted game, like the extension.
 - The jong.pro connection appears in jong.pro Settings → Browser extension as "Android" and can be revoked there.

@@ -15,4 +15,8 @@
     <string name="action_cancel">Back to game</string>
     <string name="connected_toast">Connected to jong.pro as %1$s</string>
     <string name="webview_too_old">Update Android System WebView to submit games to jong.pro.</string>
+    <string name="action_orientation">Screen orientation</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="orientation_auto">Auto-rotate</string>
 </resources>
