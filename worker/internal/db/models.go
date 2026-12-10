@@ -120,6 +120,12 @@ type PrivateHandPlayerStat struct {
 	RiichiChased  pgtype.Bool `json:"riichi_chased"`
 }
 
+type PrivatePlayerPageView struct {
+	PlayerID int64       `json:"player_id"`
+	Day      pgtype.Date `json:"day"`
+	Views    int32       `json:"views"`
+}
+
 type PrivateRankReplayQueue struct {
 	PlayerID  int64      `json:"player_id"`
 	QueuedAt  time.Time  `json:"queued_at"`
@@ -173,6 +179,7 @@ type Profile struct {
 	CreatedAt       time.Time   `json:"created_at"`
 	Handle          *string     `json:"handle"`
 	HandleChangedAt *time.Time  `json:"handle_changed_at"`
+	LogViewer       string      `json:"log_viewer"`
 }
 
 // Worker job queue; claimed with FOR UPDATE SKIP LOCKED.
@@ -205,4 +212,13 @@ type Ruleset struct {
 	Aka      bool   `json:"aka"`
 	Kuitan   bool   `json:"kuitan"`
 	Speed    string `json:"speed"`
+}
+
+type ShortLink struct {
+	Code      string      `json:"code"`
+	Hash      string      `json:"hash"`
+	HashMd5   *string     `json:"hash_md5"`
+	Bytes     pgtype.Int4 `json:"bytes"`
+	IpHash    string      `json:"ip_hash"`
+	CreatedAt time.Time   `json:"created_at"`
 }
