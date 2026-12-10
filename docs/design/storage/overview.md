@@ -3,7 +3,7 @@
 Status: **Proposed**
 
 - **Postgres (Supabase)** for everything relational: users, players, games, participants, per-hand stats, caches.
-- **Object storage** for raw logs (mjlog XML, Majsoul protobuf, tenhou.net/6 JSON) — private bucket, never publicly served (ToS, D-007). Supabase Storage private bucket (D-039).
+- **Object storage** for raw logs (mjlog XML, tenhou.net/6 JSON) — private bucket, never publicly served (ToS, D-007). Supabase Storage private bucket (D-039).
 - **Migrations** via Supabase CLI in `/db/migrations`; types generated for TS (`supabase gen types`) and Go (sqlc).
 
 ## Volume estimate (Tenhou)

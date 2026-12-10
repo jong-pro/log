@@ -7,13 +7,18 @@ The repo copy is the **source of truth for migration**: if the project moves to 
 the artifact link won't follow, so re-create the canvas from these files.
 
 ## Contents
+
+> **Mahjong Soul in these mockups is out of date (D-077).** Logs doesn't connect to Mahjong Soul; the
+> built pages have no Mahjong Soul rows. Several artboards (Main, PlayerMobile, Accounts, Upload, Handle,
+> Onboarding) still show it from before that decision.
+
 | Path | What |
 |---|---|
 | `project/canvas.json` | Canvas index: artboard positions/sizes/titles, notes |
 | `project/Main.dc.html` | Player page — desktop (interactive: platform filter, stat tabs) |
 | `project/PlayerMobile.dc.html` | Player page — phone |
 | `project/Accounts.dc.html` | Settings — linked accounts, Tenhou verification, log privacy, sign-in |
-| `project/Upload.dc.html` | Submit game logs (Tenhou + Mahjong Soul), missing-log list, extension |
+| `project/Upload.dc.html` | Submit game logs, missing-log list, extension |
 | `project/SignIn.dc.html` | Sign in / create account — proposed |
 | `project/Onboarding1.dc.html` | First login 1/3: link Tenhou (ID verification first, name search secondary) — proposed |
 | `project/Onboarding2.dc.html` | First login 2/3: log privacy (Public default) — proposed |

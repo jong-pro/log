@@ -7,8 +7,7 @@
     "build": "node scripts/build.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit",
-    "build:mscapture": "node scripts/build-mscapture.mjs"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@anyriichi/shared": "workspace:*"

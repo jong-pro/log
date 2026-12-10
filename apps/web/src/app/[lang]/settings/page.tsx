@@ -147,11 +147,6 @@ async function Content({ params, searchParams, dict }: {
           </details>
         )}
 
-        <div className="flex items-center gap-2.5 rounded-[10px] border border-dashed border-line-strong p-3.5 text-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/platforms/mahjongsoul.png" alt="" className="h-8 w-8 rounded-lg opacity-60" />
-          <span className="flex-1 text-sm"><b className="text-ink">{t.majsoul}</b><br /><span className="text-xs">{t.majsoulSoon}</span></span>
-        </div>
       </section>
 
       <section id="privacy" className={section}>

@@ -7,7 +7,7 @@ import { getTenhouPlayer } from "@/lib/tenhou-data";
 
 interface Row { handle: string; joined: string; is_me: boolean; platform: string | null; player_name: string | null; claim_status: string | null }
 
-/** /@handle (rewritten here, D-062): identity and linked platform accounts. Combined stats come with Mahjong Soul. */
+/** /@handle (rewritten here, D-062): identity and linked platform accounts. */
 async function Profile({ params, dict }: { params: PageProps<"/[lang]/u/[handle]">["params"]; dict: Dictionary }) {
   const { lang, handle } = await params;
   const t = dict.handle;
@@ -63,11 +63,6 @@ async function Profile({ params, dict }: { params: PageProps<"/[lang]/u/[handle]
             {me.is_me && <Link href={`/${lang}/settings#accounts`} className="text-sm font-semibold">{t.link}</Link>}
           </div>
         )}
-        <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong p-4 text-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/platforms/mahjongsoul.png" alt="" className="h-10 w-10 rounded-[10px] opacity-60" />
-          <span className="flex-1"><b className="text-ink">{dict.settings.majsoul}</b><br /><span className="text-[13px]">{t.notLinked}</span></span>
-        </div>
       </div>
     </>
   );

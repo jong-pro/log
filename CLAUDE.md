@@ -4,8 +4,9 @@
 text says jong.pro; internal names (repo, packages, GCP/Vercel/Supabase projects, Go module) stay `anyriichi`.
 The header app switcher lists both apps (`apps/web/src/lib/jong-apps.ts` ↔ `../kai/packages/viewer/src/apps.ts`).
 
-anyRiichi is a web app that aggregates riichi mahjong game records across platforms
-(Mahjong Soul, Tenhou, later Riichi City) and shows player-centric statistics, in English and Japanese.
+anyRiichi is a web app that aggregates riichi mahjong game records
+(Tenhou now, Riichi City later) and shows player-centric statistics, in English and Japanese.
+Logs does not connect to Mahjong Soul (D-077): don't add Mahjong Soul ingest, linking, rules or UI.
 
 ## Where things live
 - `docs/design/` — the design spec hierarchy. **Start at `docs/design/README.md`.**
@@ -44,7 +45,7 @@ git history, or design docs already record.
 - Web: TypeScript, Next.js (App Router), Tailwind + shadcn/ui, hosted on Vercel — *accepted* (D-002, D-004)
 - Auth + DB: Supabase (Auth + Postgres) — *accepted* (D-003)
 - Worker: Go, standalone module, always-on GCE e2-micro (free tier) — *accepted* (D-004)
-- Milestones: Tenhou-first MVP, then Mahjong Soul; Riichi City after v1 (D-005, D-017)
+- Milestones: Tenhou MVP; Riichi City after v1; no Mahjong Soul (D-005, D-017, D-077)
 
 ## UI mockups
 Live on a private Claude design canvas (link in docs/design/web/user-interface.md) and are **mirrored in

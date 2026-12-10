@@ -20,12 +20,12 @@ reimplemented.
 | Who | What we took | Where |
 |---|---|---|
 | **Tenhou** (天鳳) by C-EGG — [tenhou.net/man](https://tenhou.net/man/) | Official ranked rules: placement points per lobby, last-place losses, promotion thresholds, starting points, R formula; log-ID and rule-code formats; `sc/raw` result files and usage rules | `packages/shared/rules/tenhou.json`, `packages/shared/src/tenhouRule.ts`, `docs/research/tenhou-and-nodocchi.md` |
-| **Amae Koromo** — `src/data/types/{level,metadata,gameMode}.ts` @ 78bb145 (MIT) | Mahjong Soul level ids, level max points, last-place penalties, room bonuses, Konten (Celestial) rules and the level-adjustment algorithm (ported to TS and Go) | `packages/shared/rules/majsoul.json`, `packages/shared/src/rules.ts`, `worker/internal/rules` |
-| **4n3u/MajsoulData** — [github](https://github.com/4n3u/MajsoulData) | Export of Mahjong Soul's own `desktop/matchmode` table: room mode ids and placement bonuses for every ranked room (used to verify, facts only) | `packages/shared/rules/majsoul.json` (D-049) |
-| **Japanese Mahjong Wiki** — [riichi.wiki/Mahjong_Soul](https://riichi.wiki/Mahjong_Soul) | Mahjong Soul Bronze/Silver room bonuses and rank-point worked examples | `packages/shared/rules/majsoul.json` (D-048) |
-| **npmahjong** — [rank-up guide](https://npmahjong.com/blog/mahjong-soul-rank-up-guide) | Cross-check of Mahjong Soul room bonuses and per-placement totals | D-048 |
+| **Amae Koromo** — `src/data/types/{level,metadata,gameMode}.ts` @ 78bb145 (MIT) | Mahjong Soul level ids, level max points, last-place penalties, room bonuses, Konten (Celestial) rules and the level-adjustment algorithm (ported to TS and Go) | formerly `packages/shared/rules/majsoul.json` + Mahjong Soul rules in `rules.ts` / `worker/internal/rules`; removed with Mahjong Soul (D-077), in git history |
+| **4n3u/MajsoulData** — [github](https://github.com/4n3u/MajsoulData) | Export of Mahjong Soul's own `desktop/matchmode` table: room mode ids and placement bonuses for every ranked room (used to verify, facts only) | formerly `packages/shared/rules/majsoul.json` (D-049); removed (D-077) |
+| **Japanese Mahjong Wiki** — [riichi.wiki/Mahjong_Soul](https://riichi.wiki/Mahjong_Soul) | Mahjong Soul Bronze/Silver room bonuses and rank-point worked examples | formerly `packages/shared/rules/majsoul.json` (D-048); removed (D-077) |
+| **npmahjong** — [rank-up guide](https://npmahjong.com/blog/mahjong-soul-rank-up-guide) | Cross-check of Mahjong Soul room bonuses and per-placement totals | D-048; removed (D-077) |
 | **RiichiNomi/ronnie** — [github](https://github.com/RiichiNomi/ronnie) | Confirmation that custom-room `mode` values 11–14 are 3-player | research only |
-| **vg-mjg/majsoul-api** — [github](https://github.com/vg-mjg/majsoul-api) (MIT) | Reference for talking to Mahjong Soul's API and its protobuf definitions | research only (M2) |
+| **vg-mjg/majsoul-api** — [github](https://github.com/vg-mjg/majsoul-api) (MIT) | Reference for talking to Mahjong Soul's API and its protobuf definitions | research only; Mahjong Soul dropped (D-077) |
 
 ## Formats, converters and review tools
 
@@ -38,7 +38,7 @@ reimplemented.
 | **Benawii's Tenhou log collector** | Windows client log-list format | `docs/research/platforms-and-review-tools.md` |
 | **CityLogs** (`rc.honk.li`), cht33's Riichi City parser, EpicOrange's converter, InjusticeJudge | Riichi City log handling (read for understanding; post-v1) | `docs/research/platforms-and-review-tools.md` |
 | **Mortal** / [mjai.ekyu.moe](https://mjai.ekyu.moe/), **NAGA** ([naga.dmv.nico](https://naga.dmv.nico/)), **Gokujan** (ex-Bigcoach) | AI-review targets we link out to; input formats they accept | `docs/research/platforms-and-review-tools.md` |
-| **AsaChiri** — [majsoul-naga](https://github.com/AsaChiri/majsoul-naga) (MIT), also shipped as **honvl**'s [Majsoul-to-NAGA](https://github.com/honvl/Majsoul-to-NAGA) | The in-page capture approach for Mahjong Soul: wrapping the page's WebSocket at document start, the request/response/notification frame layout, a field-number protobuf decoder, and the `ResGameRecord` field numbers (uuid, accounts, result, data / data_url). Our decoder is a fresh TypeScript implementation of the same idea | `apps/extension/src/mscapture/`, `docs/research/majsoul-extension-capture.md` |
+| **AsaChiri** — [majsoul-naga](https://github.com/AsaChiri/majsoul-naga) (MIT), also shipped as **honvl**'s [Majsoul-to-NAGA](https://github.com/honvl/Majsoul-to-NAGA) | The in-page capture approach for Mahjong Soul: wrapping the page's WebSocket at document start, the request/response/notification frame layout, a field-number protobuf decoder, and the `ResGameRecord` field numbers (uuid, accounts, result, data / data_url). Our decoder is a fresh TypeScript implementation of the same idea | formerly `apps/extension/src/mscapture/` (removed, D-077); `docs/research/majsoul-extension-capture.md` |
 
 ## Built with
 

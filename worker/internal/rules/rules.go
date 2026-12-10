@@ -1,5 +1,5 @@
 // Package rules implements ranked-game rules: normalized ±pt (D-016) and rank-point progression for
-// Tenhou and Mahjong Soul. It is a port of packages/shared/src/rules.ts; data files in data/ are
+// Tenhou. It is a port of packages/shared/src/rules.ts; data files in data/ are
 // copies of packages/shared/rules/*.json (TestDataMatchesShared enforces this) and both
 // implementations run packages/shared/testdata/rules.json.
 package rules
@@ -15,9 +15,6 @@ import (
 
 //go:embed data/tenhou.json
 var tenhouJSON []byte
-
-//go:embed data/majsoul.json
-var majsoulJSON []byte
 
 type RankEvent string
 
@@ -56,32 +53,6 @@ var tenhou struct {
 	Ranks           []tenhouRank                           `json:"ranks"`
 }
 
-type majsoulMode struct {
-	Room           string `json:"room"`
-	Players        int    `json:"players"`
-	Length         string `json:"length"`
-	PlacementBonus []int  `json:"placementBonus"`
-	PenaltyTable   string `json:"penaltyTable"`
-	KontenDelta    []int  `json:"kontenDelta"`
-}
-
-var majsoul struct {
-	Scoring map[string]scoring     `json:"scoring"`
-	Modes   map[string]majsoulMode `json:"modes"`
-	Majors  []struct {
-		Major int    `json:"major"`
-		JA    string `json:"ja"`
-		EN    string `json:"en"`
-	} `json:"majors"`
-	LevelMaxPoints   []int            `json:"levelMaxPoints"`
-	LastPlacePenalty map[string][]int `json:"lastPlacePenalty"`
-	Konten           struct {
-		Major     int `json:"major"`
-		MaxPoints int `json:"maxPoints"`
-		TopMinor  int `json:"topMinor"`
-	} `json:"konten"`
-}
-
 func init() {
 	if err := json.Unmarshal(tenhouJSON, &tenhou); err != nil {
 		panic(fmt.Sprintf("rules: tenhou.json: %v", err))
@@ -97,9 +68,6 @@ func init() {
 		}
 		tenhou.PlacementPoints[players] = m
 	}
-	if err := json.Unmarshal(majsoulJSON, &majsoul); err != nil {
-		panic(fmt.Sprintf("rules: majsoul.json: %v", err))
-	}
 }
 
 func checkPlacement(placement, players int) error {
@@ -114,8 +82,6 @@ func scoringFor(platform string, players int) (scoring, error) {
 	switch platform {
 	case "tenhou":
 		m = tenhou.Scoring
-	case "majsoul":
-		m = majsoul.Scoring
 	default:
 		return scoring{}, fmt.Errorf("unknown platform %q", platform)
 	}
@@ -252,205 +218,4 @@ func TenhouLogSupported(logID string) bool {
 		return false
 	}
 	return !t.Before(tenhou.SupportedFrom)
-}
-
-// ---------------------------------------------------------------- Mahjong Soul
-
-// MajsoulRank uses Amae Koromo-style level ids: players digit (1 = 4p, 2 = 3p) × 10000 + major × 100 + minor.
-type MajsoulRank struct {
-	LevelID int
-	Points  int
-}
-
-type MajsoulGame struct {
-	Mode      int // room mode id, see data/majsoul.json
-	Score     int // final score
-	Placement int
-}
-
-type MajsoulChange struct {
-	Before, After MajsoulRank
-	Delta         int
-	Event         RankEvent
-}
-
-const kontenFallbackLevel = 503 // Saint 3: Konten playing outside Throne rooms scores like this
-
-type level struct{ p, major, minor int }
-
-func parseLevel(id int) level {
-	real := id % 10000
-	return level{p: id / 10000, major: real / 100, minor: real % 100}
-}
-
-func (l level) id() int { return l.p*10000 + l.major*100 + l.minor }
-
-func oldKontenMajor() int { return majsoul.Konten.Major - 1 }
-
-func (l level) konten() bool { return l.major >= oldKontenMajor() }
-
-func (l level) maxPoints() (int, error) {
-	if l.konten() {
-		if l.minor == majsoul.Konten.TopMinor {
-			return 0, nil
-		}
-		return majsoul.Konten.MaxPoints, nil
-	}
-	i := (l.major-1)*3 + l.minor - 1
-	if l.major < 1 || l.minor < 1 || l.minor > 3 || i >= len(majsoul.LevelMaxPoints) {
-		return 0, fmt.Errorf("invalid majsoul level %d", l.id())
-	}
-	return majsoul.LevelMaxPoints[i], nil
-}
-
-func (l level) startPoints() int {
-	if l.major == 1 {
-		return 0
-	}
-	m, _ := l.maxPoints()
-	return m / 2
-}
-
-func (l level) versionAdjusted() level {
-	if l.major == oldKontenMajor() {
-		return level{p: l.p, major: majsoul.Konten.Major, minor: 1}
-	}
-	return l
-}
-
-func (l level) versionAdjustedPoints(points int) int {
-	if l.major == oldKontenMajor() {
-		return int(math.Ceil(float64(points)/100))*10 + 200
-	}
-	return points
-}
-
-func (l level) next() level {
-	a := l.versionAdjusted()
-	major, minor := a.major, a.minor+1
-	if minor > 3 && !a.konten() {
-		major++
-		minor = 1
-	}
-	if major == oldKontenMajor() {
-		major = majsoul.Konten.Major
-	}
-	return level{p: a.p, major: major, minor: minor}
-}
-
-func (l level) previous() level {
-	if l.major == 1 && l.minor == 1 {
-		return l
-	}
-	a := l.versionAdjusted()
-	major, minor := a.major, a.minor-1
-	if minor < 1 {
-		major--
-		minor = 3
-	}
-	if major == oldKontenMajor() {
-		major = oldKontenMajor() - 1
-	}
-	return level{p: a.p, major: major, minor: minor}
-}
-
-// MajsoulLevelName returns e.g. "Master 2" / "雀豪 2".
-func MajsoulLevelName(id int, lang string) string {
-	l := parseLevel(id)
-	for _, m := range majsoul.Majors {
-		if m.Major != l.major {
-			continue
-		}
-		name := m.EN
-		if lang == "ja" {
-			name = m.JA
-		}
-		if l.major == oldKontenMajor() {
-			return name
-		}
-		return fmt.Sprintf("%s %d", name, l.minor)
-	}
-	return ""
-}
-
-func majsoulModeFor(mode int) (majsoulMode, error) {
-	m, ok := majsoul.Modes[fmt.Sprint(mode)]
-	if !ok {
-		return majsoulMode{}, fmt.Errorf("unsupported majsoul mode %d", mode)
-	}
-	return m, nil
-}
-
-// MajsoulRankDelta is the rank-point change for one ranked Mahjong Soul game (last place includes
-// the level penalty).
-func MajsoulRankDelta(levelID int, g MajsoulGame) (int, error) {
-	l := parseLevel(levelID)
-	mode, err := majsoulModeFor(g.Mode)
-	if err != nil {
-		return 0, err
-	}
-	if err := checkPlacement(g.Placement, mode.Players); err != nil {
-		return 0, err
-	}
-	i := g.Placement - 1
-	if l.konten() {
-		if mode.KontenDelta != nil {
-			return mode.KontenDelta[i], nil
-		}
-		l = parseLevel(l.p*10000 + kontenFallbackLevel)
-	}
-	s, err := scoringFor("majsoul", mode.Players)
-	if err != nil {
-		return 0, err
-	}
-	delta := ceilDiv(g.Score-s.StartPoints+s.Uma[i]*1000, 1000) + mode.PlacementBonus[i]
-	if g.Placement == mode.Players {
-		pi := (l.major-1)*3 + l.minor - 1
-		pen := majsoul.LastPlacePenalty[mode.PenaltyTable]
-		if pi < 0 || pi >= len(pen) {
-			return 0, fmt.Errorf("invalid majsoul level %d", levelID)
-		}
-		delta -= pen[pi]
-	}
-	return delta, nil
-}
-
-// ApplyMajsoulGame applies one game, mirroring Mahjong Soul / Amae Koromo level adjustment.
-func ApplyMajsoulGame(s MajsoulRank, g MajsoulGame) (MajsoulChange, error) {
-	delta, err := MajsoulRankDelta(s.LevelID, g)
-	if err != nil {
-		return MajsoulChange{}, err
-	}
-	orig := parseLevel(s.LevelID)
-	points := orig.versionAdjustedPoints(s.Points + delta)
-	l := orig.versionAdjusted()
-	max, err := l.maxPoints()
-	if err != nil {
-		return MajsoulChange{}, err
-	}
-	ev := NoEvent
-	switch {
-	case max != 0 && points >= max:
-		l = l.next()
-		points = l.startPoints()
-		ev = Promotion
-	case points < 0:
-		if max == 0 || l.major == 1 || (l.major == 2 && l.minor == 1) {
-			points = 0
-		} else {
-			l = l.previous()
-			points = l.startPoints()
-			ev = Demotion
-		}
-	}
-	return MajsoulChange{Before: s, After: MajsoulRank{LevelID: l.id(), Points: points}, Delta: delta, Event: ev}, nil
-}
-
-// ceilDiv is ceil(a/b) for b > 0.
-func ceilDiv(a, b int) int {
-	q := a / b
-	if a%b != 0 && a > 0 {
-		q++
-	}
-	return q
 }

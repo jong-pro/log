@@ -2,7 +2,6 @@
  "milestones": [
   "M0 Foundations",
   "M1 Tenhou MVP",
-  "M2 Mahjong Soul",
   "M3 Extension & import",
   "M4 Analysis & community",
   "Later"
@@ -317,61 +316,7 @@
    "body": "D-018, Q-081"
   },
   {
-   "milestone": "M2 Mahjong Soul",
-   "title": "Owner: request Amae Koromo API key from SAPikachu",
-   "labels": [
-    "blocked:owner",
-    "platform:majsoul"
-   ],
-   "body": "Q-060, Q-062 — deferred until M2 starts (D-034)."
-  },
-  {
-   "milestone": "M2 Mahjong Soul",
-   "title": "Majsoul: Amae Koromo client (player_stats, extended_stats, player_records)",
-   "labels": [
-    "area:worker",
-    "platform:majsoul"
-   ],
-   "body": "docs/design/worker/majsoul-ingest.md"
-  },
-  {
-   "milestone": "M2 Mahjong Soul",
-   "title": "Majsoul: Go protobuf client from liqi.json + login (choose server, token refresh)",
-   "labels": [
-    "area:worker",
-    "platform:majsoul"
-   ],
-   "body": "Q-061. Dedicated throwaway account."
-  },
-  {
-   "milestone": "M2 Mahjong Soul",
-   "title": "Majsoul: fetchGameRecord for registered users' games + parser (records[] and actions[])",
-   "labels": [
-    "area:worker",
-    "platform:majsoul"
-   ],
-   "body": ""
-  },
-  {
-   "milestone": "M2 Mahjong Soul",
-   "title": "Majsoul: verify uma/oka/rank-point tables per room (incl. Konten)",
-   "labels": [
-    "type:research",
-    "platform:majsoul"
-   ],
-   "body": "Q-042"
-  },
-  {
-   "milestone": "M2 Mahjong Soul",
-   "title": "Majsoul: account linking + verification (signature nonce / extension)",
-   "labels": [
-    "area:web",
-    "platform:majsoul"
-   ],
-   "body": "Q-023"
-  },
-  {
-   "milestone": "M2 Mahjong Soul",
+   "milestone": "Later",
    "title": "Cross-platform 'All' view and per-platform placement bars",
    "labels": [
     "area:web"
@@ -394,15 +339,6 @@
     "platform:tenhou"
    ],
    "body": ""
-  },
-  {
-   "milestone": "M3 Extension & import",
-   "title": "Extension: Majsoul paipu history bulk import + sync",
-   "labels": [
-    "area:extension",
-    "platform:majsoul"
-   ],
-   "body": "Q-052"
   },
   {
    "milestone": "M3 Extension & import",
@@ -507,7 +443,7 @@
     "area:web",
     "platform:tenhou"
    ],
-   "body": "D-026. Nodocchi-style R computation seeded/anchored from <UN rate> in full logs; show R and ΔR in Tenhou game rows and player header; omit for Mahjong Soul. See docs/design/storage/statistics-model.md §2."
+   "body": "D-026. Nodocchi-style R computation seeded/anchored from <UN rate> in full logs; show R and ΔR in Tenhou game rows and player header. See docs/design/storage/statistics-model.md §2."
   },
   {
    "milestone": "M0 Foundations",
@@ -524,7 +460,7 @@
    "labels": [
     "blocked:owner"
    ],
-   "body": "D-038. Tenhou 4p/3p, East/South, lower lobbies; Majsoul ranked + friendly (rejection tests)."
+   "body": "D-038. Tenhou 4p/3p, East/South, lower lobbies."
   },
   {
    "milestone": "M4 Analysis & community",

@@ -5,10 +5,7 @@
     { "platform": "tenhou",  "players": 4, "score": 25100,  "placement": 2, "expect": 5.1 },
     { "platform": "tenhou",  "players": 4, "score": -2000,  "placement": 4, "expect": -52.0 },
     { "platform": "tenhou",  "players": 3, "score": 60000,  "placement": 1, "expect": 55.0 },
-    { "platform": "tenhou",  "players": 3, "score": 22500,  "placement": 3, "expect": -37.5 },
-    { "platform": "majsoul", "players": 4, "score": 31200,  "placement": 2, "expect": 11.2 },
-    { "platform": "majsoul", "players": 4, "score": 12300,  "placement": 4, "expect": -27.7 },
-    { "platform": "majsoul", "players": 3, "score": 20000,  "placement": 3, "expect": -30.0 }
+    { "platform": "tenhou",  "players": 3, "score": 22500,  "placement": 3, "expect": -37.5 }
   ],
   "tenhouGames": [
     { "name": "4-dan promotes to 5-dan (houou south 1st)", "rank": 13, "pt": 1590, "players": 4, "level": "houou", "length": "south", "placement": 1, "expect": { "delta": 90, "rank": 14, "pt": 1000, "event": "promotion" } },
@@ -19,22 +16,6 @@
     { "name": "10-dan reaches Tenhoui", "rank": 19, "pt": 3990, "players": 4, "level": "houou", "length": "south", "placement": 1, "expect": { "delta": 90, "rank": 20, "pt": 0, "event": "promotion" } },
     { "name": "3rd place is 0pt in 4p", "rank": 12, "pt": 700, "players": 4, "level": "joukyuu", "length": "east", "placement": 3, "expect": { "delta": 0, "rank": 12, "pt": 700, "event": null } },
     { "name": "3p houou east 1st", "rank": 15, "pt": 1500, "players": 3, "level": "houou", "length": "east", "placement": 1, "expect": { "delta": 90, "rank": 15, "pt": 1590, "event": null } }
-  ],
-  "majsoulGames": [
-    { "name": "Master 1, throne south 1st", "levelId": 10401, "points": 1400, "mode": 16, "score": 45000, "placement": 1, "expect": { "delta": 155, "levelId": 10401, "points": 1555, "event": null } },
-    { "name": "Expert 3 promotes to Master 1", "levelId": 10303, "points": 1950, "mode": 12, "score": 40000, "placement": 1, "expect": { "delta": 140, "levelId": 10401, "points": 1400, "event": "promotion" } },
-    { "name": "Master 1 demotes to Expert 3 (gold south 4th)", "levelId": 10401, "points": 50, "mode": 9, "score": 12300, "placement": 4, "expect": { "delta": -192, "levelId": 10303, "points": 1000, "event": "demotion" } },
-    { "name": "Adept 1 floors at 0", "levelId": 10201, "points": 10, "mode": 9, "score": 20000, "placement": 4, "expect": { "delta": -40, "levelId": 10201, "points": 0, "event": null } },
-    { "name": "2nd place rounds up (ceil)", "levelId": 10401, "points": 1400, "mode": 9, "score": 23700, "placement": 2, "expect": { "delta": 44, "levelId": 10401, "points": 1444, "event": null } },
-    { "name": "Konten 4th", "levelId": 10701, "points": 100, "mode": 16, "score": 5000, "placement": 4, "expect": { "delta": -50, "levelId": 10701, "points": 50, "event": null } },
-    { "name": "Konten 1 demotes to Saint 3", "levelId": 10701, "points": 20, "mode": 15, "score": 5000, "placement": 4, "expect": { "delta": -30, "levelId": 10503, "points": 4500, "event": "demotion" } },
-    { "name": "Konten 1 promotes to Konten 2", "levelId": 10701, "points": 1980, "mode": 16, "score": 50000, "placement": 1, "expect": { "delta": 50, "levelId": 10702, "points": 1000, "event": "promotion" } },
-    { "name": "Saint 3 promotes to Konten 1", "levelId": 10503, "points": 8950, "mode": 16, "score": 30000, "placement": 2, "expect": { "delta": 70, "levelId": 10701, "points": 1000, "event": "promotion" } },
-    { "name": "3p Saint 1, throne south 3rd", "levelId": 20501, "points": 3000, "mode": 26, "score": 10000, "placement": 3, "expect": { "delta": -280, "levelId": 20501, "points": 2720, "event": null } },
-    { "name": "Adept 1, bronze south 2nd", "levelId": 10201, "points": 300, "mode": 3, "score": 28000, "placement": 2, "expect": { "delta": 18, "levelId": 10201, "points": 318, "event": null } },
-    { "name": "Adept 3, silver east 4th (penalty 30)", "levelId": 10203, "points": 500, "mode": 5, "score": 15000, "placement": 4, "expect": { "delta": -55, "levelId": 10203, "points": 445, "event": null } },
-    { "name": "3p Adept 2, silver south 1st", "levelId": 20202, "points": 400, "mode": 20, "score": 50000, "placement": 1, "expect": { "delta": 90, "levelId": 20202, "points": 490, "event": null } },
-    { "name": "3p gold east 1st", "levelId": 20301, "points": 600, "mode": 21, "score": 50000, "placement": 1, "expect": { "delta": 85, "levelId": 20301, "points": 685, "event": null } }
   ],
   "tenhouSupported": [
     { "logId": "2017102423gm-00a9-0000-01234567", "expect": false },

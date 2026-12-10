@@ -21,11 +21,6 @@ async function Step({ params, dict }: { params: PageProps<"/[lang]/welcome/link"
         <p className="m-0 text-sm text-muted">{t.linkIntro}</p>
       </div>
       <TenhouLink lang={lang} t={t} current={account.tenhou} intent={intent?.name} />
-      <div className="flex items-center gap-2.5 rounded-[10px] border border-dashed border-line-strong p-3.5 text-muted">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/platforms/mahjongsoul.png" alt="" className="h-8 w-8 rounded-lg opacity-60" />
-        <span className="flex-1 text-sm"><b className="text-ink">{t.majsoul}</b><br /><span className="text-xs">{t.majsoulSoon}</span></span>
-      </div>
       <div className="flex items-center justify-between">
         <Link href={`/${lang}/welcome/privacy`} className="text-[13px] text-accent">{t.skip}</Link>
         <Link href={`/${lang}/welcome/privacy`} className={`${primaryButton} flex items-center no-underline`}>{t.continue}</Link>

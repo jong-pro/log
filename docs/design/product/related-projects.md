@@ -3,6 +3,7 @@
 Status: **Accepted (reference)** · Raw notes: [/docs/research/](../../research/)
 
 ## Amae Koromo (Mahjong Soul) — [research](../../research/amae-koromo.md)
+UI inspiration only: Logs doesn't connect to Mahjong Soul or use Amae Koromo's data (D-077).
 - **Data:** crawler polls `fetchGameLiveList` per Gold+ room (~7 s), fetches `fetchGameRecord` after games end; stores in CouchDB. Frontend + crawler are MIT-licensed open source.
 - **Player page:** basic (games, rank, avg rank, bust rate, placement rates), extended per-hand stats (win/deal-in/tsumo/dama/call/riichi rates, avg win/deal-in), riichi tab, luck tab, win/deal-in distribution, frequent opponents, percentile histograms, stable-rank estimate, last-30-games trend.
 - **Access for us:** aggregate endpoints (`player_stats`, `player_extended_stats`) are open; `player_records` / `games` are **CAPTCHA-gated** (key from SAPikachu); **no full-log endpoint**.
@@ -18,10 +19,9 @@ Status: **Accepted (reference)** · Raw notes: [/docs/research/](../../research/
 ## Converters & reviewers — [research](../../research/platforms-and-review-tools.md)
 | Project | Use to us |
 |---|---|
-| tensoul (MIT) / Majsoul-to-NAGA (MIT) | Reference for Majsoul → tenhou.net/6 conversion |
 | CityLogs `rc.honk.li` | RC → tenhou.net/6 API (post-v1) |
 | cht33 RC parser, EpicOrange converter, InjusticeJudge | No licence → read for understanding, reimplement |
 | Euophrys/tenhou-log, Benawii collector | Tenhou localStorage / Windows log list formats |
 | NAGA | Paid, no API → generate tenhou.net/6 file + deep link |
-| mjai.ekyu.moe (Mortal) | Free, accepts Tenhou/Majsoul URLs & tenhou.net/6 JSON → link out |
+| mjai.ekyu.moe (Mortal) | Free, accepts Tenhou URLs & tenhou.net/6 JSON → link out |
 | Gokujan (ex-Bigcoach) | Paid since 2026-06, supports MS/Tenhou/RC → link out |

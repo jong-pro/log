@@ -27,10 +27,6 @@ Status: **Accepted — implemented 2026-11-30** (D-003, D-009/D-066, D-010, D-01
 3. **Manual review** — "This account is claimed by someone else" → operator reviews evidence, may transfer.
 - Auto-verified claims can be **revoked** by a stronger proof (ID secret / review).
 
-### Mahjong Soul verification (Q-023, proposal)
-- Via the browser extension: the user's in-game session proves the account id → verified.
-- Fallback: put a short nonce in the in-game signature; our fetcher reads it via `fetchAccountInfo`.
-
 ## Extension authentication
 See [browser-extension](../extension/browser-extension.md) (Q-050).
 

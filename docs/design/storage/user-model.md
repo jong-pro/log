@@ -19,13 +19,12 @@ profiles(
 players(
   id bigserial PK,
   platform text check (platform in ('tenhou','majsoul','riichicity')),
-  platform_key text,                 -- tenhou name | majsoul account_id | RC user id
-  zone text null,                    -- majsoul CN/JP/EN (from account_id >> 23)
+  platform_key text,                 -- tenhou name | RC user id (the DB check still lists 'majsoul'; unused, D-077)
   display_name text,
   first_seen_at, last_seen_at timestamptz,
   unique(platform, platform_key))
 
-player_names(player_id, name, first_seen_at, last_seen_at)   -- majsoul nickname history
+player_names(player_id, name, first_seen_at, last_seen_at)   -- name history
 
 player_claims(
   id bigserial PK,

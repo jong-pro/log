@@ -27,6 +27,5 @@ coverage/
 supabase/.branches
 supabase/.temp
 .vercel
-apps/extension/dist-mscapture/
 apps/extension/*.zip
 mahjongsoul-capture-*.json

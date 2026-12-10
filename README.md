@@ -3,7 +3,7 @@
 Part of [jong.pro](https://log.jong.pro), with [解 Kai](https://kai.jong.pro) (D-073). The repo, packages and cloud
 projects keep the `anyriichi` name.
 
-Riichi mahjong stats across platforms (Tenhou first, then Mahjong Soul), in English and Japanese.
+Riichi mahjong stats for Tenhou (Riichi City later), in English and Japanese. Logs doesn't connect to Mahjong Soul.
 
 - Design specs: [`docs/design/README.md`](docs/design/README.md) · decisions: [`docs/design/decisions.md`](docs/design/decisions.md)
 - Backlog: [GitHub Project](https://github.com/users/joshk0/projects/1)

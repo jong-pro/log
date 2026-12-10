@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "譜 Logs · jong.pro",
-    "description": "Riichi mahjong stats across Tenhou and Mahjong Soul."
+    "description": "Riichi mahjong stats for Tenhou."
   },
   "apps": {
     "name": "Logs",
@@ -18,10 +18,10 @@
   },
   "home": {
     "headline": "Your riichi mahjong stats, across every platform.",
-    "sub": "Placement rates, rank progress and detailed per-hand stats for Tenhou and Mahjong Soul — in one place.",
+    "sub": "Placement rates, rank progress and detailed per-hand stats for Tenhou — in one place.",
     "searchLabel": "Search players",
     "searchPlaceholder": "Search a player on any platform…",
-    "comingSoon": "Tenhou ranked games since January 2026. Mahjong Soul is coming.",
+    "comingSoon": "Tenhou ranked games since January 2026.",
     "searchSubmit": "Search",
     "suggestAll": "See all results for “{q}”",
     "suggestGames": "{n} games",
@@ -75,7 +75,7 @@
   "auth": {
     "signInTitle": "Sign in",
     "signUpTitle": "Create your account",
-    "intro": "Create an account and track your Tenhou and Mahjong Soul performance over time in one dashboard.",
+    "intro": "Create an account and track your Tenhou performance over time in one dashboard.",
     "tabSignIn": "Sign in",
     "tabSignUp": "Create account",
     "google": "Continue with Google",
@@ -140,8 +140,6 @@
       "already_logged_in": "You're logged in to Tenhou right now. Log out of Tenhou (close the game tab), then press Verify again.",
       "guestName": "“NoName” is Tenhou's shared guest name and can't be linked."
     },
-    "majsoul": "Mahjong Soul",
-    "majsoulSoon": "Coming soon — link through the browser extension.",
     "skip": "Skip for now",
     "continue": "Continue",
     "back": "Back",
@@ -157,7 +155,7 @@
     "submit": "Submit and go to my page",
     "submitMore": "Submit",
     "where": "Where do I find my log links?",
-    "whereText": "Tenhou: open your game history (牌譜) and copy a game's link. Mahjong Soul: open a game record and use Share → copy link (Mahjong Soul support is coming soon).",
+    "whereText": "Open your Tenhou game history (牌譜) and copy a game's link.",
     "later": "You can submit more any time from Submit logs.",
     "colDetected": "Detected",
     "colLog": "Log",
@@ -167,8 +165,7 @@
       "duplicate": "Already imported",
       "invalid": "Not a valid log",
       "notALog": "Not a log link",
-      "anonymousShare": "Anonymous share links aren't supported — use the normal share link",
-      "majsoulLater": "Mahjong Soul — coming soon",
+      "majsoulUnsupported": "Mahjong Soul logs aren't supported",
       "notRanked": "Not ranked — not accepted",
       "ready": "Ready",
       "error": "Couldn't submit — try again",
@@ -263,7 +260,7 @@
   },
   "submit": {
     "title": "Submit game logs",
-    "intro": "Paste Tenhou log links from ranked games. Full logs unlock detailed stats: win rate, deal-in, riichi and more. Mahjong Soul is coming soon.",
+    "intro": "Paste Tenhou log links from ranked games. Full logs unlock detailed stats: win rate, deal-in, riichi and more.",
     "signInFirst": "Sign in to submit logs. Submitted logs are linked to your account and count toward your detailed stats.",
     "yours": "Your submissions",
     "none": "Nothing submitted yet.",
@@ -290,7 +287,7 @@
     "linkFirst": "Link your Tenhou account to see coverage.",
     "linkCta": "Link Tenhou →",
     "extensionTitle": "Browser extension — coming soon",
-    "extensionText": "Submits each Tenhou game you finish in the browser, plus your last 40 games, and imports your Mahjong Soul history.",
+    "extensionText": "Submits each Tenhou game you finish in the browser, plus your last 40 games.",
     "notInGameTip": "It still adds to the other players' stats, but doesn't count toward your verification."
   },
   "games": {
@@ -348,8 +345,6 @@
     "idCta": "Use ID secret",
     "reviewTitle": "Already claimed by someone else?",
     "reviewText": "A moderator reviews the evidence and transfers the account. Not available yet.",
-    "majsoul": "Mahjong Soul",
-    "majsoulSoon": "Coming in a later release.",
     "privacyTitle": "Who can open your game logs?",
     "privacyIntro": "Your stats are always visible. This controls replay links and per-game detail for logs you submit.",
     "visLegend": "Log visibility",
@@ -396,7 +391,7 @@
   },
   "handle": {
     "title": "Choose your handle",
-    "intro": "Your name on jong.pro, like on X. Your page will be at log.jong.pro/@handle, with your Tenhou and Mahjong Soul accounts linked underneath it.",
+    "intro": "Your name on jong.pro, like on X. Your page will be at log.jong.pro/@handle, with your Tenhou account linked underneath it.",
     "label": "Handle",
     "rules": "3–15 characters: letters, numbers and _. You can change it once every 30 days.",
     "status": {

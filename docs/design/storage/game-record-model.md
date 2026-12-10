@@ -7,13 +7,13 @@ Three tiers of data per game, because sources differ in richness:
 | Tier | Source examples | Contains |
 |---|---|---|
 | **Summary** | Tenhou `scb`/`scc` lines, AK `player_records` | players, placement, final pt / score, room, start time, duration |
-| **Full log** | Tenhou mjlog, Majsoul `fetchGameRecord` | every draw/discard/call/win → per-hand stats |
+| **Full log** | Tenhou mjlog | every draw/discard/call/win → per-hand stats |
 | **Derived** | our parser | per-hand rows, per-game per-player stat counters |
 
 ```sql
 rulesets(                    -- one row per distinct room/rule combination
   id serial PK, platform text,
-  code text,                 -- tenhou rule type hex '00a9' | majsoul mode id '12'
+  code text,                 -- tenhou rule type hex '00a9'
   players smallint,          -- 3 | 4
   length text,               -- east | south
   lobby text,                -- ippan/joukyuu/tokujou/houou | bronze/silver/gold/jade/throne
@@ -22,10 +22,10 @@ rulesets(                    -- one row per distinct room/rule combination
   unique(platform, code))
 
 games(
-  id bigserial PK, platform text, external_id text,   -- tenhou log id | majsoul uuid | synthetic for scb rows
+  id bigserial PK, platform text, external_id text,   -- tenhou log id | synthetic for scb rows
   has_external_id boolean,          -- scb rows have no log id (they're matched later)
   ruleset_id int references rulesets,
-  lobby_ref text null,              -- tenhou L/C lobby number, majsoul contest id
+  lobby_ref text null,              -- tenhou L/C lobby number
   started_at timestamptz, duration_min smallint null,
   source text,                      -- scb | scc | sca | scf | ak | fetch | submission
   full_log_status text,             -- none | queued | stored | failed

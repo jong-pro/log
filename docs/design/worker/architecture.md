@@ -17,8 +17,6 @@ Status: **Accepted** (queue + scheduler implemented in M0, #7; ingest jobs Propo
   |---|---|
   | Tenhou `list.cgi` poll + changed-file fetch | every 20 min (hard minimum, ToS) |
   | Tenhou mjlog fetch (submitted / scc) | continuous, rate-limited (~1 req / 2 s), single concurrency |
-  | AK sync for registered Majsoul players | hourly (M2) |
-  | Majsoul `fetchGameRecord` for registered users | continuous, rate-limited (M2) |
   | Stats-cache invalidation / recompute | on ingest |
   | Percentile distributions | nightly |
 - **Per-host politeness:** a shared rate limiter per external host; one concurrent session for tenhou.net.

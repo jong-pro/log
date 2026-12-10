@@ -72,8 +72,7 @@ export async function submitLogs(text: string, source: "paste" | "onboarding"): 
   for (const [i, { line, result }] of parsed.entries()) {
     if (i >= MAX_LINES) rows.push({ line, id: null, status: "tooMany" });
     else if (!result) rows.push({ line, id: null, status: "notALog" });
-    else if ("error" in result) rows.push({ line, id: null, status: "anonymousShare" });
-    else if (result.platform === "majsoul") rows.push({ line, id: result.uuid, status: "majsoulLater" });
+    else if ("error" in result) rows.push({ line, id: null, status: "majsoulUnsupported" });
     else if (!result.ranked) rows.push({ line, id: result.id, status: "notRanked" });
     else {
       rows.push({ line, id: result.id, status: "pending" });

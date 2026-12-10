@@ -11,7 +11,7 @@ import (
 const shared = "../../../packages/shared"
 
 func TestDataMatchesShared(t *testing.T) {
-	for _, f := range []string{"tenhou.json", "majsoul.json", "yaku.json"} {
+	for _, f := range []string{"tenhou.json", "yaku.json"} {
 		want, err := os.ReadFile(filepath.Join(shared, "rules", f))
 		if err != nil {
 			t.Fatal(err)
@@ -49,20 +49,6 @@ type vectors struct {
 			Event *string `json:"event"`
 		} `json:"expect"`
 	} `json:"tenhouGames"`
-	MajsoulGames []struct {
-		Name      string `json:"name"`
-		LevelID   int    `json:"levelId"`
-		Points    int    `json:"points"`
-		Mode      int    `json:"mode"`
-		Score     int    `json:"score"`
-		Placement int    `json:"placement"`
-		Expect    struct {
-			Delta   int     `json:"delta"`
-			LevelID int     `json:"levelId"`
-			Points  int     `json:"points"`
-			Event   *string `json:"event"`
-		} `json:"expect"`
-	} `json:"majsoulGames"`
 	TenhouSupported []struct {
 		LogID  string `json:"logId"`
 		Expect bool   `json:"expect"`
@@ -102,12 +88,6 @@ func TestVectors(t *testing.T) {
 			t.Errorf("%s: got %+v, %v; want %+v", c.Name, got, err, c.Expect)
 		}
 	}
-	for _, c := range v.MajsoulGames {
-		got, err := ApplyMajsoulGame(MajsoulRank{LevelID: c.LevelID, Points: c.Points}, MajsoulGame{Mode: c.Mode, Score: c.Score, Placement: c.Placement})
-		if err != nil || got.Delta != c.Expect.Delta || got.After.LevelID != c.Expect.LevelID || got.After.Points != c.Expect.Points || got.Event != ev(c.Expect.Event) {
-			t.Errorf("%s: got %+v, %v; want %+v", c.Name, got, err, c.Expect)
-		}
-	}
 	for _, c := range v.TenhouSupported {
 		if got := TenhouLogSupported(c.LogID); got != c.Expect {
 			t.Errorf("TenhouLogSupported(%s) = %v, want %v", c.LogID, got, c.Expect)
@@ -119,16 +99,7 @@ func TestNamesAndErrors(t *testing.T) {
 	if got := TenhouRankName(16, "ja"); got != "七段" {
 		t.Errorf("got %q", got)
 	}
-	if got := MajsoulLevelName(10402, "en"); got != "Master 2" {
-		t.Errorf("got %q", got)
-	}
-	if got := MajsoulLevelName(20703, "ja"); got != "魂天 3" {
-		t.Errorf("got %q", got)
-	}
 	if _, err := ResultPt("tenhou", 3, 30000, 4); err == nil {
 		t.Error("want error for placement 4 in 3p")
-	}
-	if _, err := MajsoulRankDelta(10401, MajsoulGame{Mode: 13, Score: 30000, Placement: 1}); err == nil {
-		t.Error("want error for unsupported mode")
 	}
 }

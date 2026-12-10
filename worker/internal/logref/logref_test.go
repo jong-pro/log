@@ -52,8 +52,7 @@ func TestSharedVectors(t *testing.T) {
 				t.Fatal("expected a match, got nil")
 			}
 			want := Ref{Platform: c.Expect.Platform, Error: c.Expect.Error, ID: c.Expect.ID, Seat: c.Expect.Seat,
-				Lobby: c.Expect.Lobby, RuleCode: c.Expect.RuleCode, Rule: c.Expect.Rule, Ranked: c.Expect.Ranked,
-				Server: c.Expect.Server, UUID: c.Expect.UUID, Account: c.Expect.Account}
+				Lobby: c.Expect.Lobby, RuleCode: c.Expect.RuleCode, Rule: c.Expect.Rule, Ranked: c.Expect.Ranked}
 			gj, _ := json.Marshal(got)
 			wj, _ := json.Marshal(want)
 			if string(gj) != string(wj) {

@@ -1,5 +1,7 @@
 # Research: capturing Mahjong Soul games in the browser extension
 
+> **History only (D-077):** Logs does not connect to Mahjong Soul. Kept for reference.
+
 > Researched 2026-12-03. **[V]** verified by reading code, **[I]** inferred, **[?]** needs a real capture to confirm.
 
 ## What the two userscripts do [V]

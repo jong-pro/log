@@ -1,5 +1,7 @@
 # Research: Amae Koromo (雀魂牌谱屋)
 
+> **History only (D-077):** Logs does not connect to Mahjong Soul. Kept for reference.
+
 > Researched 2026-11-25. Sources: frontend `SAPikachu/amae-koromo` (MIT), crawler `SAPikachu/amae-koromo-scripts` (MIT), `amae-koromo-couchdb` design docs, a few GETs to the live API.
 > **[V]** = verified in source or live response, **[I]** = inferred.
 

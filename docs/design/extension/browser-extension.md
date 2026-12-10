@@ -1,13 +1,11 @@
 # Browser extension
 
 Status: **Accepted** for Tenhou v1 (D-061; scope D-014; mockup: canvas artboard
-"Browser extension — Tenhou auto-submit", `web/mockups/project/Extension.dc.html`). Mahjong Soul follows later (M2/M3).
+"Browser extension — Tenhou auto-submit", `web/mockups/project/Extension.dc.html`). No Mahjong Soul (D-077).
 
 ## Goals
 - **Tenhou** (tenhou.net web client): watch the browser's localStorage list of the last 40 games and submit each new
   ranked game to the user's anyRiichi account; on first run, submit the ones already stored. Toast on success.
-- **Mahjong Soul** (later): use the logged-in session to list the user's own paipu → bulk-submit once, then
-  incremental sync; also proves account ownership (Q-023, Q-052).
 
 ## Tenhou v1
 
@@ -83,4 +81,4 @@ Known gap: any extension id can open the connect page; the user must still click
 submit logs. Pin the store extension id once published.
 
 ## Open
-Q-052 Majsoul API details & ToS of in-page use.
+None (Q-052 withdrawn, D-077).

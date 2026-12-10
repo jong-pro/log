@@ -27,7 +27,6 @@ Implementation only proceeds on Accepted designs (see `/CLAUDE.md`).
 ## Worker
 - [worker/architecture.md](worker/architecture.md) — Go worker, job scheduling, queues
 - [worker/tenhou-ingest.md](worker/tenhou-ingest.md) — sc/raw polling, log fetching
-- [worker/majsoul-ingest.md](worker/majsoul-ingest.md) — Amae Koromo + own record fetcher
 - [worker/log-conversion.md](worker/log-conversion.md) — parsers, tenhou.net/6 conversion, AI-review export
 
 ## Browser extension

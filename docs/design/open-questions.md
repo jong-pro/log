@@ -12,7 +12,7 @@ Resolve a question when it becomes relevant for implementation; move the answer 
 | Q-020 | Auth | LINE login for JP users (custom OIDC)? (post-v1) | Owner | Deferred |
 | Q-021 | Auth | Apple login (needs $99/yr Apple dev account)? (post-v1) | Owner | Deferred |
 | Q-022 | Auth | Tenhou verification tightening (post-claim logs, ≥5 days)? | Owner | **Resolved → D-022 (no conditions)** |
-| Q-023 | Auth | Majsoul verification: extension-based (token proves account) vs. signature-nonce via `fetchAccountInfo`? Both? | Owner | Open |
+| Q-023 | Auth | Majsoul verification: extension-based (token proves account) vs. signature-nonce via `fetchAccountInfo`? Both? | Owner | **Withdrawn → D-077** (no Mahjong Soul) |
 | Q-024 | Auth | Can two users hold **unverified** claims on the same player? (proposal: yes, until one verifies) | Owner | Open |
 | Q-025 | Auth | How is the Tenhou ID secret verified? Implied by D-022: we use the login info once to prove ownership, then delete it. Mechanism (log in to Tenhou? read account info?) — research needed | Claude | **Resolved → D-053** |
 | Q-030 | Legal | Email C-EGG (support@c-egg.com) for explicit permission? (owner chose to follow rules: no public log links) | Owner | **Resolved → D-032** |
@@ -24,18 +24,18 @@ Resolve a question when it becomes relevant for implementation; move the answer 
 | Q-041 | Data | Store raw logs where? Supabase Storage vs GCS vs R2 (cost/egress). | Claude | **Resolved → D-039** (Supabase Storage) |
 | Q-042 | Stats | Majsoul rank-point and uma tables per room (Gold/Jade/Throne, 3p/4p, Konten) — verify against official sources. | Claude | Resolved → D-045 |
 | Q-043 | Stats | Ties in placement (Tenhou breaks by seat; Majsoul too) — confirm per platform. | Claude | Resolved → statistics-model §1 (use platform placement) |
-| Q-044 | Stats | Mahjong Soul `matchmode` lists `init_point` 25000 / `back_point` 30000 (3p 35000/40000), implying Tenhou-like oka, while our ±pt uses return = start (no oka, per Amae Koromo's rank formula). Check a real record's `total_point` in M2 and fix `majsoul.json` scoring if the in-game ±pt includes oka. | Claude | Open |
+| Q-044 | Stats | Mahjong Soul `matchmode` lists `init_point` 25000 / `back_point` 30000 (3p 35000/40000), implying Tenhou-like oka, while our ±pt uses return = start (no oka, per Amae Koromo's rank formula). Check a real record's `total_point` in M2 and fix `majsoul.json` scoring if the in-game ±pt includes oka. | Claude | **Withdrawn → D-077** (no Mahjong Soul) |
 | Q-050 | Extension | Extension auth to anyRiichi: Supabase session in extension vs. personal API token? | Claude | **Resolved → D-061** (scoped token via connect page) |
 | Q-051 | Extension | Chrome Web Store + Firefox AMO publishing accounts (Chrome $5 one-time) — owner to create. | Owner | **Resolved → D-038** |
-| Q-052 | Extension | Majsoul extension: what is the API for listing a user's paipu, and does using the user's own token in-page breach ToS? (user-side, low risk) **2026-12-03:** in-page WebSocket capture (as majsoul-naga) is the working approach; see `docs/research/majsoul-extension-capture.md`. Real capture 2026-12-04 confirmed the records-list, game-start and game-end frames (see the research note). Open: may the extension request the replay record itself after each game? | Owner | Open |
+| Q-052 | Extension | Majsoul extension: what is the API for listing a user's paipu, and does using the user's own token in-page breach ToS? (user-side, low risk) **2026-12-03:** in-page WebSocket capture (as majsoul-naga) is the working approach; see `docs/research/majsoul-extension-capture.md`. Real capture 2026-12-04 confirmed the records-list, game-start and game-end frames (see the research note). Open: may the extension request the replay record itself after each game? | Owner | **Withdrawn → D-077** (no Mahjong Soul) |
 | Q-060 | Majsoul | Owner to request an Amae Koromo API key from SAPikachu (for `player_records`). | Owner | **Resolved → D-034** |
-| Q-061 | Majsoul | Which server (CN/JP/EN) for our fetcher account? CN supports password login; EN/JP need token refresh flow. | Claude/Owner | Open |
+| Q-061 | Majsoul | Which server (CN/JP/EN) for our fetcher account? CN supports password login; EN/JP need token refresh flow. | Claude/Owner | **Withdrawn → D-077** (no Mahjong Soul) |
 | Q-062 | Majsoul | Should we ask SAPikachu if AK can share full logs/UUIDs, or collaborate? | Owner | **Resolved → D-034** |
 | Q-070 | Infra | Domain name (anyriichi.com / .net / .app?) and who registers it. | Owner | **Resolved → D-035** |
 | Q-071 | Infra | DB choice & cost: owner asked for a GCP price-out incl. free tiers and overage, and to consider Cloud Firestore (no idle cost, possible secure browser-direct reads) and similar serverless DBs, vs Supabase Free/Pro. Analysis in progress → docs/research/db-cost-analysis.md | Claude → Owner | **Resolved → D-039** |
 | Q-072 | Infra | GCP project/billing account ownership; Vercel team vs personal. | Owner | **Resolved → D-035** |
 | Q-080 | UI | Brand: logo/wordmark, colour palette — mockups use a placeholder 中 tile mark + teal. | Owner | **Resolved → D-036** |
-| Q-081 | UI | Logo usage terms for Mahjong Soul / Tenhou icons. | Claude | Open |
+| Q-081 | UI | Logo usage terms for the Tenhou icon (Mahjong Soul icon removed, D-077). | Claude | Open |
 | Q-082 | i18n | Japanese copy: who reviews translations? | Owner | **Resolved → D-037** |
 | Q-026 | Auth | Premium import with a Tenhou ID that belongs to a *different* player than the user's already-verified Tenhou claim: block, or ask before switching? | Owner | **Resolved → D-028** |
 | Q-083 | UI | Rank-progress chart with several platforms: platform picker (chip per linked platform, default most-played; proposed) vs overlay; optional "Compare" view plotting percentile within each platform? | Owner | **Resolved → D-027** |

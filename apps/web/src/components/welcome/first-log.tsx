@@ -13,8 +13,7 @@ function preview(text: string): SubmitResult["rows"] {
   return parseLogRefs(text).map(({ line, result }, i) => {
     if (i >= 1000) return { line, id: null, status: "tooMany" }; // same cap as submitLogs
     if (!result) return { line, id: null, status: "notALog" };
-    if ("error" in result) return { line, id: null, status: "anonymousShare" };
-    if (result.platform === "majsoul") return { line, id: result.uuid, status: "majsoulLater" };
+    if ("error" in result) return { line, id: null, status: "majsoulUnsupported" };
     return { line, id: result.id, status: result.ranked ? "ready" : "notRanked" };
   });
 }

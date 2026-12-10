@@ -20,8 +20,8 @@ export const JONG_APPS: JongApp[] = [
     url: "https://log.jong.pro",
     markClass: "bg-mark",
     line: {
-      en: "Your riichi stats across Tenhou and Mahjong Soul, in one place.",
-      ja: "天鳳と雀魂の成績を、ひとつの場所に。",
+      en: "Your Tenhou riichi stats, in one place.",
+      ja: "天鳳の成績を、ひとつの場所に。",
     },
   },
   {

@@ -5,9 +5,9 @@ Status: **Proposed** · Owner: — · Related: [user-interface](../web/user-inte
 anyRiichi targets English- and Japanese-speaking riichi mahjong players who play on online platforms.
 
 ## P1 — The Ladder Climber (primary)
-- Plays ranked daily on 1–2 platforms (e.g. Mahjong Soul Jade + Tenhou 特上).
+- Plays Tenhou ranked daily (e.g. 特上 or 鳳凰).
 - Wants: placement rates, average rank, rank-point trajectory, "am I improving?", stable-rank estimate.
-- Today uses Amae Koromo and/or Nodocchi separately; no single view across platforms.
+- Today uses Nodocchi, which has per-hand stats only for 鳳凰 players.
 - Device: desktop and phone roughly equal. Mostly checks stats on phone after a session.
 
 ## P2 — The Improver / Analyst
@@ -23,10 +23,10 @@ anyRiichi targets English- and Japanese-speaking riichi mahjong players who play
 ## P4 — The Spectator / Community member (anonymous)
 - Not registered. Looks up a streamer, a friend, or a top player; checks leaderboards.
 - Wants: fast, shareable player pages with good link previews (Discord/X), JP/EN.
-- Only served for data we ingest publicly (Tenhou all public games; Majsoul via upstream — see D-001).
+- Only served for data we ingest publicly (all public Tenhou games — see D-001).
 
 ## P5 — Club / League organiser (later)
-- Runs a friend-room league or tournament on Majsoul/Tenhou/RC.
+- Runs a friend-room league or tournament on Tenhou/RC.
 - Wants: group a set of games/players into a "league", standings table, export.
 - Out of scope for MVP; captured as a later epic.
 

@@ -7,7 +7,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 J="$DIR/backlog.json"
 
 LABELS="area:web=1d76db area:worker=0e8a16 area:db=5319e7 area:extension=fbca04 area:infra=c5def5
-area:shared=bfdadc platform:tenhou=006b75 platform:majsoul=d93f0b platform:riichicity=e99695
+area:shared=bfdadc platform:tenhou=006b75 platform:riichicity=e99695
 type:research=d4c5f9 needs-design=f9d0c4 blocked:owner=b60205 i18n=c2e0c6"
 for pair in $LABELS; do gh label create "${pair%%=*}" -R "$REPO" --color "${pair##*=}" --force >/dev/null; done
 

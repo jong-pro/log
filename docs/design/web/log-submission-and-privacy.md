@@ -4,13 +4,12 @@ Status: **Accepted** (D-007, D-008 as amended by D-051, D-012, D-013, D-015, D-0
 
 ## Constraints
 - **Tenhou ToS**: no redistribution of log files/index; no service where the general public downloads Tenhou logs. Derived stats are fine (Nodocchi model). → We **never expose log links publicly by default**; replays open on tenhou.net, never served by us.
-- Amae Koromo also masks game links (via `view_game` redirect). We follow the same principle for Majsoul.
 
 ## Submission channels
 | Channel | Platforms | Notes |
 |---|---|---|
-| Paste box (one per line, or one at a time on mobile) | Tenhou, Majsoul | Platform auto-detected (D-013) |
-| Browser extension | Tenhou, Majsoul | [extension doc](../extension/browser-extension.md) |
+| Paste box (one per line, or one at a time on mobile) | Tenhou | Log ID auto-detected (D-013) |
+| Browser extension | Tenhou | [extension doc](../extension/browser-extension.md) |
 | Tenhou premium import | Tenhou | `tenhou.net/mjlog.html` by Tenhou ID (D-015, Q-033) |
 | Worker (public feeds) | Tenhou 鳳凰 (`scc`) | ingested automatically, still subject to visibility rules |
 
@@ -25,26 +24,12 @@ Status: **Accepted** (D-007, D-008 as amended by D-051, D-012, D-013, D-015, D-0
   The rule code tells players/length/lobby/speed before fetching, e.g. `0099` = 3p 南 上級, `0019` = 3p 南 一般, `0001` = 4p 東 一般,
   `00c1` = 4p 東 上級 **速** (0x40 speed bit — speed lobbies are ranked too).
   Test vectors: every Tenhou line in `docs/research/sample-logs.md` (+ bare IDs, IDs inside prose, `/6/` URLs, `x`-prefixed hashes; must not match when followed by extra alphanumerics). Shared between TS and Go via `/packages/shared` test vectors.
-- **Mahjong Soul — full URL required.** A bare `YYMMDD-<uuid>` is too generic to identify the platform, so only full share
-  URLs on one of the three official servers are accepted; the host also tells us the server/zone to fetch from:
-  | Host | Server |
-  |---|---|
-  | `mahjongsoul.game.yo-star.com` | EN (International) |
-  | `game.mahjongsoul.com` | JP |
-  | `game.maj-soul.com` | CN (often with a `/1/` path) |
-  ```
-  https?://(mahjongsoul\.game\.yo-star\.com|game\.mahjongsoul\.com|game\.maj-soul\.com)/[^\s?#]*\?(?:[^\s#]*&)?paipu=(\d{6}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:_a(\d+))?(?![0-9A-Za-z-])
-  ```
-  Groups: host (→ server), game uuid (`YYMMDD-uuid`), optional `_a<digits>` account/seat suffix (variable length).
-  Hosts corroborated by InjusticeJudge (`injustice_judge/fetch/__init__.py`), which also mentions a legacy CN host
-  `majsoul.union-game.com` — not accepted for now.
-- **Reject Majsoul anonymised share links:** on a known host, a `paipu=` value whose first segment isn't 6 digits / uuid isn't hex
-  (e.g. `joklnq-v0zwv089-a480-6aa5-fgbo-lpnqsjsqro12_a924`) → "Anonymous share links aren't supported — use the normal share link."
-  Test vectors: Majsoul lines in `docs/research/sample-logs.md` + a CN `/1/` URL, a bare id (no match), an unknown host (no match).
-- Room/ranked status for Majsoul is only known after fetching the record (friendly and tournament samples must be rejected post-fetch, D-012).
+- **Mahjong Soul share links → "not supported" (D-077).** A `paipu=` link on one of the official hosts
+  (`mahjongsoul.game.yo-star.com`, `game.mahjongsoul.com`, `game.maj-soul.com`) gets the inline status
+  "Mahjong Soul logs aren't supported" instead of "Not a log link". Nothing else about it is parsed.
 
 ### Acceptance rules (D-012)
-- **Ranked games only.** Tenhou: lobby `0000` and ranked rule types. Majsoul: rank-match mode ids (Bronze→Throne, 3p/4p, East/South). Others get an inline "Not ranked — not accepted" status.
+- **Ranked games only.** Tenhou: lobby `0000` and ranked rule types. Others get an inline "Not ranked — not accepted" status.
 - Duplicate → "Already imported" (still links the submitter for visibility purposes).
 - The worker fetches the log itself from the platform; submissions are just IDs.
 

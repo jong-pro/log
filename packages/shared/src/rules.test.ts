@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import v from "../testdata/rules.json";
 import {
-  applyMajsoulGame,
   applyTenhouGame,
-  majsoulLevelName,
   resultPt,
   tenhouLogSupported,
   tenhouRankName,
@@ -36,15 +34,6 @@ describe("applyTenhouGame (shared vectors)", () => {
   }
 });
 
-describe("applyMajsoulGame (shared vectors)", () => {
-  for (const c of v.majsoulGames) {
-    it(c.name, () => {
-      const r = applyMajsoulGame({ levelId: c.levelId, points: c.points }, { mode: c.mode, score: c.score, placement: c.placement });
-      expect({ delta: r.delta, levelId: r.after.levelId, points: r.after.points, event: r.event }).toEqual(c.expect);
-    });
-  }
-});
-
 describe("tenhouLogSupported (shared vectors)", () => {
   for (const c of v.tenhouSupported) {
     it(c.logId, () => expect(tenhouLogSupported(c.logId)).toBe(c.expect));
@@ -55,7 +44,5 @@ describe("names", () => {
   it("formats ranks", () => {
     expect(tenhouRankName(16, "ja")).toBe("七段");
     expect(tenhouRankName(20)).toBe("Tenhoui");
-    expect(majsoulLevelName(10402)).toBe("Master 2");
-    expect(majsoulLevelName(20703, "ja")).toBe("魂天 3");
   });
 });
