@@ -1,4 +1,5 @@
 import "server-only";
+import type { LogViewer } from "@/lib/tenhou-data";
 import { cache } from "react";
 import { supabaseServer } from "./supabase/server";
 
@@ -6,7 +7,7 @@ export interface Account {
   userId: string;
   email: string | null;
   provider: string | null; // sign-in method: email | google | discord
-  profile: { log_visibility: "public" | "private"; onboarded_at: string | null; handle: string | null; handle_changed_at: string | null } | null;
+  profile: { log_visibility: "public" | "private"; log_viewer: LogViewer; onboarded_at: string | null; handle: string | null; handle_changed_at: string | null } | null;
   /** Suggested handle source for the first-login step: provider name or email local part. */
   nameHint: string | null;
   /** Main Tenhou account: first verified claim, else the earliest (header, home page). */
@@ -24,7 +25,7 @@ export const getAccount = cache(async function getAccount(): Promise<Account | n
   const user = data.user;
   if (!user) return null;
   const [{ data: profile }, { data: claims }] = await Promise.all([
-    sb.from("profiles").select("log_visibility,onboarded_at,handle,handle_changed_at").eq("user_id", user.id).maybeSingle(),
+    sb.from("profiles").select("log_visibility,log_viewer,onboarded_at,handle,handle_changed_at").eq("user_id", user.id).maybeSingle(),
     sb.from("player_claims").select("id,status,player_id,opened_at,players(display_name)").eq("platform", "tenhou")
       .eq("user_id", user.id).not("status", "in", "(revoked,rejected)").order("opened_at").order("id"),
   ]);

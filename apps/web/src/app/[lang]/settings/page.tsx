@@ -5,7 +5,7 @@ import { tenhouRankName } from "@anyriichi/shared";
 import { getDictionary, type Dictionary } from "../dictionaries";
 import { getAccount } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
-import { saveVisibility, unlinkTenhou } from "@/lib/actions/settings";
+import { saveLogViewer, saveVisibility, unlinkTenhou } from "@/lib/actions/settings";
 import { revokeExtension } from "@/lib/actions/extension";
 import { saveHandleSettings } from "@/lib/actions/handle";
 import { HANDLE_CHANGE_DAYS, handlePath } from "@/lib/handle";
@@ -46,6 +46,7 @@ async function Content({ params, searchParams, dict }: {
   const fmtDate = (d: string) => new Date(d).toLocaleString(lang, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const links = (data ?? []) as TenhouLinkRow[];
   const vis = account.profile?.log_visibility ?? "public";
+  const viewer = account.profile?.log_viewer ?? "kai";
   const rankLang = lang === "ja" ? "ja" : "en";
   const detailsOf = (link: TenhouLinkRow) => {
     const ranks = [link.rank4, link.rank3].filter((r): r is number => r !== null && r !== undefined)
@@ -178,6 +179,34 @@ async function Content({ params, searchParams, dict }: {
           <div className="flex items-center gap-3">
             <button className={primaryButton}>{t.save}</button>
             {sp.saved === "privacy" && <Notice tone="ok">{t.saved}</Notice>}
+          </div>
+        </form>
+      </section>
+
+      <section id="viewer" className={section}>
+        <div>
+          <h2 className="m-0 font-display text-xl font-semibold">{t.viewerTitle}</h2>
+          <p className="m-0 mt-1 text-sm text-muted">{t.viewerIntro}</p>
+        </div>
+        <form action={saveLogViewer} className="flex flex-col gap-3">
+          <input type="hidden" name="lang" value={lang} />
+          <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
+            <legend className="sr-only">{t.viewerLegend}</legend>
+            {(["kai", "tenhou"] as const).map((v) => (
+              <label key={v} className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-line p-3.5 has-[:checked]:border-accent has-[:checked]:bg-accent-wash">
+                <input type="radio" name="viewer" value={v} defaultChecked={viewer === v} className="mt-1 accent-accent" />
+                <span className="text-sm">
+                  <b>{v === "kai" ? t.viewerKai : t.viewerTenhou}</b>
+                  {v === "kai" && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-strong">{t.publicDefault}</span>}
+                  <br />
+                  <span className="text-muted">{v === "kai" ? t.viewerKaiDesc : t.viewerTenhouDesc}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <div className="flex items-center gap-3">
+            <button className={primaryButton}>{t.save}</button>
+            {sp.saved === "viewer" && <Notice tone="ok">{t.saved}</Notice>}
           </div>
         </form>
       </section>

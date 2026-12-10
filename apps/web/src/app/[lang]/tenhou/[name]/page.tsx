@@ -73,7 +73,7 @@ async function Player({ params, searchParams, dict }: {
   const isOwner = !!account?.tenhouAll.some((c) => c.playerId === data.player.id);
   const logOf = (g: GameRow): GameView["log"] => {
     const l = linkByGame.get(g.game_id);
-    if (l) return { kind: "view", href: tenhouLogUrl(l) };
+    if (l) return { kind: "view", href: tenhouLogUrl(l, account?.profile?.log_viewer) };
     if (g.games.has_full_log) return { kind: "private" };
     return { kind: "none", submitHref: isOwner ? `/${lang}/submit` : undefined };
   };

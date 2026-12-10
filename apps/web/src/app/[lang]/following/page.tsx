@@ -85,7 +85,7 @@ async function Feed({ params, searchParams, dict }: { params: PageProps<"/[lang]
             : null,
         };
       }),
-      log: link ? { kind: "view", href: tenhouLogUrl(link) } : g.has_full_log ? { kind: "private" } : { kind: "none" },
+      log: link ? { kind: "view", href: tenhouLogUrl(link, account.profile?.log_viewer) } : g.has_full_log ? { kind: "private" } : { kind: "none" },
     };
   });
 

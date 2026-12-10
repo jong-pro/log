@@ -74,9 +74,16 @@ export interface LogLink {
   seat: number | null;
 }
 
-/** Tenhou's own viewer page for a log, from the player's seat (the user picks the viewer there). */
-export const tenhouLogUrl = (l: LogLink) =>
-  `https://tenhou.net/0/?log=${encodeURIComponent(l.log_id)}${l.seat !== null ? `&tw=${l.seat}` : ""}`;
+/** Where "view log" links open (D-076, a profile setting): Kai by default, or Tenhou's own viewer. */
+export type LogViewer = "kai" | "tenhou";
+
+/** A log's replay link from the player's seat: Kai (kai.jong.pro/#log=…) or tenhou.net/0/?log=…. */
+export const tenhouLogUrl = (l: LogLink, viewer: LogViewer = "kai") => {
+  const seat = l.seat !== null ? `&tw=${l.seat}` : "";
+  return viewer === "tenhou"
+    ? `https://tenhou.net/0/?log=${encodeURIComponent(l.log_id)}${seat}`
+    : `https://kai.jong.pro/#log=${encodeURIComponent(l.log_id)}${seat}`;
+};
 
 /**
  * The dan the player held during the game (D-057): from the full log when there is one (exact), else
