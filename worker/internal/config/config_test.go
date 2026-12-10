@@ -11,8 +11,8 @@ func TestTenhouPollIntervalIsClamped(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.TenhouPollInterval != TenhouMinPollInterval {
-		t.Fatalf("got %v, want %v", c.TenhouPollInterval, TenhouMinPollInterval)
+	if c.TenhouPollInterval != TenhouMinPollInterval+tenhouPollSlack {
+		t.Fatalf("got %v, want %v", c.TenhouPollInterval, TenhouMinPollInterval+tenhouPollSlack)
 	}
 	t.Setenv("TENHOU_POLL_INTERVAL", "30m")
 	c, _ = Load()

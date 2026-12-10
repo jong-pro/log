@@ -93,7 +93,7 @@ func main() {
 		s.Add(scheduler.Job{Name: "queue-maintenance", Interval: 5 * time.Minute, RunAtStart: true, Run: q.Maintain})
 
 		th := ingest.NewTenhou(pool, tenhou.NewClient(cfg.UserAgent), log, ingest.TenhouConfig{
-			MinPollInterval:    cfg.TenhouPollInterval,
+			MinPollInterval:    config.TenhouMinPollInterval, // Tenhou's rule; the schedule runs slightly slower
 			Backfill:           cfg.TenhouBackfill,
 			FetchHououLogs:     cfg.TenhouFetchHououLogs,
 			ArchiveSince:       cfg.TenhouArchiveSince,

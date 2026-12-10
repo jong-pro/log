@@ -12,13 +12,17 @@ import (
 // See docs/design/worker/tenhou-ingest.md#compliance.
 const TenhouMinPollInterval = 20 * time.Minute
 
+// tenhouPollSlack keeps the schedule just above the minimum: the poll records its time a few ms after each tick,
+// so a schedule of exactly 20 minutes made the minimum-interval guard skip about every other slot.
+const tenhouPollSlack = 15 * time.Second
+
 type Config struct {
 	// DatabaseURL is the Postgres connection string (Supabase pooler, session mode). Optional until M1.
 	DatabaseURL string
 	// HTTPAddr serves /healthz.
 	HTTPAddr string
 	LogLevel slog.Level
-	// TenhouPollInterval is clamped to TenhouMinPollInterval.
+	// TenhouPollInterval is clamped to TenhouMinPollInterval plus a little slack.
 	TenhouPollInterval time.Duration
 	// UserAgent sent to external sites. Generic on purpose: no personal contact details.
 	UserAgent string
@@ -38,7 +42,7 @@ func Load() (Config, error) {
 	c := Config{
 		DatabaseURL:          os.Getenv("DATABASE_URL"),
 		HTTPAddr:             envOr("HTTP_ADDR", ":8080"),
-		TenhouPollInterval:   TenhouMinPollInterval,
+		TenhouPollInterval:   TenhouMinPollInterval + tenhouPollSlack,
 		UserAgent:            envOr("USER_AGENT", "jong.pro-worker/0.1 (+https://log.jong.pro)"),
 		TenhouBackfill:       48 * time.Hour,
 		TenhouFetchHououLogs: os.Getenv("TENHOU_FETCH_HOUOU_LOGS") != "false",
@@ -75,8 +79,8 @@ func Load() (Config, error) {
 		}
 		c.TenhouPollInterval = d
 	}
-	if c.TenhouPollInterval < TenhouMinPollInterval {
-		c.TenhouPollInterval = TenhouMinPollInterval
+	if c.TenhouPollInterval < TenhouMinPollInterval+tenhouPollSlack {
+		c.TenhouPollInterval = TenhouMinPollInterval + tenhouPollSlack
 	}
 	return c, nil
 }
