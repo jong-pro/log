@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { hasLocale } from "@/lib/i18n";
 import { supabaseServer } from "@/lib/supabase/server";
+import { callbackDestination } from "@/lib/auth-redirect";
 
 /**
  * Lands OAuth sign-ins (?code=) and email links (?token_hash=&type= or ?code= with PKCE), then
@@ -11,8 +12,6 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/[lang]/auth/
   const { lang: raw } = await ctx.params;
   const lang = hasLocale(raw) ? raw : "en";
   const url = request.nextUrl;
-  const nextParam = url.searchParams.get("next") ?? "";
-  const next = nextParam.startsWith(`/${lang}/`) && !nextParam.startsWith("//") ? nextParam : `/${lang}/welcome`;
 
   const sb = await supabaseServer();
   const code = url.searchParams.get("code");
@@ -22,12 +21,5 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/[lang]/auth/
   if (code) ok = !(await sb.auth.exchangeCodeForSession(code)).error;
   else if (tokenHash && type) ok = !(await sb.auth.verifyOtp({ token_hash: tokenHash, type })).error;
 
-  const dest = request.nextUrl.clone();
-  dest.search = "";
-  if (ok) dest.pathname = next;
-  else {
-    dest.pathname = `/${lang}/signin`;
-    dest.searchParams.set("error", "generic");
-  }
-  return NextResponse.redirect(dest);
+  return NextResponse.redirect(callbackDestination(url.origin, lang, url.searchParams.get("next") ?? "", ok));
 }

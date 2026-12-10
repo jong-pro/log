@@ -30,6 +30,33 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: "1"
 
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      # The runner image ships the Android SDK (ANDROID_HOME); Gradle bundles the scanner via pnpm first.
+      - run: ./gradlew assembleDebug --console=plain
+        working-directory: apps/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jongpro-tenhou-debug-apk
+          path: apps/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
   worker:
     runs-on: ubuntu-latest
     services:
