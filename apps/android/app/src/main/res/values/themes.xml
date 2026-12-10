@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.JongPro" parent="android:Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">#0F6E66</item>
+        <item name="android:colorPrimaryDark">#0B524C</item>
+        <item name="android:colorAccent">#0F6E66</item>
+    </style>
+    <style name="Theme.JongPro.Game" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorAccent">#0F6E66</item>
+    </style>
+</resources>

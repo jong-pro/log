@@ -386,6 +386,7 @@
     "connect": "Connect",
     "connecting": "Connecting…",
     "connected": "Connected. You can close this tab and return to Tenhou.",
+    "connectedApp": "Connected. Returning to Tenhou…",
     "failed": "Couldn't reach the extension. Open this page from the Connect button in the extension's popup.",
     "badLink": "This link is missing the extension's id. Use the Connect button in the extension's popup."
   },

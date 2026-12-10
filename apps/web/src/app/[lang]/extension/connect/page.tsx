@@ -17,17 +17,23 @@ function allowed(id: string): boolean {
   return ids.length === 0 || ids.includes(id);
 }
 
-/** Opened by the extension popup with ?ext=<extension id> (docs/design/extension/browser-extension.md). */
+/**
+ * Opened by the extension popup with ?ext=<extension id>, or by the Android app with ?app=android (its WebView
+ * exposes a `JongProAndroid` bridge to this origin only). docs/design/extension/browser-extension.md.
+ */
 async function Content({ params, searchParams, dict }: { params: Props["params"]; searchParams: Props["searchParams"]; dict: Dictionary }) {
   const [{ lang }, sp] = await Promise.all([params, searchParams]);
   const t = dict.extension;
   const ext = typeof sp.ext === "string" && /^[a-p]{32}$/.test(sp.ext) && allowed(sp.ext) ? sp.ext : null;
+  const android = sp.app === "android";
+  const target = android ? { kind: "android" as const } : ext ? { kind: "extension" as const, id: ext } : null;
+  const query = android ? "?app=android" : ext ? `?ext=${ext}` : "";
   const account = await getAccount();
-  if (!account) redirect(`/${lang}/signin?next=${encodeURIComponent(`/${lang}/extension/connect${ext ? `?ext=${ext}` : ""}`)}`);
+  if (!account) redirect(`/${lang}/signin?next=${encodeURIComponent(`/${lang}/extension/connect${query}`)}`);
   return (
     <Card>
       <h1 className="m-0 font-display text-xl font-bold">{t.connectTitle}</h1>
-      {!ext ? (
+      {!target ? (
         <Notice tone="warn">{t.badLink}</Notice>
       ) : !hasLinkedTenhou(account) ? (
         <Notice tone="warn">
@@ -36,7 +42,7 @@ async function Content({ params, searchParams, dict }: { params: Props["params"]
       ) : (
         <>
           <p className="m-0 text-sm text-muted">{t.connectIntro.replace("{name}", account.tenhou!.name)}</p>
-          <ConnectButton extId={ext} name={account.tenhou!.name} lang={lang} t={t} />
+          <ConnectButton target={target} name={account.tenhou!.name} lang={lang} t={t} />
         </>
       )}
     </Card>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tenhou · jong.pro</string>
+    <string name="connect_title">Connect to jong.pro</string>
+    <string name="skip">Skip</string>
+    <string name="menu_title">jong.pro</string>
+    <string name="status_connected">Submitting Tenhou games for %1$s</string>
+    <string name="status_counts">Submitted: %1$d · Skipped: %2$d</string>
+    <string name="status_not_connected">Not connected. Finished games aren\'t submitted.</string>
+    <string name="action_connect">Connect to jong.pro</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_my_page">My page</string>
+    <string name="action_reload">Reload Tenhou</string>
+    <string name="action_exit">Exit</string>
+    <string name="action_cancel">Back to game</string>
+    <string name="connected_toast">Connected to jong.pro as %1$s</string>
+    <string name="webview_too_old">Update Android System WebView to submit games to jong.pro.</string>
+</resources>
