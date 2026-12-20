@@ -51,6 +51,55 @@ type LogSubmission struct {
 	CreatedAt      time.Time   `json:"created_at"`
 }
 
+type PaifuvisionEdit struct {
+	ID  int64     `json:"id"`
+	Run string    `json:"run"`
+	Rev int32     `json:"rev"`
+	Who string    `json:"who"`
+	At  time.Time `json:"at"`
+	Doc []byte    `json:"doc"`
+}
+
+type PaifuvisionHandStatus struct {
+	Run    string    `json:"run"`
+	Status []byte    `json:"status"`
+	At     time.Time `json:"at"`
+}
+
+type PaifuvisionLabel struct {
+	Run string    `json:"run"`
+	Rev int32     `json:"rev"`
+	Doc []byte    `json:"doc"`
+	Who string    `json:"who"`
+	At  time.Time `json:"at"`
+}
+
+type PaifuvisionMember struct {
+	Email   string    `json:"email"`
+	Role    string    `json:"role"`
+	AddedAt time.Time `json:"added_at"`
+}
+
+type PaifuvisionPageLog struct {
+	ID   int64     `json:"id"`
+	Kind string    `json:"kind"`
+	Run  string    `json:"run"`
+	Rec  []byte    `json:"rec"`
+	At   time.Time `json:"at"`
+}
+
+type PaifuvisionVideo struct {
+	ID          int64     `json:"id"`
+	Session     string    `json:"session"`
+	VideoObject string    `json:"video_object"`
+	ReadsObject *string   `json:"reads_object"`
+	OverlayUrl  *string   `json:"overlay_url"`
+	YoutubeUrl  *string   `json:"youtube_url"`
+	SubmittedBy string    `json:"submitted_by"`
+	SubmittedAt time.Time `json:"submitted_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+
 type Player struct {
 	ID          int64     `json:"id"`
 	Platform    string    `json:"platform"`
