@@ -73,6 +73,8 @@ unguessable IDs; access check = "viewer is allowed by at least one participant w
 **Implemented (D-057):** `public.tenhou_log_links(player, game_ids)` returns a page's visible log links. Public counts only
 with a **verified** claim (so nobody can publish someone else's logs by claiming their name); the claimant always sees
 their own; unclaimed players' logs are not linked.
+**Houou (D-080):** games in the 鳳凰卓 are linked for everyone, whatever the claim or visibility, because Tenhou
+itself lists every Houou game with its log link; a link here reveals nothing new.
 
 Stats (aggregates) are always visible, and there is **no profile hiding** (D-030).
 

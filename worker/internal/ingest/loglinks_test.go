@@ -11,7 +11,7 @@ import (
 	"github.com/joshk0/anyriichi/worker/internal/queue"
 )
 
-// public.tenhou_log_links: per-page log visibility (D-057, D-051, D-029).
+// public.tenhou_log_links: per-page log visibility (D-057, D-051, D-029; Houou always, D-080).
 func TestTenhouLogLinksVisibility(t *testing.T) {
 	ing, _ := setup(t)
 	ctx := context.Background()
@@ -74,6 +74,15 @@ func TestTenhouLogLinksVisibility(t *testing.T) {
 		}
 	}
 
+	// The fixture's rule 00a9 is a Houou rule; test the claim/visibility rules (D-057) on a lower lobby first.
+	setLobby := func(lobby string) {
+		t.Helper()
+		if _, err := ing.pool.Exec(ctx, "update public.rulesets set lobby = $2 where id = (select ruleset_id from public.games where id = $1)", game, lobby); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setLobby("tokujou")
+
 	check("unclaimed", "", 0)
 	check("unclaimed", userA, 0)
 
@@ -99,6 +108,16 @@ func TestTenhouLogLinksVisibility(t *testing.T) {
 	check("private", "", 0)
 	check("private", userB, 0)
 	check("private", userA, 1)
+
+	// Houou (D-080): Tenhou lists these logs publicly, so everyone sees the link, even on a Private player's page
+	// and on an unclaimed one.
+	setLobby("houou")
+	check("houou private", "", 1)
+	check("houou private", userB, 1)
+	if _, err := ing.pool.Exec(ctx, "delete from public.player_claims where user_id = $1", userA); err != nil {
+		t.Fatal(err)
+	}
+	check("houou unclaimed", "", 1)
 }
 
 // Settings (#32): log-count verification (D-011, D-022), my_tenhou_link, unlink_player.
