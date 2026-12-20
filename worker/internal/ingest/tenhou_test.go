@@ -326,7 +326,7 @@ func TestSyncArchive(t *testing.T) {
 	_ = ing.pool.QueryRow(ctx, "select count(*) from games").Scan(&games)
 	_ = ing.pool.QueryRow(ctx, "select count(*) from private.tenhou_raw_files where file like '2026/%'").Scan(&files)
 	_ = ing.pool.QueryRow(ctx, "select count(*) from private.tenhou_raw_files where file not like '2026/%'").Scan(&hourly)
-	_ = ing.pool.QueryRow(ctx, "select extract(minute from started_at)::int from games g join game_participants gp on gp.game_id = g.id where gp.name = 'Gina'").Scan(&minute)
+	_ = ing.pool.QueryRow(ctx, "select extract(minute from g.started_at)::int from games g join game_participants gp on gp.game_id = g.id where gp.name = 'Gina'").Scan(&minute)
 	if games != 2 || files != 1 || hourly != 0 || minute != 42 { // 2026/scb20261101 is before ArchiveSince; sca is not ranked
 		t.Fatalf("games=%d archive files=%d hourly files=%d minute=%d", games, files, hourly, minute)
 	}

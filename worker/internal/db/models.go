@@ -40,6 +40,7 @@ type GameParticipant struct {
 	RankEvent    *string        `json:"rank_event"`
 	BigHand      pgtype.Int2    `json:"big_hand"`
 	BigHands     []byte         `json:"big_hands"`
+	StartedAt    *time.Time     `json:"started_at"`
 }
 
 type LogSubmission struct {
