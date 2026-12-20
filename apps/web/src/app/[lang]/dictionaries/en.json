@@ -58,7 +58,7 @@
     "demotion": "Demoted",
     "rankEstimated": "Rank is the dan held when the game was played, with the rank-pt change that result caused. It comes from the game's log when we have one; otherwise it is replayed from the games we have.",
     "score": "Score",
-    "sample": "Stats from the {n} most recent games we have. Prototype — data starts from {since}.",
+    "sample": "Rank changes and big hands come from the {n} most recent games we have. Prototype — data starts from {since}.",
     "fourP": "4-player",
     "threeP": "3-player",
     "east": "East",

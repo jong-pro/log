@@ -121,7 +121,7 @@ export interface TenhouPlayer {
   verifiedOwner: boolean; // some user has verified this player (hides the claim banner, D-066)
 }
 
-const STATS_LIMIT = 1000;
+const STATS_LIMIT = 200; // newest games read per page: recent games, rank changes and big hands come from these (D-081)
 const SHOWN = 50; // recent games shown, and the cap for the rank-change and big-hand lists
 
 export async function searchTenhouPlayers(q: string): Promise<PlayerSummary[]> {
@@ -150,7 +150,8 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   const { data: own } = await rest<(Omit<GameRow, "games"> & { games: Omit<GameRow["games"], "game_participants"> })[]>(
     `game_participants?player_id=eq.${player.id}` +
       `&select=game_id,seat,placement,result_pt,rank_pt_delta,rank_before,final_score,est_rank_after,est_pt_min,est_pt_max,rank_event,big_hand,games!inner(started_at,duration_min,has_full_log,sources,rulesets!inner(players,length,lobby,speed,aka,kuitan))` +
-      `&order=games(started_at).desc,game_id.desc&limit=${STATS_LIMIT}`,
+      // game_participants.started_at + index (player_id, started_at desc, game_id desc) (D-081): reads only these rows.
+      `&order=started_at.desc,game_id.desc&limit=${STATS_LIMIT}`,
   );
   const all: GameRow[] = own.map((r) => ({ ...r, games: { ...r.games, game_participants: [] } }));
   const rows = all.filter(
@@ -180,15 +181,13 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
   const latestRank = [4, 3]
     .map((p) => all.find((r) => r.games.rulesets.players === p && r.est_rank_after !== null && isConfirmed(r)))
     .filter((r): r is GameRow => !!r);
-  const modes = new Map<number, ModeStats>();
-  for (const r of rows) {
-    const p = r.games.rulesets.players;
-    const m = modes.get(p) ?? { players: p, games: 0, placements: Array(p).fill(0), totalPt: 0 };
-    m.games++;
-    m.placements[r.placement - 1]!++;
-    m.totalPt += Number(r.result_pt);
-    modes.set(p, m);
-  }
+  // Per-mode totals over every game (tenhou_player_stats, same room filter), not just the sampled rows (D-081).
+  const modes: ModeStats[] = stats.map((m) => ({
+    players: m.players,
+    games: m.games,
+    placements: m.placements.slice(0, m.players),
+    totalPt: Number(m.total_pt),
+  }));
   const present = (k: "lobby" | "length") => new Set(all.map((r) => r.games.rulesets[k]));
   return {
     player,
@@ -198,7 +197,7 @@ export async function getTenhouPlayer(name: string, filter: RoomFilter = {}): Pr
     recent,
     events,
     bigHands,
-    modes: [...modes.values()].sort((a, b) => b.games - a.games),
+    modes: modes.sort((a, b) => b.games - a.games),
     stats,
     sampled: all.length,
     handle,
