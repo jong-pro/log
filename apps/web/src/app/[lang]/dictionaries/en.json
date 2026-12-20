@@ -288,7 +288,18 @@
     "linkCta": "Link Tenhou →",
     "extensionTitle": "Browser extension — coming soon",
     "extensionText": "Submits each Tenhou game you finish in the browser, plus your last 40 games.",
-    "notInGameTip": "It still adds to the other players' stats, but doesn't count toward your verification."
+    "notInGameTip": "It still adds to the other players' stats, but doesn't count toward your verification.",
+    "sumSubmitted": "{n} submitted",
+    "sumStored": "{n} stored",
+    "sumQueued": "{n} fetching",
+    "sumProblems": "{n} with problems",
+    "problemsTitle": "Problems in the last 7 days",
+    "missingTitle": "Your recent games without logs",
+    "missingIntro": "Games from the last 14 days that don't have a full log yet. Find them in Tenhou's log list and paste the links above.",
+    "missingNone": "Every game from the last 14 days has a log.",
+    "missingLinkFirst": "Link your Tenhou account to see your games without logs.",
+    "colResult": "Result",
+    "colPlayers": "Other players"
   },
   "games": {
     "players": "Players (final order)",

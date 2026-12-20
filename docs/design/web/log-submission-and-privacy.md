@@ -36,6 +36,21 @@ Status: **Accepted** (D-007, D-008 as amended by D-051, D-012, D-013, D-015, D-0
 ### Missing-logs list (D-019)
 Games known from Tenhou public results (`scb`) for the user's claimed player that have no full log → listed with date/room/placement/table. Each row has a **Submit log** button opening a modal for that game's log URL; the submitted log must match the game (start hour, room, players). On success the row disappears and the next missing game is shown (D-025).
 
+### Submit page (D-079)
+Built: below the paste box,
+- **Your submissions:** one line of counts (submitted · stored · fetching · with problems; `my_submission_summary`),
+  refreshing while any are fetching. No history table.
+- **Problems in the last 7 days:** failed, not accepted or "doesn't include you" submissions with the reason
+  (`my_submission_problems`); hidden when there are none.
+- **Your recent games without logs:** the user's games (every linked name) from the last 14 days, at most 20, that have
+  no full log: time (JST), room, place and ±pt, the other players (`my_games_without_logs`). Tenhou's results carry no
+  log id, so rows don't link to the game; the user finds it in Tenhou's log list. (The per-row Submit button and
+  match check of D-019/D-025 are not built.)
+- **Coverage** (sidebar) counts games with a full log ÷ all games over every linked name (`my_log_coverage`), instead
+  of computing the whole stats page (`tenhou_player_stats`) for one number.
+Every query is counts-only or date-bounded, so the page doesn't slow down as submissions grow. Migration
+`20261219120000_submit_page_summary.sql`; test `worker/internal/ingest/submitpage_test.go`.
+
 ## Visibility (D-007, D-008, D-029)
 Each user has one account-wide **log visibility** setting (no per-log overrides in v1). Two options (D-051):
 

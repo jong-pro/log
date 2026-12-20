@@ -289,7 +289,18 @@
     "linkCta": "天鳳を連携 →",
     "extensionTitle": "ブラウザ拡張機能（近日公開）",
     "extensionText": "ブラウザで打った天鳳の対局と直近40戦を自動で提出します。",
-    "notInGameTip": "他の対局者の成績には反映されますが、あなたの認証にはカウントされません。"
+    "notInGameTip": "他の対局者の成績には反映されますが、あなたの認証にはカウントされません。",
+    "sumSubmitted": "提出 {n}",
+    "sumStored": "保存済み {n}",
+    "sumQueued": "取得中 {n}",
+    "sumProblems": "問題あり {n}",
+    "problemsTitle": "直近7日間の問題",
+    "missingTitle": "牌譜のない最近の対局",
+    "missingIntro": "直近14日間で、まだ牌譜がない対局です。天鳳の牌譜一覧で探して、リンクを上に貼り付けてください。",
+    "missingNone": "直近14日間の対局にはすべて牌譜があります。",
+    "missingLinkFirst": "天鳳アカウントを連携すると、牌譜のない対局が表示されます。",
+    "colResult": "結果",
+    "colPlayers": "他の対局者"
   },
   "games": {
     "players": "対局者（最終順位）",

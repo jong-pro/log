@@ -3,36 +3,52 @@ import Link from "next/link";
 import { getDictionary, type Dictionary } from "../dictionaries";
 import { getAccount, hasLinkedTenhou } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
-import { rest } from "@/lib/supabase-rest";
 import { roomLabel } from "@/lib/room-label";
-import type { DetailedStats } from "@/lib/tenhou-data";
 import { RefreshWhilePending, SubmitBox } from "@/components/submit/submit-box";
 
-interface Submission {
+type Problem = {
   log_id: string;
   submitted_at: string;
-  status: "queued" | "stored" | "failed" | "rejected" | "not_in_game";
+  status: "failed" | "rejected" | "not_in_game";
   reject_reason: string | null;
-  game_id: number | null;
   started_at: string | null;
+} & RoomFields;
+
+interface RoomFields {
   players: 3 | 4 | null;
   length: "east" | "south" | null;
   lobby: string | null;
   speed: string | null;
 }
 
+type MissingGame = {
+  game_id: number;
+  started_at: string;
+  name: string;
+  placement: 1 | 2 | 3 | 4;
+  result_pt: number;
+  others: string[];
+} & RoomFields;
+
+interface Summary { submitted: number; stored: number; queued: number; problems: number }
+interface Coverage { players: 3 | 4; games: number; full_games: number }
+
+const PROBLEM_DAYS = 7; // D-079
+const MISSING_DAYS = 14;
+const MISSING_LIMIT = 20;
+
 const pill = {
-  queued: "bg-sunken text-muted",
-  stored: "bg-accent-soft text-accent-strong",
   failed: "bg-danger-soft text-danger-ink",
   rejected: "bg-orange-soft text-neg",
   not_in_game: "bg-warn-soft text-warn-ink",
 };
 
-function room(s: Submission, lang: string): string {
+function room(s: RoomFields, lang: string): string {
   if (!s.players) return "—";
   return roomLabel({ players: s.players, lobby: s.lobby ?? "", length: s.length ?? "", speed: s.speed }, lang);
 }
+
+const signed = (pt: number) => (pt > 0 ? `+${pt.toFixed(1)}` : pt.toFixed(1));
 
 async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["params"]; dict: Dictionary }) {
   const { lang } = await params;
@@ -49,13 +65,19 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
     );
   }
   const sb = await supabaseServer();
-  const [{ data: subs }, coverage] = await Promise.all([
-    sb.rpc("my_log_submissions", { p_limit: 100 }),
-    account.tenhou
-      ? rest<DetailedStats[]>(`rpc/tenhou_player_stats?p_player=${account.tenhou.playerId}`).then((r) => r.data)
-      : Promise.resolve([] as DetailedStats[]),
+  const linked = hasLinkedTenhou(account);
+  // Each call is bounded (counts, or a date window), so the page doesn't grow with the submission history (D-079).
+  const [summaryRes, problemsRes, missingRes, coverageRes] = await Promise.all([
+    sb.rpc("my_submission_summary"),
+    sb.rpc("my_submission_problems", { p_days: PROBLEM_DAYS, p_limit: 50 }),
+    linked ? sb.rpc("my_games_without_logs", { p_days: MISSING_DAYS, p_limit: MISSING_LIMIT }) : Promise.resolve({ data: [] }),
+    linked ? sb.rpc("my_log_coverage") : Promise.resolve({ data: [] }),
   ]);
-  const rows = (subs ?? []) as Submission[];
+  const summary = ((summaryRes.data ?? [])[0] ?? { submitted: 0, stored: 0, queued: 0, problems: 0 }) as Summary;
+  const problems = (problemsRes.data ?? []) as Problem[];
+  const missing = (missingRes.data ?? []) as MissingGame[];
+  const coverage = (coverageRes.data ?? []) as Coverage[];
+  const fill = (str: string, n: number) => str.replace("{n}", String(n));
   const fmtDate = (d: string) =>
     new Date(d).toLocaleString(lang, { timeZone: "Asia/Tokyo", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -63,45 +85,96 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
     <div className="flex flex-wrap gap-5">
       <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
         <section className="rounded-xl border border-line bg-card p-5 sm:px-6">
-          <SubmitBox t={dict.welcome} linkHref={hasLinkedTenhou(account) ? undefined : `/${lang}/settings#accounts`} />
+          <SubmitBox t={dict.welcome} linkHref={linked ? undefined : `/${lang}/settings#accounts`} />
         </section>
 
         <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5 sm:px-6">
           <h2 className="m-0 font-display text-lg font-semibold">{t.yours}</h2>
-          <RefreshWhilePending pending={rows.some((r) => r.status === "queued")} />
-          {rows.length === 0 ? (
+          <RefreshWhilePending pending={summary.queued > 0} />
+          {summary.submitted === 0 ? (
             <p className="m-0 text-sm text-muted">{t.none}</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[620px] border-collapse text-[13px]">
-                <thead>
-                  <tr className="text-left text-xs text-muted">
-                    <th className="p-2 font-semibold">{t.colGame}</th>
-                    <th className="p-2 font-semibold">{t.colRoom}</th>
-                    <th className="p-2 font-semibold">{t.colLog}</th>
-                    <th className="p-2 font-semibold">{t.colStatus}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.log_id} className="border-t border-line-soft">
-                      <td className="p-2 whitespace-nowrap text-muted">{r.started_at ? fmtDate(r.started_at) : "—"}</td>
-                      <td className="p-2 whitespace-nowrap">{room(r, lang)}</td>
-                      <td className="max-w-[260px] truncate p-2 font-mono text-xs">{r.log_id}</td>
-                      <td className="p-2">
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${pill[r.status]}`}
-                          title={r.status === "not_in_game" ? t.notInGameTip : undefined}>
-                          {r.status === "not_in_game" && <span aria-hidden="true">⚠ </span>}
-                          {r.status === "rejected"
-                            ? (t.reasons[r.reject_reason as keyof Dictionary["submit"]["reasons"]] ?? t.status.rejected)
-                            : t.status[r.status]}
-                        </span>
-                      </td>
+            <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+              <b className="tabular-nums">{fill(t.sumSubmitted, summary.submitted)}</b>
+              <span className="tabular-nums text-muted">{fill(t.sumStored, summary.stored)}</span>
+              {summary.queued > 0 && <span className="tabular-nums text-muted">{fill(t.sumQueued, summary.queued)}</span>}
+              {summary.problems > 0 && <span className="tabular-nums text-warn-ink">{fill(t.sumProblems, summary.problems)}</span>}
+            </p>
+          )}
+          {problems.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <h3 className="m-0 text-sm font-semibold">
+                <span aria-hidden="true">⚠ </span>{t.problemsTitle}
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[620px] border-collapse text-[13px]">
+                  <thead>
+                    <tr className="text-left text-xs text-muted">
+                      <th className="p-2 font-semibold">{t.colGame}</th>
+                      <th className="p-2 font-semibold">{t.colRoom}</th>
+                      <th className="p-2 font-semibold">{t.colLog}</th>
+                      <th className="p-2 font-semibold">{t.colStatus}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {problems.map((r) => (
+                      <tr key={r.log_id} className="border-t border-line-soft">
+                        <td className="p-2 whitespace-nowrap text-muted">{r.started_at ? fmtDate(r.started_at) : "—"}</td>
+                        <td className="p-2 whitespace-nowrap">{room(r, lang)}</td>
+                        <td className="max-w-[260px] truncate p-2 font-mono text-xs">{r.log_id}</td>
+                        <td className="p-2">
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${pill[r.status]}`}
+                            title={r.status === "not_in_game" ? t.notInGameTip : undefined}>
+                            {r.status === "rejected"
+                              ? (t.reasons[r.reject_reason as keyof Dictionary["submit"]["reasons"]] ?? t.status.rejected)
+                              : t.status[r.status]}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5 sm:px-6">
+          <h2 className="m-0 font-display text-lg font-semibold">{t.missingTitle}</h2>
+          {!linked ? (
+            <p className="m-0 text-sm text-muted">
+              {t.missingLinkFirst} <Link href={`/${lang}/settings#accounts`}>{t.linkCta}</Link>
+            </p>
+          ) : missing.length === 0 ? (
+            <p className="m-0 text-sm text-muted">{t.missingNone}</p>
+          ) : (
+            <>
+              <p className="m-0 text-sm text-muted">{t.missingIntro}</p>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[620px] border-collapse text-[13px]">
+                  <thead>
+                    <tr className="text-left text-xs text-muted">
+                      <th className="p-2 font-semibold">{t.colGame}</th>
+                      <th className="p-2 font-semibold">{t.colRoom}</th>
+                      <th className="p-2 font-semibold">{t.colResult}</th>
+                      <th className="p-2 font-semibold">{t.colPlayers}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {missing.map((g) => (
+                      <tr key={g.game_id} className="border-t border-line-soft">
+                        <td className="p-2 whitespace-nowrap text-muted">{fmtDate(g.started_at)}</td>
+                        <td className="p-2 whitespace-nowrap">{room(g, lang)}</td>
+                        <td className="p-2 whitespace-nowrap tabular-nums">
+                          {dict.placement[String(g.placement) as keyof Dictionary["placement"]]} · {signed(Number(g.result_pt))}
+                        </td>
+                        <td className="p-2 text-muted">{g.others.join(" · ")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
           <p className="m-0 text-xs text-muted">{t.timesJst}</p>
         </section>
@@ -110,7 +183,7 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
       <aside className="flex flex-[1_1_300px] flex-col gap-4">
         <section className="flex flex-col gap-2.5 rounded-xl border border-line bg-card p-5">
           <h2 className="m-0 font-display text-base font-semibold">{t.coverageTitle}</h2>
-          {account.tenhou ? (
+          {linked ? (
             coverage.length ? (
               coverage.map((c) => (
                 <div key={c.players} className="flex flex-col gap-1.5">
