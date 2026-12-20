@@ -24,3 +24,7 @@ ID once; it isn't shared with the official app.
   (Landscape by default, Portrait, Auto-rotate), Reload Tenhou, Exit.
 - A toast at the top shows each submitted game, like the extension.
 - The jong.pro connection appears in jong.pro Settings → Browser extension as "Android" and can be revoked there.
+
+## Icon
+An adaptive launcher icon: a 1-sou tile with the 譜 Logs mark on navy. The source is `design/ic_launcher_foreground.svg`
+(108-unit canvas, content inside the 66-unit safe circle), rendered to `res/mipmap-*/ic_launcher_foreground.png`.
