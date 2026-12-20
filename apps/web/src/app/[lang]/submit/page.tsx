@@ -4,6 +4,7 @@ import { getDictionary, type Dictionary } from "../dictionaries";
 import { getAccount, hasLinkedTenhou } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
 import { roomLabel } from "@/lib/room-label";
+import { EXTENSION_STORE_URL } from "@/lib/extension";
 import { RefreshWhilePending, SubmitBox } from "@/components/submit/submit-box";
 
 type Problem = {
@@ -209,6 +210,10 @@ async function Content({ params, dict }: { params: PageProps<"/[lang]/submit">["
         <section className="flex flex-col gap-2 rounded-xl bg-ink p-5 text-card">
           <h2 className="m-0 font-display text-base font-semibold">{t.extensionTitle}</h2>
           <p className="m-0 text-[13px] leading-relaxed text-faint-2">{t.extensionText}</p>
+          <a href={EXTENSION_STORE_URL} target="_blank" rel="noopener noreferrer"
+            className="self-start rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-on-accent no-underline">
+            {t.extensionCta}
+          </a>
         </section>
       </aside>
     </div>

@@ -1,5 +1,7 @@
 # jong.pro browser extension (beta; formerly anyRiichi)
 
+Chrome Web Store: https://chromewebstore.google.com/detail/jongpro/aflgfkfcgladecbkgpnpcomgkagfkmlo (unlisted while in review).
+
 Submits the Tenhou games you finish in this browser to your jong.pro account, plus the last 40 stored there.
 Design: `docs/design/extension/browser-extension.md`.
 

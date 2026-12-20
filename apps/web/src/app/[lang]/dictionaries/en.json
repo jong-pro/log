@@ -286,8 +286,8 @@
     "noGames": "No games found for your Tenhou account yet.",
     "linkFirst": "Link your Tenhou account to see coverage.",
     "linkCta": "Link Tenhou →",
-    "extensionTitle": "Browser extension — coming soon",
-    "extensionText": "Submits each Tenhou game you finish in the browser, plus your last 40 games.",
+    "extensionTitle": "Browser extension (beta)",
+    "extensionText": "Submits each Tenhou game you finish in Chrome, plus your last 40 games stored there.",
     "notInGameTip": "It still adds to the other players' stats, but doesn't count toward your verification.",
     "sumSubmitted": "{n} submitted",
     "sumStored": "{n} stored",
@@ -299,7 +299,8 @@
     "missingNone": "Every game from the last 14 days has a log.",
     "missingLinkFirst": "Link your Tenhou account to see your games without logs.",
     "colResult": "Result",
-    "colPlayers": "Other players"
+    "colPlayers": "Other players",
+    "extensionCta": "Add to Chrome"
   },
   "games": {
     "players": "Players (final order)",
@@ -389,7 +390,8 @@
     "extNone": "Not connected. Install the jong.pro extension (beta), then click Connect in its popup.",
     "extRow": "{label} · connected {created} · last used {used}",
     "extNever": "never",
-    "extDisconnect": "Disconnect"
+    "extDisconnect": "Disconnect",
+    "extInstall": "Get it from the Chrome Web Store →"
   },
   "extension": {
     "connectTitle": "Connect the browser extension",

@@ -13,6 +13,7 @@ import { HandleField } from "@/components/handle-field";
 import { signOut } from "@/lib/actions/auth";
 import { TenhouLink } from "@/components/welcome/tenhou-link";
 import { getClaimIntent } from "@/lib/claim-intent-server";
+import { EXTENSION_STORE_URL } from "@/lib/extension";
 import { Notice, primaryButton, secondaryButton } from "@/components/auth/ui";
 
 interface TenhouLinkRow {
@@ -227,7 +228,10 @@ async function Content({ params, searchParams, dict }: {
         <h2 className="m-0 font-display text-xl font-semibold">{t.extensionTitle}</h2>
         <p className="m-0 text-sm text-muted">{t.extensionText}</p>
         {extTokens.length === 0 ? (
-          <p className="m-0 text-sm text-muted">{t.extNone}</p>
+          <p className="m-0 text-sm text-muted">
+            {t.extNone}{" "}
+            <a href={EXTENSION_STORE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold">{t.extInstall}</a>
+          </p>
         ) : (
           extTokens.map((x) => (
             <form key={x.id} action={revokeExtension} className="flex flex-wrap items-center gap-3 rounded-lg border border-line px-3 py-2.5 text-sm">

@@ -287,8 +287,8 @@
     "noGames": "天鳳アカウントの対局がまだ見つかりません。",
     "linkFirst": "天鳳アカウントを連携するとカバー率が表示されます。",
     "linkCta": "天鳳を連携 →",
-    "extensionTitle": "ブラウザ拡張機能（近日公開）",
-    "extensionText": "ブラウザで打った天鳳の対局と直近40戦を自動で提出します。",
+    "extensionTitle": "ブラウザ拡張機能（ベータ版）",
+    "extensionText": "Chrome で終えた天鳳の対局と、保存されている直近40戦を自動で提出します。",
     "notInGameTip": "他の対局者の成績には反映されますが、あなたの認証にはカウントされません。",
     "sumSubmitted": "提出 {n}",
     "sumStored": "保存済み {n}",
@@ -300,7 +300,8 @@
     "missingNone": "直近14日間の対局にはすべて牌譜があります。",
     "missingLinkFirst": "天鳳アカウントを連携すると、牌譜のない対局が表示されます。",
     "colResult": "結果",
-    "colPlayers": "他の対局者"
+    "colPlayers": "他の対局者",
+    "extensionCta": "Chrome に追加"
   },
   "games": {
     "players": "対局者（最終順位）",
@@ -390,7 +391,8 @@
     "extNone": "未連携です。jong.pro 拡張機能（ベータ版）をインストールし、ポップアップの「連携」をクリックしてください。",
     "extRow": "{label} · {created} に連携 · 最終使用 {used}",
     "extNever": "なし",
-    "extDisconnect": "連携解除"
+    "extDisconnect": "連携解除",
+    "extInstall": "Chrome ウェブストアで入手 →"
   },
   "extension": {
     "connectTitle": "ブラウザ拡張機能を連携",
