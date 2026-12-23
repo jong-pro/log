@@ -1,7 +1,7 @@
 # Convenience targets. Node tooling runs through corepack (no global pnpm needed).
 PNPM := COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm
 
-.PHONY: install dev build test lint typecheck worker-build worker-test worker-run worker-deploy sqlc db-push rules-sync check
+.PHONY: install dev build test lint typecheck worker-build worker-test worker-run worker-deploy sqlc sqlc-check db-push rules-sync check
 
 install:
 	$(PNPM) install
@@ -32,7 +32,7 @@ worker-test:
 worker-run:
 	cd worker && go run ./cmd/worker
 
-check: typecheck lint test
+check: sqlc-check typecheck lint test
 
 worker-deploy:
 	deploy/worker/deploy.sh $(if $(ENV),--env,)
@@ -40,6 +40,10 @@ worker-deploy:
 # Regenerate typed queries (worker/internal/db) from supabase/migrations + worker/internal/db/queries.
 sqlc:
 	cd worker && go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate
+
+# Fail if the generated code is stale (CI runs the same check).
+sqlc-check:
+	@cd worker && go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 diff || { echo "sqlc check failed; if the generated code is stale, run 'make sqlc' and commit the result" >&2; exit 1; }
 
 # Apply supabase/migrations to the linked hosted project.
 db-push:
