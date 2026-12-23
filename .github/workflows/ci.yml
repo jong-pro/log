@@ -49,8 +49,20 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
       # The runner image ships the Android SDK (ANDROID_HOME); Gradle bundles the scanner via pnpm first.
+      # Sign with the app's own key (secrets) so each APK installs over the previous one; PRs from forks get no
+      # secrets and fall back to the runner's throwaway debug key.
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/jongpro-tenhou.jks"
+            echo "JONGPRO_KEYSTORE=$RUNNER_TEMP/jongpro-tenhou.jks" >> "$GITHUB_ENV"
+          fi
       - run: ./gradlew assembleDebug --console=plain
         working-directory: apps/android
+        env:
+          JONGPRO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: jongpro-tenhou-debug-apk

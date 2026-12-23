@@ -14,6 +14,16 @@ Node/corepack (run `make install` once from the repo root).
 Gradle runs `pnpm build` first, which bundles `web/scanner.ts`, built from the extension's `tenhou.ts`, `toast.ts`
 and `i18n.ts`, into `app/src/main/assets/scanner.js`. Tests: `corepack pnpm --filter @anyriichi/android test`.
 
+## Signing (upgrades)
+Every build is signed with the app's own key, so a new APK installs over the old one and keeps the app's data
+(jong.pro sign-in, Tenhou ID and settings). Certificate SHA-256 `B2:AD:5E:E3:10:FE:80:A4:B6:A1:74:CA:60:3F:37:9D:71:9A:2F:17:B7:1F:65:E3:62:D2:A2:DF:D9:7E:72:C6`.
+- **CI:** secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD` on jong-pro/log.
+- **Locally:** `jongproKeystore=<path to .jks>` and `jongproKeystorePassword=…` in `~/.gradle/gradle.properties`.
+  Without them, Gradle signs with your machine's debug key, and that APK won't install over a jong.pro-signed one.
+- The keystore and its password are backed up in the owner's 1Password. **Losing the key means every user has to
+  uninstall and reinstall**; it is also the key to use for a Play Store listing.
+- `versionCode` is minutes since 2026-01-01 UTC at build time, so a newer build always installs over an older one.
+
 ## Install
 `adb install -r app/build/outputs/apk/debug/app-debug.apk`, or copy the APK to the phone and open it (allow "install
 unknown apps"). It installs alongside the official Tenhou app (different package, `pro.jong.tenhou`). Type your Tenhou

@@ -47,7 +47,12 @@ Consequences:
 - **Web:** the connect page accepts `?app=android` (no extension id needed). `ConnectButton` hands over through the
   bridge and shows "Returning to Tenhou…".
 
+## Signing and versions
+All builds, CI and local, are signed with one dedicated key (alias `jongpro`, PKCS12, RSA 4096), so updates install
+over the previous build and keep its data; before this every CI runner signed with its own throwaway debug key, which
+forced an uninstall. The key lives in GitHub secrets and the owner's 1Password, never in the repo; it doubles as the
+Play upload key later. `versionCode` = minutes since 2026-01-01 UTC, rising across machines. See `apps/android/README.md`.
+
 ## Not done
-- Google sign-in (Custom Tab plus an app-link return), Play Store listing, release signing key (the beta is signed
-  with the debug key).
+- Google sign-in (Custom Tab plus an app-link return), Play Store listing.
 - Paid Tenhou subscriptions bought through Google Play may not be recognised (no billing bridge).
