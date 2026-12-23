@@ -23,7 +23,9 @@ Consequences:
 
 ## Design
 - **One Activity, full-screen WebView** on `https://tenhou.net/3/`: JS, DOM storage, autoplay audio, `textZoom` 100,
-  keep-screen-on, immersive. `configChanges` cover rotation and resizing, so the activity isn't recreated (which would
+  keep-screen-on, immersive. The page script sets `navigator.standalone = true` at document start: Tenhou's client
+  (`1912.js`) otherwise adds a "上にゆっくりスクロールしてください" strip under the game on touch browsers so the address bar can
+  be scrolled away; Cordova (the official app) or standalone mode turns it off, and the flag gates nothing else. `configChanges` cover rotation and resizing, so the activity isn't recreated (which would
   reload Tenhou and drop the game). Timers aren't paused in the background. tenhou.net links stay in the WebView;
   others open in the browser.
 - **Sign in first:** on first launch (no token, not skipped) a connect screen opens

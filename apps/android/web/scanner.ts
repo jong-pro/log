@@ -16,6 +16,18 @@ interface Bridge {
   onmessage: ((event: { data: string }) => void) | null;
 }
 
+// Tenhou's client adds a "上にゆっくりスクロールしてください" strip under the game on touch browsers, so the address bar
+// can be scrolled away, unless it runs as an installed app (window.cordova, navigator.standalone or display-mode
+// standalone; 1912.js uses that flag for nothing else). We're full screen with no address bar, so say standalone,
+// as the official app's Cordova shell does. Must run before Tenhou's script loads (document start).
+if (window.top === window && !("standalone" in navigator && (navigator as { standalone?: boolean }).standalone)) {
+  try {
+    Object.defineProperty(navigator, "standalone", { value: true, configurable: true });
+  } catch {
+    // non-configurable on this WebView: the strip stays
+  }
+}
+
 const bridge = (globalThis as { JongProScan?: Bridge }).JongProScan;
 const g = globalThis as { __jongproScanner?: true };
 
