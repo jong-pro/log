@@ -92,13 +92,13 @@ type PaifuvisionPageLog struct {
 type PaifuvisionVideo struct {
 	ID          int64     `json:"id"`
 	Session     string    `json:"session"`
-	VideoObject string    `json:"video_object"`
 	ReadsObject *string   `json:"reads_object"`
 	OverlayUrl  *string   `json:"overlay_url"`
 	YoutubeUrl  *string   `json:"youtube_url"`
 	SubmittedBy string    `json:"submitted_by"`
 	SubmittedAt time.Time `json:"submitted_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
+	Title       *string   `json:"title"`
 }
 
 type Player struct {
