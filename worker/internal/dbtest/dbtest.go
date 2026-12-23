@@ -61,6 +61,11 @@ func New(t *testing.T) *pgxpool.Pool {
 		}
 	})
 
+	// Migrations create cluster-wide roles, and test packages run in parallel against one server, so
+	// only one database is set up at a time. Closing ac releases the lock.
+	if _, err := ac.Exec(ctx, "SELECT pg_advisory_lock(hashtext('anyriichi dbtest setup'))"); err != nil {
+		t.Fatalf("lock setup: %v", err)
+	}
 	if _, err := pool.Exec(ctx, supabaseShim); err != nil {
 		t.Fatalf("supabase shim: %v", err)
 	}
