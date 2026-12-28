@@ -64,9 +64,13 @@ async function Player({ params, searchParams, dict }: {
       ? supabaseServer().then((sb) => sb.rpc("tenhou_log_links", { p_player: data.player.id, p_game_ids: withLog }))
         .then((r) => (r.data ?? []) as LogLink[])
       : Promise.resolve([] as LogLink[]),
-    // RLS: only the viewer's own follows are readable (D-068); signed out this is simply empty.
-    supabaseServer().then((sb) => sb.from("player_follows").select("player_id").eq("player_id", data.player.id))
-      .then((r) => (r.data ?? []).length > 0),
+    // RLS: only the viewer's own follows are readable (D-068); signed out there are none, so don't ask (D-082).
+    getAccount().then(async (viewer) => {
+      if (!viewer) return false;
+      const sb = await supabaseServer();
+      const { data: rows } = await sb.from("player_follows").select("player_id").eq("player_id", data.player.id);
+      return (rows ?? []).length > 0;
+    }),
   ]);
   await countPlayerView(data.player.id);
   const linkByGame = new Map(links.map((l) => [l.game_id, l]));
