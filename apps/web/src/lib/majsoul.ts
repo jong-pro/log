@@ -21,7 +21,7 @@ export interface MajsoulToken {
   tag: string;
 }
 
-/** The pasted token, checked field by field, or null. Only Mahjong Soul's own servers are accepted. */
+/** The copied token, checked field by field, or null. Only Mahjong Soul's own servers are accepted. */
 export function parseToken(x: unknown): MajsoulToken | null {
   if (!x || typeof x !== "object") return null;
   const o = x as Record<string, unknown>;
@@ -50,6 +50,15 @@ export function parseToken(x: unknown): MajsoulToken | null {
   };
   if (Object.values(t).some((v) => v === undefined) || !t.token || !t.uid || !t.clientVersionString || !t.routeId) return null;
   return t as MajsoulToken;
+}
+
+/** The token in MAJSOUL_TOKEN: the JSON the extension copies. Changing it needs a new deployment. */
+export function envToken(text = process.env.MAJSOUL_TOKEN): MajsoulToken | null {
+  try {
+    return parseToken(JSON.parse(text ?? ""));
+  } catch {
+    return null;
+  }
 }
 
 export type FailKind = "token" | "not_found" | "unreachable" | "no_log";

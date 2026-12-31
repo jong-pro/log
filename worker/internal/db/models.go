@@ -55,8 +55,6 @@ type LogSubmission struct {
 type MajsoulFetch struct {
 	ID        bool       `json:"id"`
 	KeySha256 *string    `json:"key_sha256"`
-	Token     []byte     `json:"token"`
-	TokenOk   bool       `json:"token_ok"`
 	LastFetch *time.Time `json:"last_fetch"`
 }
 

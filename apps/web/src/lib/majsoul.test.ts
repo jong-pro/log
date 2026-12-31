@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decode, encode, fetchRecord, MajsoulError, parseToken, type MajsoulToken } from "./majsoul";
+import { decode, encode, envToken, fetchRecord, MajsoulError, parseToken, type MajsoulToken } from "./majsoul";
 import { kaiCors, keyOf } from "./majsoul-access";
 
 const token: MajsoulToken = {
@@ -71,6 +71,10 @@ describe("parseToken", () => {
   it("accepts what the extension copies, dropping anything extra", () => {
     expect(parseToken({ ...token, capturedAt: "2026-12-30" })).toEqual(token);
     expect(parseToken({ ...token, endpoint: "wss://engsbk.mahjongsoul.com:443/gateway" })).not.toBeNull();
+  });
+  it("reads the environment variable, or nothing", () => {
+    expect(envToken(JSON.stringify(token))).toEqual(token);
+    for (const text of [undefined, "", "secret", "{}"]) expect(envToken(text)).toBeNull();
   });
   it("refuses other servers and missing fields", () => {
     for (const endpoint of ["wss://evil.example/gateway", "ws://engs.mahjongsoul.com/", "wss://mahjongsoul.com.evil.example/", "wss://evilmahjongsoul.com/", "wss://a@engs.mahjongsoul.com/", "wss://engs.mahjongsoul.com:8080/", "nope"])

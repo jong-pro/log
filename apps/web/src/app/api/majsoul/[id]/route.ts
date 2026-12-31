@@ -1,10 +1,11 @@
 import { rpc } from "@/lib/ext-api";
-import { fetchRecord, GAME_ID, MajsoulError, parseToken } from "@/lib/majsoul";
+import { envToken, fetchRecord, GAME_ID, MajsoulError } from "@/lib/majsoul";
 import { forbidden, kaiCors, keyOf, preflight } from "@/lib/majsoul-access";
 
 /**
  * Kai opening a Mahjong Soul link (D-084): the game's raw record, saved or fetched now. At most one fetch every 60
- * seconds for everyone together; the database hands out the minute (majsoul_claim).
+ * seconds for everyone together; the database hands out the minute (majsoul_claim). The token is the MAJSOUL_TOKEN
+ * environment variable.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,11 +20,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const r = await rpc("majsoul_claim", { p_key: key, p_game: id });
   if (r.message === "forbidden") return forbidden(headers);
   if (r.status !== 200 || !r.data) return fail("server", 502);
-  const claim = r.data as { record?: string; wait?: number; no_token?: boolean; token?: unknown };
+  const claim = r.data as { record?: string; wait?: number };
   if (claim.record) return send(Buffer.from(claim.record, "base64"));
   if (claim.wait) return Response.json({ error: "wait", wait: claim.wait }, { status: 429, headers: { ...headers, "Retry-After": String(claim.wait) } });
-  const token = parseToken(claim.token);
-  if (!token) return fail("token", 409);
+  const token = envToken();
+  if (!token) {
+    console.error("majsoul: MAJSOUL_TOKEN is missing or not what the extension copies");
+    return fail("token", 409);
+  }
 
   try {
     const record = await fetchRecord(token, id);
@@ -33,10 +37,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   } catch (e) {
     const kind = e instanceof MajsoulError ? e.kind : "unreachable";
     console.error("majsoul fetch:", (e as Error).message); // method and code only, never the token
-    if (kind === "token") {
-      await rpc("majsoul_token_refused", { p_key: key, p_token: claim.token });
-      return fail("token", 409);
-    }
+    if (kind === "token") return fail("token", 409);
     return kind === "not_found" ? fail("not_found", 404) : fail(kind, 502);
   }
 }
