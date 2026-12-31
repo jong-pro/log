@@ -7,7 +7,7 @@ Status: **Published 2026-12-02** at `/en/privacy` and `/ja/privacy` (source of t
 
 ## Privacy policy
 
-*Effective December 9, 2026*
+*Effective December 30, 2026*
 
 jong.pro (log.jong.pro) shows riichi mahjong statistics for players on online platforms such as Tenhou. This
 policy explains what we collect, why, and what you can do about it. It covers the website and the jong.pro
@@ -72,6 +72,9 @@ don't make one for a review you want to keep private.
 
 To limit abuse we store, with each short link, a one-way hash of your IP address combined with the date; we don't
 keep the IP address itself. Short links don't expire. To have one removed, email us the link (section 13).
+
+Kai can also open Mahjong Soul games by link, for the site's owner only for now. We keep a copy of each game opened
+this way, with the player names in it, so it isn't fetched twice. To have one removed, email us its link (section 13).
 
 ### 7. Cookies, browser storage and page views
 We use only what the site needs to work:

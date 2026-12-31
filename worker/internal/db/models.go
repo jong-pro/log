@@ -52,6 +52,20 @@ type LogSubmission struct {
 	CreatedAt      time.Time   `json:"created_at"`
 }
 
+type MajsoulFetch struct {
+	ID        bool       `json:"id"`
+	KeySha256 *string    `json:"key_sha256"`
+	Token     []byte     `json:"token"`
+	TokenOk   bool       `json:"token_ok"`
+	LastFetch *time.Time `json:"last_fetch"`
+}
+
+type MajsoulRecord struct {
+	GameID    string    `json:"game_id"`
+	Record    string    `json:"record"`
+	FetchedAt time.Time `json:"fetched_at"`
+}
+
 type PaifuvisionEdit struct {
 	ID  int64     `json:"id"`
 	Run string    `json:"run"`

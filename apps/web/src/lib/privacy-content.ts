@@ -4,13 +4,13 @@
  */
 export type Block = { h: string } | { p: string } | { ul: string[] };
 
-export const EFFECTIVE = "2026-12-09";
+export const EFFECTIVE = "2026-12-30";
 export const CONTACT = "privacy@jong.pro";
 
 export const privacy: Record<"en" | "ja", { title: string; effective: string; blocks: Block[] }> = {
   en: {
     title: "Privacy policy",
-    effective: "Effective December 9, 2026",
+    effective: "Effective December 30, 2026",
     blocks: [
       { p: "jong.pro (log.jong.pro) shows riichi mahjong statistics for players on online platforms such as Tenhou. This policy explains what we collect, why, and what you can do about it. It covers the website and the jong.pro browser extension." },
       { h: "The short version" },
@@ -43,6 +43,7 @@ export const privacy: Record<"en" | "ja", { title: string; effective: string; bl
       { h: "6. Kai short links (l.jong.pro)" },
       { p: "Kai (kai.jong.pro) keeps reviews in your browser, and its normal share link carries the whole review inside the link, so nothing is uploaded. Only if you choose **Short link** do we store that review (its notes, the game it covers and any names in it) on our servers, under a random code. **Anyone with the short link can open it**, so don't make one for a review you want to keep private." },
       { p: "To limit abuse we store, with each short link, a one-way hash of your IP address combined with the date; we don't keep the IP address itself. Short links don't expire. To have one removed, email us the link (section 13)." },
+      { p: "Kai can also open Mahjong Soul games by link, for the site's owner only for now. We keep a copy of each game opened this way, with the player names in it, so it isn't fetched twice. To have one removed, email us its link (section 13)." },
       { h: "7. Cookies, browser storage and page views" },
       { p: "We use only what the site needs to work:" },
       { ul: [
@@ -80,7 +81,7 @@ export const privacy: Record<"en" | "ja", { title: string; effective: string; bl
   },
   ja: {
     title: "プライバシーポリシー",
-    effective: "2026年12月9日 施行",
+    effective: "2026年12月30日 施行",
     blocks: [
       { p: "jong.pro（log.jong.pro）は、天鳳などのオンライン麻雀プラットフォームのプレイヤー成績を表示するサイトです。本ポリシーでは、収集する情報、その目的、そして利用者が選べることを説明します。本ポリシーはウェブサイトと jong.pro ブラウザ拡張機能の両方に適用されます。" },
       { h: "概要" },
@@ -113,6 +114,7 @@ export const privacy: Record<"en" | "ja", { title: string; effective: string; bl
       { h: "6. Kai の短縮リンク（l.jong.pro）" },
       { p: "Kai（kai.jong.pro）は検討をブラウザ内に保存し、通常の共有リンクは検討全体をリンク自体に含めるため、何もアップロードしません。**短縮リンク**を選んだ場合に限り、その検討（メモ、対象の対局、含まれる名前）をランダムなコードとともに当サイトのサーバーに保存します。**短縮リンクを知っている人は誰でも開けます**。非公開にしたい検討では作成しないでください。" },
       { p: "不正利用を防ぐため、短縮リンクごとに IP アドレスと日付から作った一方向ハッシュを保存します。IP アドレス自体は保存しません。短縮リンクに有効期限はありません。削除を希望する場合は、そのリンクを添えてご連絡ください（第13項）。" },
+      { p: "Kai では雀魂の対局をリンクから開くこともできます（現在はサイト運営者のみ）。同じ対局を何度も取得しないよう、この方法で開いた対局の写しをプレイヤー名とともに保存します。削除を希望する場合は、その対局のリンクを添えてご連絡ください（第13項）。" },
       { h: "7. Cookie、ブラウザストレージ、閲覧数" },
       { p: "サイトの動作に必要なものだけを使用します。" },
       { ul: [
