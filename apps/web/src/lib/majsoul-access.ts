@@ -1,14 +1,12 @@
-/** Who may use /api/majsoul (D-084): Kai's pages, for a browser holding the key cookie. */
+/** Who may use /api/majsoul (D-084, D-087): Kai's pages, for any visitor. */
 const ORIGINS = new Set(["https://kai.jong.pro", "https://kai-edge.jong.pro"]);
-export const KEY_COOKIE = "kai_majsoul";
 
-/** CORS headers, or null when the request isn't from Kai. Credentialed, so never "*". */
+/** CORS headers, or null when the request isn't from Kai. */
 export function kaiCors(req: Request): Record<string, string> | null {
   const origin = req.headers.get("origin") ?? "";
   if (!ORIGINS.has(origin)) return null;
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Credentials": "true",
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Expose-Headers": "Retry-After",
     "Cache-Control": "private, no-store",
@@ -16,10 +14,13 @@ export function kaiCors(req: Request): Record<string, string> | null {
   };
 }
 
-/** The key from the cookie, or null when missing or malformed. The database checks it. */
-export function keyOf(req: Request): string | null {
-  const m = new RegExp(`(?:^|;\\s*)${KEY_COOKIE}=([0-9a-f]{64})(?:;|$)`).exec(req.headers.get("cookie") ?? "");
-  return m ? m[1]! : null;
+/**
+ * The key the majsoul_* database functions ask for, from MAJSOUL_KEY, or null when missing or malformed. They can be
+ * called with the public anon key, so without it anyone could save made-up records or use up the minute.
+ */
+export function envKey(text = process.env.MAJSOUL_KEY): string | null {
+  const key = text?.trim() ?? "";
+  return /^[0-9a-f]{64}$/.test(key) ? key : null;
 }
 
 export function preflight(req: Request): Response {

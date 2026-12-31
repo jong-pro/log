@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decode, encode, envToken, fetchRecord, MajsoulError, parseToken, type MajsoulToken } from "./majsoul";
-import { kaiCors, keyOf } from "./majsoul-access";
+import { envKey, kaiCors } from "./majsoul-access";
 
 const token: MajsoulToken = {
   endpoint: "wss://engs.mahjongsoul.com/gateway", routeType: 1, routeId: "en-2", platform: "Web", type: 22, token: "secret", uid: "123",
@@ -89,16 +89,15 @@ describe("parseToken", () => {
 describe("access", () => {
   const key = "ab".repeat(32);
   const req = (h: Record<string, string>) => ({ headers: new Headers(h) }) as unknown as Request;
-  it("allows credentials only for Kai's pages", () => {
+  it("answers only Kai's pages", () => {
     expect(kaiCors(req({ origin: "https://kai.jong.pro" }))?.["Access-Control-Allow-Origin"]).toBe("https://kai.jong.pro");
     expect(kaiCors(req({ origin: "https://kai-edge.jong.pro" }))).not.toBeNull();
     for (const origin of ["https://log.jong.pro", "http://localhost:5173", "https://kai.jong.pro.evil.example", "null"]) expect(kaiCors(req({ origin }))).toBeNull();
     expect(kaiCors(req({}))).toBeNull();
   });
-  it("reads the key cookie", () => {
-    expect(keyOf(req({ cookie: `a=1; kai_majsoul=${key}; b=2` }))).toBe(key);
-    expect(keyOf(req({ cookie: `xkai_majsoul=${key}` }))).toBeNull();
-    expect(keyOf(req({ cookie: "kai_majsoul=short" }))).toBeNull();
-    expect(keyOf(req({}))).toBeNull();
+  it("reads the database key from the environment", () => {
+    expect(envKey(key)).toBe(key);
+    expect(envKey(`${key}\n`)).toBe(key);
+    for (const text of [undefined, "", "short", key.toUpperCase()]) expect(envKey(text)).toBeNull();
   });
 });
