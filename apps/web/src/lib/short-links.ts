@@ -1,6 +1,6 @@
 /** Kai short links (D-074): created from Kai, served to Kai. */
 export const SHORT_HOST = "l.jong.pro";
-const KAI_ORIGINS = new Set(["https://kai.jong.pro", "http://localhost:5173"]);
+const KAI_ORIGINS = new Set(["https://kai.jong.pro", "https://kai-edge.jong.pro", "http://localhost:5173"]);
 
 /** CORS headers for Kai's requests: creating is allowed only from Kai's origins; reading from anywhere. */
 export function cors(req: Request, anyOrigin = false): Record<string, string> {
