@@ -1,13 +1,15 @@
 -- name: QueueRankReplayForGames :exec
--- Queue these games' players (D-070); deferred = archive ingest, released when its run completes.
+-- Queue these games' players who have a full log (D-070, D-086); deferred = archive ingest, released when its run completes.
 SELECT private.queue_rank_replay(sqlc.arg(game_ids)::bigint[], sqlc.arg(deferred)::boolean);
 
 -- name: ReleaseDeferredReplays :one
 SELECT private.release_deferred_replays()::bigint AS released;
 
 -- name: QueueRankReplayAll :execrows
+-- Every player with a full log; nothing can be known about the others' ranks (D-086).
 INSERT INTO private.rank_replay_queue (player_id)
-SELECT id FROM public.players WHERE platform = 'tenhou'
+SELECT p.id FROM public.players p
+WHERE p.platform = 'tenhou' AND EXISTS (SELECT 1 FROM private.hand_player_stats h WHERE h.player_id = p.id)
 ON CONFLICT (player_id) DO NOTHING;
 
 -- name: ClaimRankReplay :many
@@ -24,7 +26,8 @@ WHERE player_id IN (
 RETURNING player_id;
 
 -- name: ListReplayGames :many
-SELECT gp.player_id, gp.game_id, gp.placement, gp.rank_before, r.players, r.lobby, r.length
+SELECT gp.player_id, gp.game_id, gp.placement, gp.rank_before, r.players, r.lobby, r.length,
+       gp.est_rank_after, gp.est_pt_min, gp.est_pt_max, gp.rank_event, gp.rank_pt_delta
 FROM public.game_participants gp
 JOIN public.games g ON g.id = gp.game_id
 JOIN public.rulesets r ON r.id = g.ruleset_id

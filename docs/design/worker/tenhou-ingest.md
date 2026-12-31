@@ -30,8 +30,8 @@ hypotheses `(rank, pt range)`:
 
 Results go to `game_participants`: `est_rank_after`, `est_pt_min`/`est_pt_max` (the range after the game),
 `rank_event` (`promotion`/`demotion`), and `rank_pt_delta` once the rank before the game is certain (this also fills last-place
-deltas for games known only from summaries). Ingest queues affected players in `private.rank_replay_queue`, and the
-`tenhou-rank-replay` scheduler job (every minute) replays them in batches of 100, most important first, for at most `TENHOU_REPLAY_BUDGET` (20 s) per run; the rest waits (D-070: watched players, then newest last-game day, then latest game with a claimed player). `worker replay` re-runs everyone, uncapped.
+deltas for games known only from summaries). Ingest queues affected players who have a full log in `private.rank_replay_queue` (nothing can be known about the others, D-086), and the
+`tenhou-rank-replay` scheduler job (every minute) replays them in batches of 100, most important first, for at most `TENHOU_REPLAY_BUDGET` (20 s) per run; the rest waits (D-070: watched players, then newest last-game day, then latest game with a claimed player). Only rows whose results change are written. `worker replay` re-runs everyone with a full log, uncapped.
 **First production run (2026-11-25, ~2 days of data):** 22k players in under 20 s. Rank is known for 94 % of 鳳凰 rows.
 Exact pt comes only after a promotion or demotion is observed, so it is rare until more history accumulates.
 

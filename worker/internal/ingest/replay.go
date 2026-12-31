@@ -40,7 +40,7 @@ func (t *Tenhou) ReplayRanks(ctx context.Context) (int, error) {
 	}
 }
 
-// QueueReplayAll queues every Tenhou player for a replay (e.g. after a rules change).
+// QueueReplayAll queues every Tenhou player with a full log for a replay (e.g. after a rules change).
 func (t *Tenhou) QueueReplayAll(ctx context.Context) (int64, error) {
 	return t.q.QueueRankReplayAll(ctx)
 }
@@ -62,15 +62,17 @@ func (t *Tenhou) replayBatch(ctx context.Context) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	w := replayWrites(rows)
-	if err := qtx.WriteReplayResults(ctx, w); err != nil {
-		return 0, fmt.Errorf("write replay: %w", err)
+	if w := replayWrites(rows); len(w.GameIds) > 0 {
+		if err := qtx.WriteReplayResults(ctx, w); err != nil {
+			return 0, fmt.Errorf("write replay: %w", err)
+		}
 	}
 	return len(ids), tx.Commit(ctx)
 }
 
 // replayWrites groups rows (ordered by player, mode, time) into per-player-per-mode sequences,
-// replays each, and returns the update arrays.
+// replays each, and returns the update arrays for the rows whose stored results change (normally just the newest
+// games): looking up a player's whole history again to compare it in the update cost as much as reading it (D-086).
 func replayWrites(rows []db.ListReplayGamesRow) db.WriteReplayResultsParams {
 	var w db.WriteReplayResultsParams
 	opt := func(p *int) int32 {
@@ -99,6 +101,9 @@ func replayWrites(rows []db.ListReplayGamesRow) db.WriteReplayResultsParams {
 		}
 		for i, r := range seq {
 			s := steps[i]
+			if !replayChanges(r, s) {
+				continue
+			}
 			w.GameIds = append(w.GameIds, r.GameID)
 			w.Placements = append(w.Placements, r.Placement)
 			w.RankAfter = append(w.RankAfter, opt(s.RankAfter))
@@ -114,4 +119,27 @@ func replayWrites(rows []db.ListReplayGamesRow) db.WriteReplayResultsParams {
 		start = end
 	}
 	return w
+}
+
+// replayChanges reports whether a game's stored replay results differ from s. An unknown delta never clears a stored
+// one (WriteReplayResults keeps it): results and full logs know some deltas the replay can't.
+func replayChanges(r db.ListReplayGamesRow, s rules.ReplayStep) bool {
+	same := func(valid bool, stored int32, p *int) bool {
+		if p == nil {
+			return !valid
+		}
+		return valid && stored == int32(*p)
+	}
+	var stored, event string // NoEvent is stored as null
+	if r.RankEvent != nil {
+		stored = *r.RankEvent
+	}
+	if s.Event != nil {
+		event = string(*s.Event)
+	}
+	return stored != event ||
+		!same(r.EstRankAfter.Valid, int32(r.EstRankAfter.Int16), s.RankAfter) ||
+		!same(r.EstPtMin.Valid, r.EstPtMin.Int32, s.PtMin) ||
+		!same(r.EstPtMax.Valid, r.EstPtMax.Int32, s.PtMax) ||
+		(s.Delta != nil && !same(r.RankPtDelta.Valid, r.RankPtDelta.Int32, s.Delta))
 }

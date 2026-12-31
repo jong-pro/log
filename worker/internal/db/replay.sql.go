@@ -46,7 +46,8 @@ func (q *Queries) ClaimRankReplay(ctx context.Context, batch int32) ([]int64, er
 }
 
 const listReplayGames = `-- name: ListReplayGames :many
-SELECT gp.player_id, gp.game_id, gp.placement, gp.rank_before, r.players, r.lobby, r.length
+SELECT gp.player_id, gp.game_id, gp.placement, gp.rank_before, r.players, r.lobby, r.length,
+       gp.est_rank_after, gp.est_pt_min, gp.est_pt_max, gp.rank_event, gp.rank_pt_delta
 FROM public.game_participants gp
 JOIN public.games g ON g.id = gp.game_id
 JOIN public.rulesets r ON r.id = g.ruleset_id
@@ -55,13 +56,18 @@ ORDER BY gp.player_id, r.players, g.started_at, g.id
 `
 
 type ListReplayGamesRow struct {
-	PlayerID   pgtype.Int8 `json:"player_id"`
-	GameID     int64       `json:"game_id"`
-	Placement  int16       `json:"placement"`
-	RankBefore pgtype.Int4 `json:"rank_before"`
-	Players    int16       `json:"players"`
-	Lobby      string      `json:"lobby"`
-	Length     string      `json:"length"`
+	PlayerID     pgtype.Int8 `json:"player_id"`
+	GameID       int64       `json:"game_id"`
+	Placement    int16       `json:"placement"`
+	RankBefore   pgtype.Int4 `json:"rank_before"`
+	Players      int16       `json:"players"`
+	Lobby        string      `json:"lobby"`
+	Length       string      `json:"length"`
+	EstRankAfter pgtype.Int2 `json:"est_rank_after"`
+	EstPtMin     pgtype.Int4 `json:"est_pt_min"`
+	EstPtMax     pgtype.Int4 `json:"est_pt_max"`
+	RankEvent    *string     `json:"rank_event"`
+	RankPtDelta  pgtype.Int4 `json:"rank_pt_delta"`
 }
 
 func (q *Queries) ListReplayGames(ctx context.Context, playerIds []int64) ([]ListReplayGamesRow, error) {
@@ -81,6 +87,11 @@ func (q *Queries) ListReplayGames(ctx context.Context, playerIds []int64) ([]Lis
 			&i.Players,
 			&i.Lobby,
 			&i.Length,
+			&i.EstRankAfter,
+			&i.EstPtMin,
+			&i.EstPtMax,
+			&i.RankEvent,
+			&i.RankPtDelta,
 		); err != nil {
 			return nil, err
 		}
@@ -94,10 +105,12 @@ func (q *Queries) ListReplayGames(ctx context.Context, playerIds []int64) ([]Lis
 
 const queueRankReplayAll = `-- name: QueueRankReplayAll :execrows
 INSERT INTO private.rank_replay_queue (player_id)
-SELECT id FROM public.players WHERE platform = 'tenhou'
+SELECT p.id FROM public.players p
+WHERE p.platform = 'tenhou' AND EXISTS (SELECT 1 FROM private.hand_player_stats h WHERE h.player_id = p.id)
 ON CONFLICT (player_id) DO NOTHING
 `
 
+// Every player with a full log; nothing can be known about the others' ranks (D-086).
 func (q *Queries) QueueRankReplayAll(ctx context.Context) (int64, error) {
 	result, err := q.db.Exec(ctx, queueRankReplayAll)
 	if err != nil {
@@ -115,7 +128,7 @@ type QueueRankReplayForGamesParams struct {
 	Deferred bool    `json:"deferred"`
 }
 
-// Queue these games' players (D-070); deferred = archive ingest, released when its run completes.
+// Queue these games' players who have a full log (D-070, D-086); deferred = archive ingest, released when its run completes.
 func (q *Queries) QueueRankReplayForGames(ctx context.Context, arg QueueRankReplayForGamesParams) error {
 	_, err := q.db.Exec(ctx, queueRankReplayForGames, arg.GameIds, arg.Deferred)
 	return err

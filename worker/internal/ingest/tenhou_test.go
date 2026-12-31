@@ -448,6 +448,7 @@ func TestReplayBacklog(t *testing.T) {
 	ing, _ := setup(t)
 	ctx := context.Background()
 	hour := time.Date(2026, 11, 26, 3, 0, 0, 0, tenhou.JST)
+	giveLogs(t, ing, hour)
 	// Archive ingest parks its players: nothing is claimable until the run completes.
 	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, true); err != nil {
 		t.Fatal(err)
@@ -505,6 +506,7 @@ func TestPlayerPageViews(t *testing.T) {
 	ing, _ := setup(t)
 	ctx := context.Background()
 	hour := time.Date(2026, 11, 26, 3, 0, 0, 0, tenhou.JST)
+	giveLogs(t, ing, hour)
 	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, false); err != nil {
 		t.Fatal(err)
 	}
@@ -565,5 +567,21 @@ func TestSuggestTenhouPlayers(t *testing.T) {
 	_ = ing.pool.QueryRow(ctx, `select games from public.suggest_tenhou_players('alice')`).Scan(&games)
 	if games != 2 {
 		t.Errorf("Alice games = %d, want 2", games)
+	}
+}
+
+// giveLogs ingests scbBody and gives its players per-hand rows, as if each had a full log, so they are replayed (D-086).
+func giveLogs(t *testing.T, ing *Tenhou, hour time.Time) {
+	t.Helper()
+	ctx := context.Background()
+	if _, _, _, err := ing.ingestResults(ctx, sourceScb, hour, false, []byte(scbBody), false, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ing.pool.Exec(ctx, `insert into private.hands (game_id, hand_index, round, honba, riichi_sticks, dealer_seat, outcome)
+			select id, 0, 0, 0, 0, 0, 'draw' from games;
+		insert into private.hand_player_stats (game_id, hand_index, seat, player_id)
+			select game_id, 0, placement - 1, player_id from game_participants;
+		delete from private.rank_replay_queue`); err != nil {
+		t.Fatal(err)
 	}
 }
